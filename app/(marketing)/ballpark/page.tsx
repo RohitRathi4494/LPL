@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { MessageCircle, Phone, Navigation } from "lucide-react";
 import { Eyebrow, RollButton } from "@/components/site/primitives";
 import { Reveal } from "@/components/site/reveal";
@@ -24,6 +25,13 @@ export const dynamic = "force-dynamic";
 
 const DEFAULT_TAGLINE = "Where international cricketers train. Now it's your turn.";
 const BOOK_MESSAGE = "Hi, I'd like to enquire about booking Ballpark.";
+
+// "Our Story" copy for the About section (venue page).
+const ABOUT_STORY = [
+  "The BallPark, founded by Aasheesh Kapur in 2017, is a nature-first, self-sustained sports facility built around natural light, renewable energy, rainwater harvesting, zero-waste composting, and community-driven sports development. It is a premier multi-sports facility catering to cricket, football, tennis and pickleball enthusiasts. With state-of-the-art infrastructure, it offers top-notch football fields, meticulously maintained cricket pitches, pickleball and tennis courts.",
+  "The venue hosts events, training sessions, tournaments, academy matches, and friendly games, fostering camaraderie among players. Spectators can enjoy a vibrant atmosphere at 'The Boundary Cafe' and optimal viewing areas around the ground.",
+  "Skilled coaches and trainers are available to support athletes in their respective sports. Whether you're passionate about cricket, football, or tennis, The BallPark provides an exceptional experience, blending sportsmanship, top-level facilities, and thrilling matches in one remarkable destination.",
+];
 
 function urlFor(key: string | null | undefined): string | null {
   return key && publicStorageConfigured() ? publicObjectUrl(key) : null;
@@ -65,6 +73,13 @@ export default async function BallparkPage() {
     urlFor(settings?.hero_poster_r2_key) ??
     photos.find((p) => p.isFeatured)?.src ??
     leagueConfig.logos.hero;
+
+  // About-section image: prefer a real ground photo that ISN'T the hero's
+  // featured shot, else any gallery photo, else the dusk-ground brand image.
+  const aboutImage =
+    photos.find((p) => !p.isFeatured)?.src ??
+    photos[0]?.src ??
+    "/images/format.webp";
 
   const bookHref = whatsappLink(settings?.ground_whatsapp, BOOK_MESSAGE);
   const enquireHref = whatsappLink(settings?.ground_whatsapp);
@@ -146,7 +161,39 @@ export default async function BallparkPage() {
         </div>
       </GroundHero>
 
-      {/* ===================== 2. FACILITIES ===================== */}
+      {/* ===================== 2. ABOUT / OUR STORY ===================== */}
+      <section className="bg-cream-100">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-14">
+          <Reveal className="order-2 lg:order-1">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-navy-900/10 shadow-[0_26px_60px_-34px_rgba(11,31,75,0.45)]">
+              <Image
+                src={aboutImage}
+                alt="The BallPark multi-sports facility"
+                fill
+                sizes="(min-width:1024px) 30rem, 100vw"
+                className="object-cover"
+              />
+            </div>
+          </Reveal>
+          <Reveal className="order-1 flex flex-col gap-5 lg:order-2">
+            <Eyebrow variant="script" className="text-gold-600">
+              Our Story
+            </Eyebrow>
+            <h2 className="editorial-heading text-4xl text-navy-900 sm:text-5xl">
+              About The BallPark
+            </h2>
+            <div className="flex flex-col gap-4">
+              {ABOUT_STORY.map((para, i) => (
+                <p key={i} className="text-muted-ink leading-relaxed">
+                  {para}
+                </p>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ===================== 3. FACILITIES ===================== */}
       {facts.length > 0 && (
         <section className="bg-navy-950 text-white">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:py-24">
