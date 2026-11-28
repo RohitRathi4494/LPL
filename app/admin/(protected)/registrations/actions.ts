@@ -20,7 +20,7 @@ export type BulkState = { error?: string; approved?: number };
 export type AutoAssignState = { error?: string; assigned?: number };
 export type AadhaarVerifyState = { error?: string; saved?: boolean };
 export type PaymentVerifyState = { error?: string; saved?: boolean };
-export type ViewDocState = { url?: string; error?: string };
+export type ViewDocState = { url?: string; isPdf?: boolean; error?: string };
 
 /** Resolve the signed-in admin, or an error string. Needed for operations that
  *  reach OUTSIDE Supabase RLS (presigned R2 URLs, R2 deletes). */
@@ -549,7 +549,8 @@ export async function viewPrivateDoc(
 
   try {
     const url = await getPrivateViewUrl(key);
-    return { url };
+    const isPdf = /\.pdf(\?|$)/i.test(key);
+    return { url, isPdf };
   } catch (e) {
     console.error("viewPrivateDoc:", e);
     return { error: "Could not open the document. Please try again." };
