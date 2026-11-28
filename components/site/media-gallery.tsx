@@ -131,7 +131,8 @@ function Lightbox({
 }
 
 /* ---------------------------------------------------------------------------
-   MediaGallery — "feature" (home: 1 tall + 2×2) or "masonry" (/ballpark).
+   MediaGallery — "feature" (home: 1 tall + 2×2) or "masonry" (/ballpark:
+   uniform square-tile grid).
    ------------------------------------------------------------------------ */
 export function MediaGallery({
   photos,
@@ -178,25 +179,26 @@ export function MediaGallery({
     );
   }
 
-  // masonry — mixed photos + ground videos
+  // masonry — uniform square-tile grid of mixed photos + ground videos. Every
+  // tile is the same size (object-cover crops to fill); the full, uncropped
+  // image is always available in the lightbox on click.
   return (
     <>
-      <div className="columns-2 gap-4 [column-fill:_balance] sm:columns-3 lg:columns-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {photos.map((p) => (
           <button
             key={p.id}
             type="button"
             onClick={() => setLightboxIndex(photos.indexOf(p))}
-            className="group mb-4 block w-full overflow-hidden rounded-xl border border-navy-900/10"
+            className="group relative block aspect-square w-full overflow-hidden rounded-xl border border-navy-900/10 bg-navy-950"
             aria-label={`View photo: ${p.alt}`}
           >
             <Image
               src={p.src}
               alt={p.alt}
-              width={800}
-              height={600}
+              fill
               sizes="(min-width:1024px) 25vw, (min-width:640px) 33vw, 50vw"
-              className="h-auto w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
           </button>
         ))}
@@ -206,15 +208,14 @@ export function MediaGallery({
             type="button"
             onClick={() => openVideo(v)}
             aria-label={`Play video: ${v.title ?? "ground clip"}`}
-            className="group relative mb-4 block w-full overflow-hidden rounded-xl border border-navy-900/10"
+            className="group relative block aspect-square w-full overflow-hidden rounded-xl border border-navy-900/10 bg-navy-950"
           >
             <Image
               src={v.poster}
               alt=""
-              width={800}
-              height={v.format === "short" ? 1200 : 450}
+              fill
               sizes="(min-width:1024px) 25vw, (min-width:640px) 33vw, 50vw"
-              className="h-auto w-full object-cover"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
             <span className="absolute inset-0 grid place-items-center bg-navy-950/20">
               <span className="grid size-12 place-items-center rounded-full bg-gold-400 text-navy-950">
