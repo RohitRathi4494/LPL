@@ -234,7 +234,7 @@ export default async function HomePage() {
 
       {/* ========================= ABOUT ========================= */}
       <section id="about" className="scroll-mt-24 bg-navy-950 text-white">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
           <Reveal className="flex flex-col gap-6">
             <Eyebrow variant="script" className="text-gold-400">Corporate cricket, done right</Eyebrow>
             <h2 className="editorial-heading max-w-3xl text-4xl text-white sm:text-5xl">
@@ -287,7 +287,7 @@ export default async function HomePage() {
 
       {/* ========================= FORMAT ========================= */}
       <section id="format" className="scroll-mt-24 bg-navy-950 text-white">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
           <div className="flex flex-col gap-10 lg:flex-row lg:justify-between">
             <div className="lg:max-w-sm">
               <Eyebrow variant="script" className="text-gold-400">
@@ -388,7 +388,7 @@ export default async function HomePage() {
       {/* ========================= KEY DATES ========================= */}
       {dates.length > 0 && (
       <section id="dates" className="scroll-mt-24 bg-cream-100">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
           <Eyebrow variant="script" className="text-gold-600">
             Mark your calendar
           </Eyebrow>
@@ -445,7 +445,7 @@ export default async function HomePage() {
           />
           <div className="absolute inset-0 bg-gradient-to-r from-navy-950/40 to-navy-950" />
         </div>
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:py-28 lg:grid-cols-2">
+        <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:py-20 lg:grid-cols-2">
           <div className="lg:col-start-2">
             <Eyebrow variant="script" className="text-gold-400">
               Choose your role
@@ -511,7 +511,7 @@ export default async function HomePage() {
 
       {/* ========================= TEAMS ========================= */}
       <section id="teams" className="scroll-mt-24 bg-cream-100">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <div>
               <Eyebrow variant="script" className="text-gold-600">
@@ -573,7 +573,7 @@ export default async function HomePage() {
       {/* ================= GALLERY (ground + stars at Ballpark) ================= */}
       {photos.length > 0 && (
         <section id="gallery" className="scroll-mt-24 bg-cream-100">
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:py-28">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
             <Reveal className="mb-10 flex flex-col gap-3">
               <Eyebrow variant="script" className="text-gold-600">
                 Inside Ballpark
@@ -597,7 +597,7 @@ export default async function HomePage() {
       {/* ========================= FAQ ========================= */}
       {faqItems.length > 0 && (
         <section id="faq" className="scroll-mt-24 bg-cream-100">
-          <div className="mx-auto max-w-3xl px-5 py-20 sm:py-28">
+          <div className="mx-auto max-w-3xl px-5 py-14 sm:py-20">
             <Eyebrow variant="script" className="text-gold-600">
               Good to know
             </Eyebrow>
@@ -611,7 +611,7 @@ export default async function HomePage() {
 
       {/* ========================= FINAL CTA ========================= */}
       <section className="bg-gold-400">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-5 py-20 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-5 py-14 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="editorial-heading max-w-xl text-4xl text-navy-950 sm:text-5xl">
             Your company. Your colours. Your season.
           </h2>

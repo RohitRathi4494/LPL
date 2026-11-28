@@ -51,7 +51,7 @@ export default async function SponsorsPage() {
 
       {/* Partner line-up */}
       <section className="bg-cream-100 border-t border-border">
-        <div className="mx-auto max-w-6xl space-y-12 px-5 py-16">
+        <div className="mx-auto max-w-6xl space-y-12 px-5 py-12">
           {/* Marquee spotlight(s) */}
           {spotlights.length > 0 && (
             <div className="space-y-5">
@@ -100,7 +100,7 @@ export default async function SponsorsPage() {
 
       {/* Enquiry */}
       <section className="theme-navy bg-navy-950 border-t border-border">
-        <div className="mx-auto max-w-3xl px-5 py-20">
+        <div className="mx-auto max-w-3xl px-5 py-14">
           <SectionHeading
             kicker="Get In Touch"
             title="Sponsor Enquiry"

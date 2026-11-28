@@ -57,7 +57,7 @@ export default async function FranchisesPage() {
 
       {/* ---- Franchise grid ---- */}
       <section className="theme-navy bg-navy-950">
-        <div className="mx-auto max-w-6xl px-5 py-16">
+        <div className="mx-auto max-w-6xl px-5 py-12">
           {franchises.length === 0 ? (
             <p className="text-center text-sm text-muted-foreground">
               The franchise line-up will be announced soon.
@@ -196,7 +196,7 @@ export default async function FranchisesPage() {
 
       {/* ---- Closing CTA ---- */}
       <section className="bg-cream-100 border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-5 py-16 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-5 py-12 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground uppercase sm:text-3xl">
               The squads are locked in

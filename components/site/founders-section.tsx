@@ -95,7 +95,7 @@ export function FoundersSection() {
         className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[52rem] -translate-x-1/2 rounded-full bg-gold-400/10 blur-3xl"
       />
 
-      <div className="relative mx-auto max-w-6xl px-5 py-20 sm:py-28">
+      <div className="relative mx-auto max-w-6xl px-5 py-14 sm:py-20">
         <Reveal className="flex flex-col gap-6">
           <Eyebrow variant="script" className="text-gold-600">
             The people behind it

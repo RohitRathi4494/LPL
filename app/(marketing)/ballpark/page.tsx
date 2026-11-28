@@ -163,7 +163,7 @@ export default async function BallparkPage() {
 
       {/* ===================== 2. ABOUT / OUR STORY ===================== */}
       <section className="bg-cream-100">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:py-24 lg:grid-cols-2 lg:items-center lg:gap-14">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:py-18 lg:grid-cols-2 lg:items-center lg:gap-14">
           <Reveal className="order-2 lg:order-1">
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-navy-900/10 shadow-[0_26px_60px_-34px_rgba(11,31,75,0.45)]">
               <Image
@@ -193,7 +193,7 @@ export default async function BallparkPage() {
       {/* ===================== 3. FACILITIES ===================== */}
       {facts.length > 0 && (
         <section className="bg-navy-950 text-white">
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:py-24">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:py-18">
             <Reveal className="mb-10 flex flex-col gap-3">
               <Eyebrow variant="script" className="text-gold-400">
                 The facilities
@@ -210,7 +210,7 @@ export default async function BallparkPage() {
       {/* ===================== 3. GALLERY ===================== */}
       {photos.length > 0 && (
         <section id="gallery" className="scroll-mt-24 bg-cream-100">
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:py-24">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:py-18">
             <Reveal className="mb-10 flex flex-col gap-3">
               <Eyebrow variant="script" className="text-gold-600">
                 Take a look around
@@ -232,7 +232,7 @@ export default async function BallparkPage() {
       {/* ===================== 5. CLIENTS ===================== */}
       {clients.length > 0 && (
         <section className="bg-cream-100">
-          <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+          <div className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
             <Reveal className="mb-10 flex flex-col gap-3">
               <Eyebrow variant="script" className="text-gold-600">
                 Our clients
@@ -249,7 +249,7 @@ export default async function BallparkPage() {
       {/* ===================== 6. VISIT US ===================== */}
       {(address || mapSrc || enquireHref || phoneHref) && (
         <section className="bg-cream-100">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:py-24 lg:grid-cols-2">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:py-18 lg:grid-cols-2">
             <div className="flex flex-col gap-4">
               <Eyebrow variant="script" className="text-gold-600">
                 Come see it
@@ -294,7 +294,7 @@ export default async function BallparkPage() {
 
       {/* ===================== 7. CLOSING CTA ===================== */}
       <section className="bg-gold-400">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-5 py-20 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-5 py-14 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="editorial-heading max-w-xl text-4xl text-navy-950 sm:text-5xl">
             Play where the pros practice.
           </h2>

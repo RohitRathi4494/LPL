@@ -56,7 +56,7 @@ export function ReelsSection({
 
   return (
     <section className="bg-navy-950 text-white">
-      <div className="pt-20 pb-[88px] sm:pt-24">
+      <div className="pt-14 pb-16 sm:pt-20">
         {/* Header */}
         <Reveal
           as="div"
