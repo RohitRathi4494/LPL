@@ -176,11 +176,8 @@ export default async function BallparkPage() {
             </div>
           </Reveal>
           <Reveal className="order-1 flex flex-col gap-5 lg:order-2">
-            <Eyebrow variant="script" className="text-gold-600">
-              Our Story
-            </Eyebrow>
             <h2 className="editorial-heading text-4xl text-navy-900 sm:text-5xl">
-              About The BallPark
+              Our Story
             </h2>
             <div className="flex flex-col gap-4">
               {ABOUT_STORY.map((para, i) => (
