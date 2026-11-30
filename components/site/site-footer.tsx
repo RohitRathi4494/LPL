@@ -10,6 +10,13 @@ import {
   WhatsAppIcon,
 } from "@/components/site/social-icons";
 
+// Split the tagline so the last sentence drops to its own line, matching the
+// hero: "One League. One Community." / "A Legacy in the Making." (config-driven).
+const TAGLINE_PARTS = site.tagline.split(/(?<=\.)\s+/).filter(Boolean);
+const TAGLINE_LEAD =
+  TAGLINE_PARTS.length > 1 ? TAGLINE_PARTS.slice(0, -1).join(" ") : "";
+const TAGLINE_TAIL = TAGLINE_PARTS[TAGLINE_PARTS.length - 1] ?? site.tagline;
+
 function footerLinks(showFixtures: boolean) {
   return [
     { label: "Home", href: "/" },
@@ -53,13 +60,6 @@ function nextLine(iso: string | null): string | null {
   return `${day} \\ ${time}`;
 }
 
-/** A contact value is usable only if set and not a leftover example.com placeholder. */
-function realContact(value: string): string | null {
-  const v = value?.trim();
-  if (!v || /example\.com/i.test(v)) return null;
-  return v;
-}
-
 export function SiteFooter({
   nextDateIso,
   showFixtures = false,
@@ -71,9 +71,7 @@ export function SiteFooter({
   const socials = socialList();
   const next = nextLine(nextDateIso ?? null);
   const venue = site.venue.full !== "Venue to be announced" ? site.venue.full : null;
-  const email = realContact(leagueConfig.contactEmail);
-  const phone = realContact(leagueConfig.contactPhone);
-  const whatsapp = realContact(leagueConfig.supportWhatsApp);
+  const contacts = leagueConfig.contacts;
 
   return (
     <footer className="relative overflow-hidden bg-navy-950 text-white">
@@ -95,7 +93,15 @@ export function SiteFooter({
             </div>
           </div>
           {site.tagline && (
-            <p className="max-w-xs text-sm text-white/55 sm:text-right">{site.tagline}.</p>
+            <p className="max-w-xs text-sm text-white/55 sm:text-right">
+              {TAGLINE_LEAD && (
+                <>
+                  {TAGLINE_LEAD}
+                  <br />
+                </>
+              )}
+              {TAGLINE_TAIL}
+            </p>
           )}
         </div>
 
@@ -121,31 +127,28 @@ export function SiteFooter({
               </p>
             )}
             {venue && <p className="max-w-xs text-sm text-white/60">{venue}</p>}
-            {phone && (
-              <a
-                href={`tel:${phone.replace(/\s/g, "")}`}
-                className="text-sm text-white/70 hover:text-gold-400"
-              >
-                {phone}
-              </a>
-            )}
-            {whatsapp && (
-              <a
-                href={whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-white/70 hover:text-gold-400"
-              >
-                WhatsApp us
-              </a>
-            )}
-            {email && (
-              <a
-                href={`mailto:${email}`}
-                className="text-sm text-white/70 hover:text-gold-400"
-              >
-                {email}
-              </a>
+            {contacts.length > 0 && (
+              <div className="mt-2 flex flex-col gap-4 md:items-center">
+                {contacts.map((c) => (
+                  <div key={c.email} className="flex flex-col gap-0.5 md:items-center">
+                    <span className="text-sm font-semibold text-white/85">{c.name}</span>
+                    <a
+                      href={`mailto:${c.email}`}
+                      className="text-sm text-white/70 hover:text-gold-400"
+                    >
+                      {c.email}
+                    </a>
+                    {c.phone && (
+                      <a
+                        href={`tel:${c.phone.replace(/\s/g, "")}`}
+                        className="text-sm text-white/70 hover:text-gold-400"
+                      >
+                        {c.phone}
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
           </div>
 

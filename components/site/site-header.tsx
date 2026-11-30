@@ -35,7 +35,7 @@ const BASE_NAV: NavItem[] = [
   { label: "Franchises", href: "/franchises" },
 ];
 
-/** "BPCCL" wordmark with a gold full-stop. */
+/** "BPCCL" wordmark. */
 function Wordmark({ className }: { className?: string }) {
   return (
     <span
@@ -45,7 +45,6 @@ function Wordmark({ className }: { className?: string }) {
       )}
     >
       {site.shortName}
-      <span className="text-gold-400">.</span>
     </span>
   );
 }

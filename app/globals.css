@@ -169,6 +169,15 @@
     outline: 2px solid var(--gold-400);
     outline-offset: 2px;
   }
+  /* Body prose reads justified across the site. Kept in the base layer so it
+     only affects default-aligned paragraphs: headings are untouched, and any
+     explicit Tailwind alignment (text-center / text-left / text-right) still
+     wins because utility classes sit in a later cascade layer. Single-line
+     paragraphs (labels, eyebrows) are visually unaffected by justify. */
+  p {
+    text-align: justify;
+    text-justify: inter-word;
+  }
 }
 
 /* =============================================================================

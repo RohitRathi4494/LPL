@@ -90,6 +90,8 @@ export type LeagueConfig = {
    * the SPONSOR_ENQUIRY_TO env var (see sponsors/actions.ts).
    */
   contactEmail: string;
+  /** Named contacts shown in the footer (person + email + phone). */
+  contacts: { name: string; email: string; phone: string }[];
   /** Operating entity / parent organisation name (schema.org publisher). */
   operator: string;
   logos: LeagueLogos;
@@ -115,12 +117,12 @@ export const leagueConfig: LeagueConfig = {
   shortName: "BPCCL",
   season: "Season 1",
   tagline: "One League. One Community. A Legacy in the Making.",
-  // TODO: replace with the league's real vision statement.
   vision:
-    "BallPark began with a simple idea: give working professionals the same " +
-    "thrill the pros feel — a real auction, real teams and cricket played the " +
-    "right way. We're building a league where your company, your colleagues and " +
-    "your competitive streak all have a home, one season at a time.",
+    "BallPark Corporate Cricket League was founded on a simple idea: bring the " +
+    "excitement and structure of professional cricket to working professionals. " +
+    "With a team auction, company-backed franchises and a strong focus on fair " +
+    "play, BPCCL creates a place for colleagues to compete, connect and build a " +
+    "lasting cricket community — one season at a time.",
   // TODO: replace placeholders with the real founders, roles, messages and
   // portraits. Drop portrait files into `public/founders/`. Empty array hides
   // the Founders section entirely.
@@ -161,6 +163,10 @@ export const leagueConfig: LeagueConfig = {
   prodSiteUrl: "https://www.bpccl.in",
   registrationCodePrefix: "BPCCL1",
   contactEmail: "ashish@bpccl.in",
+  contacts: [
+    { name: "Ashish Kapur", email: "ashish@bpccl.in", phone: "8800553510" },
+    { name: "Ayush Soni", email: "ayush@bpccl.in", phone: "9810595262" },
+  ],
   operator: "BallPark Corporate Cricket League",
   logos: {
     main: "/brand/bpccl-logo.png",

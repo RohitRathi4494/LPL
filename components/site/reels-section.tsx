@@ -65,14 +65,15 @@ export function ReelsSection({
         >
           <div className="flex flex-col gap-3">
             <Eyebrow variant="script" className="text-gold-400">
-              Reels from the ground
+              The BallPark Experience
             </Eyebrow>
             <h2 className="editorial-heading max-w-2xl text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.04] text-white">
-              Hear it from the people who play here.
+              Voices of The BallPark
             </h2>
             <p className="max-w-xl text-[17px] text-white/70">
-              Cricketers and personalities on what makes BallPark different. Tap a reel to
-              watch.
+              From cricketers to sports personalities, hear first-hand what makes The
+              BallPark a place worth playing at. Watch their experiences, stories and
+              moments from the ground.
             </p>
           </div>
           {canScroll && (

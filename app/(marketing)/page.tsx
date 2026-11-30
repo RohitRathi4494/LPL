@@ -83,6 +83,12 @@ export default async function HomePage() {
 
   const open = settings?.registration_open !== false;
   const teamCount = settings?.franchise_count ?? franchises.length;
+  // Split the tagline so the last sentence drops to its own hero line, e.g.
+  // "One League. One Community." / "A Legacy in the Making." (config-driven).
+  const taglineParts = site.tagline.split(/(?<=\.)\s+/).filter(Boolean);
+  const taglineLead =
+    taglineParts.length > 1 ? taglineParts.slice(0, -1).join(" ") : "";
+  const taglineTail = taglineParts[taglineParts.length - 1] ?? site.tagline;
   const socials = leagueConfig.socials;
 
   const dates = [
@@ -147,12 +153,18 @@ export default async function HomePage() {
         <div className="relative z-10 mx-auto flex max-w-6xl flex-col px-5 pb-12 pt-6 sm:h-full sm:pt-24 sm:pb-8">
           {/* top row — registration status + crest (crest hidden on mobile; it's in the header) */}
           <div className="flex items-start justify-between gap-4">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 backdrop-blur">
+            <span
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 backdrop-blur transition-shadow ${
+                open
+                  ? "border-gold-400/70 bg-gold-400/15 shadow-[0_0_28px_rgba(212,175,55,0.55)]"
+                  : "border-white/20 bg-white/10"
+              }`}
+            >
               <span
-                className={`size-1.5 rounded-full ${open ? "animate-pulse bg-gold-400" : "bg-muted-dusk"}`}
+                className={`size-2 rounded-full ${open ? "animate-pulse bg-gold-400 shadow-[0_0_10px_rgba(212,175,55,0.95)]" : "bg-muted-dusk"}`}
                 aria-hidden
               />
-              <span className="eyebrow text-white/90">
+              <span className={`eyebrow text-sm ${open ? "text-gold-glow" : "text-white/90"}`}>
                 {open ? "Registrations Open" : "Registrations Closed"}
               </span>
             </span>
@@ -172,9 +184,18 @@ export default async function HomePage() {
               <h1 className="font-heading text-[clamp(2.25rem,4.2vw,3.5rem)] font-semibold leading-[1.05] tracking-tight text-white lg:whitespace-nowrap">
                 {site.name}
               </h1>
-              <span aria-hidden className="mt-6 h-1 w-24 rounded-full bg-gold-400" />
-              <p className="eyebrow mt-5 text-white/80">
-                {site.tagline} · {site.season}
+              <p className="eyebrow mt-5 text-gold-glow">
+                {site.shortName} {site.season}
+              </p>
+              <span aria-hidden className="mt-4 h-1 w-24 rounded-full bg-gold-400" />
+              <p className="mt-4 font-heading text-[clamp(1.05rem,1.85vw,1.4rem)] font-semibold leading-snug text-white text-balance">
+                {taglineLead && (
+                  <>
+                    {taglineLead}
+                    <br />
+                  </>
+                )}
+                {taglineTail}
               </p>
               {site.venue.full && (
                 <p className="mt-3 inline-flex items-center gap-2 text-white/75">
@@ -216,11 +237,11 @@ export default async function HomePage() {
       <section className="border-y border-white/10 bg-navy-950 py-5">
         <Marquee durationSeconds={38}>
           {[
-            "PLAY HARD.",
-            "NETWORK HARDER.",
-            "ONE AUCTION.",
-            `${teamCount} TEAMS.`,
-            "WHERE CORPORATE CRICKET BEGINS.",
+            "PLAY HARD",
+            "NETWORK HARDER",
+            "ONE AUCTION",
+            `${teamCount} TEAMS`,
+            "WHERE CORPORATE CRICKET BEGINS",
           ].map((t) => (
             <span key={t} className="inline-flex items-center">
               <span className="display-wordmark px-5 text-base text-white/90 sm:text-lg">
@@ -236,16 +257,18 @@ export default async function HomePage() {
       <section id="about" className="scroll-mt-24 bg-navy-950 text-white">
         <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
           <Reveal className="flex flex-col gap-6">
-            <Eyebrow variant="script" className="text-gold-400">Corporate cricket, done right</Eyebrow>
-            <h2 className="editorial-heading max-w-3xl text-4xl text-white sm:text-5xl">
-              We&apos;re bringing working professionals together—across companies,
-              roles and playing styles.
+            <Eyebrow variant="script" className="text-gold-400">Where Work Meets the Game</Eyebrow>
+            <h2 className="editorial-heading max-w-4xl text-3xl text-white sm:text-4xl">
+              BPCCL brings working professionals together through a shared love of
+              cricket. Across companies, roles and playing styles, players compete,
+              connect and build a league community.
             </h2>
             {leagueConfig.handbookUrl && (
               <div className="flex flex-col gap-2">
                 <p className="max-w-xl text-white/70">
-                  Everything about the league—format, rules, fees and auction—lives
-                  in our official handbook.
+                  From the tournament format and playing rules to fees and the
+                  player auction, everything you need to know is in the official
+                  BPCCL handbook.
                 </p>
                 <a
                   href={leagueConfig.handbookUrl}
@@ -272,12 +295,12 @@ export default async function HomePage() {
 
           <div className="mt-12 flex flex-col items-start justify-between gap-6 border-t border-white/10 pt-8 sm:flex-row sm:items-center">
             <span className="eyebrow text-white/60">
-              One league. Every industry. Pure competition.
+              {site.tagline}
             </span>
             {registeredCount >= 50 && (
               <AvatarStack count={registeredCount} label="players in the pool" />
             )}
-            <span className="eyebrow text-white/60">/ {site.season} · 2027</span>
+            <span className="eyebrow text-white/60">{site.season} · 2027</span>
           </div>
         </div>
       </section>
@@ -326,7 +349,7 @@ export default async function HomePage() {
                     id: "register",
                     title: "Register",
                     tag: "01",
-                    chips: ["Public form", ageRuleChip(settings), "Share CricHeroes"],
+                    chips: ["Join the League", ageRuleChip(settings), "Share CricHeroes"],
                     body: "Fill the registration form, pay the fee, and submit your CricHeroes profile. No account needed.",
                   },
                   {
@@ -433,83 +456,8 @@ export default async function HomePage() {
       </section>
       )}
 
-      {/* ========================= PICK YOUR ROLE ========================= */}
-      <section className="relative overflow-hidden bg-navy-950 text-white">
-        <div className="absolute inset-y-0 left-0 hidden w-1/2 lg:block">
-          <Image
-            src="/images/dates.webp"
-            alt=""
-            fill
-            sizes="50vw"
-            className="object-cover opacity-30"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-navy-950/40 to-navy-950" />
-        </div>
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:py-20 lg:grid-cols-2">
-          <div className="lg:col-start-2">
-            <Eyebrow variant="script" className="text-gold-400">
-              Choose your role
-            </Eyebrow>
-            <h2 className="editorial-heading mt-5 text-4xl sm:text-5xl">
-              Every team needs eleven. Where do you fit?
-            </h2>
-            <div className="mt-8">
-              <Accordion
-                tone="dark"
-                items={[
-                  { id: "bat", title: "Batter", body: "Anchor the innings or go big up top." },
-                  { id: "bowl", title: "Bowler", body: "Pace or spin — strike with the new ball or at the death." },
-                  { id: "ar", title: "All-Rounder", body: "Do it all: contribute with bat and ball." },
-                  { id: "wk", title: "Wicket-Keeper", body: "Marshal the field and finish the chase." },
-                ]}
-              />
-            </div>
-            <p className="mt-6 text-sm text-white/60">
-              Not sure? Register and our selectors will assess your CricHeroes
-              profile.
-            </p>
-            {open && (
-              <RollButton href="/register" variant="gold" className="mt-6">
-                Register Now
-              </RollButton>
-            )}
-
-            <div className="mt-10 grid gap-3 sm:grid-cols-3">
-              {[
-                { t: "Pro-standard ground", d: "Play under lights on a proper pitch.", href: "/ballpark" },
-                { t: "Live auction", d: "Get drafted like a pro, for real." },
-                { t: "Network that matters", d: "Meet professionals across industries." },
-              ].map((b, i) => {
-                const cardClass =
-                  "group rounded-2xl border border-white/12 bg-white/5 p-4 transition-colors";
-                const content = (
-                  <>
-                    <span className="eyebrow text-gold-400">{i + 1}/3</span>
-                    <p className="mt-2 flex items-center gap-1 font-display text-base font-semibold">
-                      {b.t}
-                      {b.href && (
-                        <ArrowUpRight className="size-4 text-gold-400 opacity-0 transition-opacity group-hover:opacity-100" />
-                      )}
-                    </p>
-                    <p className="mt-1 text-sm text-white/60">{b.d}</p>
-                  </>
-                );
-                return b.href ? (
-                  <Link key={b.t} href={b.href} className={`${cardClass} hover:border-gold-400/50`}>
-                    {content}
-                  </Link>
-                ) : (
-                  <div key={b.t} className={cardClass}>
-                    {content}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================= TEAMS ========================= */}
+      {/* ===== TEAMS — hidden until real franchises are stored (flip to show) ===== */}
+      {false && (
       <section id="teams" className="scroll-mt-24 bg-cream-100">
         <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
@@ -539,6 +487,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ========================= SPONSORS ========================= */}
       {sponsors.length > 0 && (
@@ -576,7 +525,7 @@ export default async function HomePage() {
           <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
             <Reveal className="mb-10 flex flex-col gap-3">
               <Eyebrow variant="script" className="text-gold-600">
-                Inside BallPark
+                The BallPark
               </Eyebrow>
               <h2 className="editorial-heading text-4xl text-navy-900 sm:text-5xl">
                 The ground, and the players who&apos;ve graced it.
@@ -609,7 +558,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ========================= FINAL CTA ========================= */}
+      {/* ===== FINAL CTA — hidden until we have sponsors (flip to show) ===== */}
+      {false && (
       <section className="bg-gold-400">
         <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-5 py-14 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="editorial-heading max-w-xl text-4xl text-navy-950 sm:text-5xl">
@@ -620,6 +570,7 @@ export default async function HomePage() {
           </RollButton>
         </div>
       </section>
+      )}
     </>
   );
 }
