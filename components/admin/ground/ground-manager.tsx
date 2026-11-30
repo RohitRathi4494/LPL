@@ -479,7 +479,7 @@ function ReelsPanel({
     <div className="flex flex-col gap-5">
       <Panel
         title="Reels"
-        description={`Short YouTube clips from the people who play at Ballpark. Paste any YouTube link — we verify it's embeddable before saving. Up to ${MAX_VISIBLE_REELS} can be visible (${visibleReels} now).`}
+        description={`Short YouTube clips from the people who play at BallPark. Paste any YouTube link — we verify it's embeddable before saving. Up to ${MAX_VISIBLE_REELS} can be visible (${visibleReels} now).`}
         action={
           <ActionButton
             action={async () => recheckReels()}

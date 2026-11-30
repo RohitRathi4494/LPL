@@ -1,6 +1,6 @@
-# Ballpark Corporate Cricket League (BCCL)
+# BallPark Corporate Cricket League (BCCL)
 
-> The Ballpark Corporate Cricket League (BCCL) is a franchise cricket league.
+> The BallPark Corporate Cricket League (BCCL) is a franchise cricket league.
 > This site is the league's official home: sponsor showcase, public player
 > registration, franchise squads, fixtures, and live scorecards.
 
@@ -16,7 +16,7 @@
 
 ## Key facts
 
-- League: Ballpark Corporate Cricket League (BCCL)
+- League: BallPark Corporate Cricket League (BCCL)
 - Season: Season 1
 - Format: T20 cricket
 - Registration eligibility: players aged 30 and above

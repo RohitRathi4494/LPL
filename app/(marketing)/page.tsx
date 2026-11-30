@@ -125,7 +125,7 @@ export default async function HomePage() {
         <div className="relative h-[40vh] min-h-[240px] w-full sm:absolute sm:inset-0 sm:h-full sm:min-h-0">
           <Image
             src={leagueConfig.logos.hero}
-            alt={`${site.name} — The Ballpark`}
+            alt={`${site.name} — The BallPark`}
             fill
             priority
             sizes="100vw"
@@ -576,7 +576,7 @@ export default async function HomePage() {
           <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
             <Reveal className="mb-10 flex flex-col gap-3">
               <Eyebrow variant="script" className="text-gold-600">
-                Inside Ballpark
+                Inside BallPark
               </Eyebrow>
               <h2 className="editorial-heading text-4xl text-navy-900 sm:text-5xl">
                 The ground, and the players who&apos;ve graced it.

@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
-  "name": "Ballpark Corporate Cricket League (BCCL)",
-  "description": "Official site of the Ballpark Corporate Cricket League — a franchise cricket league. Sponsor showcase, public player registration, franchise squads, fixtures, and live scoring.",
+  "name": "BallPark Corporate Cricket League (BCCL)",
+  "description": "Official site of the BallPark Corporate Cricket League — a franchise cricket league. Sponsor showcase, public player registration, franchise squads, fixtures, and live scoring.",
   "url": "https://www.bpccl.in",
   "provider": {
-    "name": "Ballpark Corporate Cricket League",
+    "name": "BallPark Corporate Cricket League",
     "url": "https://www.bpccl.in"
   },
   "capabilities": [

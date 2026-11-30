@@ -24,7 +24,7 @@ import { site } from "@/lib/site";
 export const dynamic = "force-dynamic";
 
 const DEFAULT_TAGLINE = "Where international cricketers train. Now it's your turn.";
-const BOOK_MESSAGE = "Hi, I'd like to enquire about booking Ballpark.";
+const BOOK_MESSAGE = "Hi, I'd like to enquire about booking BallPark.";
 
 // "Our Story" copy for the About section (venue page).
 const ABOUT_STORY = [
@@ -40,9 +40,9 @@ function urlFor(key: string | null | undefined): string | null {
 export async function generateMetadata(): Promise<Metadata> {
   const [settings, photos] = await Promise.all([getLeagueSettings(), getGroundPhotos("ground")]);
   const og = photos.find((p) => p.isFeatured)?.src ?? photos[0]?.src;
-  const groundName = settings?.ground_name?.trim() || "Ballpark";
+  const groundName = settings?.ground_name?.trim() || "BallPark";
   return {
-    title: "Ballpark — Premium Cricket Ground | BPCCL",
+    title: "BallPark — Premium Cricket Ground | BPCCL",
     description:
       settings?.ground_tagline?.trim() ||
       `${groundName} — the premium floodlit cricket ground where ${site.name} is played. Explore the facilities, player feedback and book the ground.`,
@@ -122,7 +122,7 @@ export default async function BallparkPage() {
               width and the SVG scales to the container, so "BALLPARK" always
               shows in full and never clips (same trick as the footer). */}
           <h1 className="mt-3 text-white">
-            <span className="sr-only">Ballpark</span>
+            <span className="sr-only">BallPark</span>
             <svg
               aria-hidden
               role="presentation"
@@ -287,7 +287,7 @@ export default async function BallparkPage() {
                 )}
               </div>
             </div>
-            {mapSrc && <MapEmbed src={mapSrc} label={groundName ?? "Ballpark"} />}
+            {mapSrc && <MapEmbed src={mapSrc} label={groundName ?? "BallPark"} />}
           </div>
         </section>
       )}

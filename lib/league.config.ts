@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * SINGLE SOURCE OF TRUTH FOR BRAND FACTS — Ballpark Corporate Cricket League
+ * SINGLE SOURCE OF TRUTH FOR BRAND FACTS — BallPark Corporate Cricket League
  * ============================================================================
  *
  * Every hard brand fact (names, season label, tagline, venue, production URL,
@@ -17,7 +17,7 @@
  * to import from both Server and Client Components.
  *
  * Values wrapped in [brackets] / marked TODO are placeholders to replace once
- * the real Ballpark details are confirmed.
+ * the real BallPark details are confirmed.
  * ----------------------------------------------------------------------------
  */
 
@@ -60,7 +60,7 @@ export type LeagueFounder = {
 };
 
 export type LeagueConfig = {
-  /** Full league name, e.g. "Ballpark Corporate Cricket League". */
+  /** Full league name, e.g. "BallPark Corporate Cricket League". */
   name: string;
   /** Short name / acronym, e.g. "BCCL". */
   shortName: string;
@@ -111,13 +111,13 @@ export type LeagueConfig = {
 };
 
 export const leagueConfig: LeagueConfig = {
-  name: "Ballpark Corporate Cricket League",
+  name: "BallPark Corporate Cricket League",
   shortName: "BPCCL",
   season: "Season 1",
   tagline: "One League. One Community. A Legacy in the Making.",
   // TODO: replace with the league's real vision statement.
   vision:
-    "Ballpark began with a simple idea: give working professionals the same " +
+    "BallPark began with a simple idea: give working professionals the same " +
     "thrill the pros feel — a real auction, real teams and cricket played the " +
     "right way. We're building a league where your company, your colleagues and " +
     "your competitive streak all have a home, one season at a time.",
@@ -151,17 +151,17 @@ export const leagueConfig: LeagueConfig = {
     },
   ],
   venue: {
-    name: "The Ballpark",
+    name: "The BallPark",
     area: "",
     city: "",
-    full: "The Ballpark",
+    full: "The BallPark",
   },
   // Canonical production domain — www is canonical; the apex (bpccl.in) 301s to
   // it. Keep in sync with the Vercel Production domain + NEXT_PUBLIC_SITE_URL.
   prodSiteUrl: "https://www.bpccl.in",
   registrationCodePrefix: "BPCCL1",
   contactEmail: "ashish@bpccl.in",
-  operator: "Ballpark Corporate Cricket League",
+  operator: "BallPark Corporate Cricket League",
   logos: {
     main: "/brand/bpccl-logo.png",
     email: "/brand/bpccl-logo.png",

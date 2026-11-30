@@ -71,7 +71,7 @@ export function ReelsSection({
               Hear it from the people who play here.
             </h2>
             <p className="max-w-xl text-[17px] text-white/70">
-              Cricketers and personalities on what makes Ballpark different. Tap a reel to
+              Cricketers and personalities on what makes BallPark different. Tap a reel to
               watch.
             </p>
           </div>
