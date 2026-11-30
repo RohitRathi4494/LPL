@@ -20,6 +20,7 @@ import {
 import type { TablesInsert } from "@/lib/types";
 import { sendEmail } from "@/lib/email/send";
 import { confirmationEmail } from "@/lib/email/templates";
+import { sendPabblyWebhook } from "@/lib/webhooks/pabbly";
 
 export type RegistrationState = {
   status: "idle" | "success" | "error" | "duplicate";
@@ -302,6 +303,17 @@ export async function submitRegistration(
   } catch (e) {
     console.error("confirmation email:", e);
   }
+
+  // Notify Pabbly (WhatsApp/email templates) — best effort, never block.
+  await sendPabblyWebhook("player.registered", {
+    registration_code: registrationCode,
+    full_name,
+    phone,
+    email,
+    company,
+    jersey_name,
+    age,
+  });
 
   return {
     status: "success",

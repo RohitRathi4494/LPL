@@ -8,6 +8,7 @@ import { computeCategory } from "@/lib/categorization";
 import { STAT_FIELDS, type StatKey } from "@/lib/registration";
 import { sendEmail } from "@/lib/email/send";
 import { approvalEmail, rejectionEmail } from "@/lib/email/templates";
+import { sendPabblyWebhook } from "@/lib/webhooks/pabbly";
 import { getPrivateViewUrl, deletePrivateObject } from "@/lib/storage";
 import { isValidDocKind } from "@/lib/storage/docs";
 
@@ -77,7 +78,7 @@ export async function bulkApprovePlayers(
   // and to auto-assign a category to anyone who doesn't have one yet.
   const { data: players, error: fetchErr } = await supabase
     .from("players")
-    .select(`id, full_name, email, assigned_category, status, ${STAT_COLS}`)
+    .select(`id, full_name, email, phone, company, registration_code, assigned_category, status, ${STAT_COLS}`)
     .in("id", ids);
   if (fetchErr) {
     console.error("bulkApprovePlayers fetch:", fetchErr.message);
@@ -141,6 +142,22 @@ export async function bulkApprovePlayers(
           console.error("bulk approval email:", e);
         }
       }),
+    );
+  }
+
+  // Notify Pabbly for each newly approved player — best effort, never block.
+  for (let i = 0; i < newlyApproved.length; i += BATCH) {
+    await Promise.all(
+      newlyApproved.slice(i, i + BATCH).map((p) =>
+        sendPabblyWebhook("player.approved", {
+          registration_code: p.registration_code,
+          full_name: p.full_name,
+          phone: p.phone,
+          email: p.email,
+          company: p.company,
+          assigned_category: p.assigned_category,
+        }),
+      ),
     );
   }
 
@@ -295,7 +312,7 @@ export async function reviewPlayer(
   try {
     const { data: player } = await supabase
       .from("players")
-      .select("full_name, email")
+      .select("full_name, email, phone, company, registration_code")
       .eq("id", playerId)
       .maybeSingle();
 
@@ -305,6 +322,18 @@ export async function reviewPlayer(
           ? approvalEmail(player.full_name, category || null)
           : rejectionEmail(player.full_name, rejectionReason);
       await sendEmail({ to: player.email, subject: mail.subject, html: mail.html });
+    }
+
+    // Notify Pabbly on approval only — best effort, never block the review.
+    if (decision === "approve" && player) {
+      await sendPabblyWebhook("player.approved", {
+        registration_code: player.registration_code,
+        full_name: player.full_name,
+        phone: player.phone,
+        email: player.email,
+        company: player.company,
+        assigned_category: category || null,
+      });
     }
   } catch (e) {
     console.error("review email:", e);
