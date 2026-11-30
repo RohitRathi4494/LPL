@@ -199,6 +199,43 @@ export function auctionLiveEmail(
 }
 
 /**
+ * Sent to a player the moment they're sold in the live auction — mirrors the
+ * WhatsApp "sold" message. Includes the buying franchise when known.
+ */
+export function soldEmail(
+  fullName: string,
+  teamName?: string | null,
+): { subject: string; html: string } {
+  return {
+    subject: `Congratulations — you've been picked in the ${site.shortName} ${site.season} auction`,
+    html: shell(
+      "You've been picked! 🏏",
+      `<p style="margin:0 0 14px;">Hi ${escapeHtml(fullName)},</p>
+       <p style="margin:0 0 14px;">Congratulations &mdash; you've just been
+       <strong style="color:${GOLD};">sold in the ${site.name} ${site.season} auction</strong>!</p>
+       ${
+         teamName
+           ? `<div style="margin:0 0 18px;padding:14px 18px;background:${NAVY_SOFT};border-left:3px solid ${GOLD};border-radius:6px;">
+                <span style="color:${SLATE};font-size:12px;letter-spacing:1px;text-transform:uppercase;">Your franchise</span><br/>
+                <strong style="color:${CREAM};font-size:18px;">${escapeHtml(teamName)}</strong>
+              </div>`
+           : ""
+       }
+       <p style="margin:0 0 14px;">Your new team will be in touch about next steps. Keep an eye on your
+       phone and inbox &mdash; squad details and fixtures follow soon.</p>
+       <p style="margin:0;color:${SLATE};">See you on the pitch &mdash; ${site.venue.name}${
+         site.venue.city ? `, ${site.venue.city}` : ""
+       }.</p>`,
+      {
+        preview: `You've been picked in the ${site.shortName} ${site.season} auction${
+          teamName ? ` by ${teamName}` : ""
+        }!`,
+      },
+    ),
+  };
+}
+
+/**
  * Turn an admin-authored plain-text body into safe, nicely spaced HTML:
  * everything is HTML-escaped (no injection from the template or substituted
  * values), blank lines become paragraphs, and single newlines become <br/>.

@@ -56,14 +56,16 @@ async function getLogoAttachment() {
 }
 
 function getTransporter(): nodemailer.Transporter | null {
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASSWORD;
+  // Trim: pasted credentials often carry a stray leading/trailing space or tab
+  // (e.g. from a .env line), which would otherwise silently break SMTP auth.
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASSWORD?.trim();
   if (!user || !pass) return null;
 
   if (!transporter) {
     const port = Number(process.env.SMTP_PORT ?? 465);
     transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST ?? "smtp.gmail.com",
+      host: process.env.SMTP_HOST?.trim() || "smtp.gmail.com",
       port,
       secure: port === 465, // 465 = SSL, 587 = STARTTLS
       auth: { user, pass },
@@ -87,7 +89,7 @@ export async function sendEmail(opts: {
   }
   if (!opts.to) return { ok: false, error: "No recipient" };
 
-  const from = process.env.EMAIL_FROM || process.env.SMTP_USER!;
+  const from = process.env.EMAIL_FROM?.trim() || process.env.SMTP_USER!.trim();
   const logo = await getLogoAttachment();
 
   try {

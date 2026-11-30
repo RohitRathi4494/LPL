@@ -17,6 +17,8 @@
  */
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendWhatsAppEvent } from "@/lib/whatsapp";
+import { sendEmail } from "@/lib/email/send";
+import { soldEmail } from "@/lib/email/templates";
 
 type RegistrationEvent =
   | "registration_received"
@@ -109,7 +111,7 @@ export async function notifyPlayerSold(playerId: string): Promise<void> {
     // The sale record — most recent auction acquisition for this player.
     const { data: sale } = await admin
       .from("squad_members")
-      .select("created_at")
+      .select("created_at, franchise_id")
       .eq("player_id", playerId)
       .eq("acquisition_type", "auction")
       .order("created_at", { ascending: false })
@@ -133,22 +135,41 @@ export async function notifyPlayerSold(playerId: string): Promise<void> {
 
     const { data: player } = await admin
       .from("players")
-      .select("full_name, phone")
+      .select("full_name, phone, email")
       .eq("id", playerId)
       .maybeSingle();
+    if (!player) return;
 
-    if (!player?.phone) {
-      // No number to message — record the miss so it isn't silently dropped.
-      await admin
-        .from("whatsapp_log")
-        .insert({ player_id: playerId, event: "auction_sold", success: false });
-      return;
+    // Buying franchise name, for the WhatsApp/email body (best effort).
+    let teamName: string | null = null;
+    if (sale.franchise_id) {
+      const { data: fr } = await admin
+        .from("franchises")
+        .select("name")
+        .eq("id", sale.franchise_id)
+        .maybeSingle();
+      teamName = fr?.name ?? null;
     }
 
-    const ok = await sendWhatsAppEvent("auction_sold", {
-      phone: player.phone,
-      name: player.full_name,
-    });
+    // Branded email — best effort, independent of the WhatsApp send.
+    if (player.email) {
+      try {
+        const mail = soldEmail(player.full_name, teamName);
+        await sendEmail({ to: player.email, subject: mail.subject, html: mail.html });
+      } catch (e) {
+        console.error("[whatsapp-notify] sold email:", e);
+      }
+    }
+
+    // WhatsApp via Pabbly (needs a valid phone).
+    let ok = false;
+    if (player.phone) {
+      ok = await sendWhatsAppEvent("auction_sold", {
+        phone: player.phone,
+        name: player.full_name,
+        team: teamName ?? undefined,
+      });
+    }
 
     await admin
       .from("whatsapp_log")
