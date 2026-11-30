@@ -28,7 +28,7 @@ const BOOK_MESSAGE = "Hi, I'd like to enquire about booking Ballpark.";
 
 // "Our Story" copy for the About section (venue page).
 const ABOUT_STORY = [
-  "The BallPark, founded by Aasheesh Kapur in 2017, is a nature-first, self-sustained sports facility built around natural light, renewable energy, rainwater harvesting, zero-waste composting, and community-driven sports development. It is a premier multi-sports facility catering to cricket, football, tennis and pickleball enthusiasts. With state-of-the-art infrastructure, it offers top-notch football fields, meticulously maintained cricket pitches, pickleball and tennis courts.",
+  "The BallPark, founded by Ashish Kapur in 2017, is a nature-first, self-sustained sports facility built around natural light, renewable energy, rainwater harvesting, zero-waste composting, and community-driven sports development. It is a premier multi-sports facility catering to cricket, football, tennis and pickleball enthusiasts. With state-of-the-art infrastructure, it offers top-notch football fields, meticulously maintained cricket pitches, pickleball and tennis courts.",
   "The venue hosts events, training sessions, tournaments, academy matches, and friendly games, fostering camaraderie among players. Spectators can enjoy a vibrant atmosphere at 'The Boundary Cafe' and optimal viewing areas around the ground.",
   "Skilled coaches and trainers are available to support athletes in their respective sports. Whether you're passionate about cricket, football, or tennis, The BallPark provides an exceptional experience, blending sportsmanship, top-level facilities, and thrilling matches in one remarkable destination.",
 ];
