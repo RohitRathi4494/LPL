@@ -157,12 +157,11 @@ export const leagueConfig: LeagueConfig = {
     city: "",
     full: "The Ballpark",
   },
-  // TODO: point this at the real production domain and keep it in sync with the
-  // Vercel Production domain + NEXT_PUBLIC_SITE_URL.
-  prodSiteUrl: "https://www.example.com",
+  // Canonical production domain — www is canonical; the apex (bpccl.in) 301s to
+  // it. Keep in sync with the Vercel Production domain + NEXT_PUBLIC_SITE_URL.
+  prodSiteUrl: "https://www.bpccl.in",
   registrationCodePrefix: "BPCCL1",
-  // TODO: replace with the real public contact address.
-  contactEmail: "hello@example.com",
+  contactEmail: "ashish@bpccl.in",
   operator: "Ballpark Corporate Cricket League",
   logos: {
     main: "/brand/bpccl-logo.png",

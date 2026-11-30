@@ -2,10 +2,10 @@
   "schema_version": "1.0",
   "name": "Ballpark Corporate Cricket League (BCCL)",
   "description": "Official site of the Ballpark Corporate Cricket League — a franchise cricket league. Sponsor showcase, public player registration, franchise squads, fixtures, and live scoring.",
-  "url": "https://www.example.com",
+  "url": "https://www.bpccl.in",
   "provider": {
     "name": "Ballpark Corporate Cricket League",
-    "url": "https://www.example.com"
+    "url": "https://www.bpccl.in"
   },
   "capabilities": [
     "player-registration",
@@ -18,12 +18,12 @@
     {
       "name": "Player registration",
       "description": "Public form for players to register for the league (age 30+).",
-      "url": "https://www.example.com/register"
+      "url": "https://www.bpccl.in/register"
     },
     {
       "name": "Sponsors",
       "description": "Sponsorship tiers and enquiry form.",
-      "url": "https://www.example.com/sponsors"
+      "url": "https://www.bpccl.in/sponsors"
     }
   ]
 }
