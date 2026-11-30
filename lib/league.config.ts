@@ -114,8 +114,7 @@ export const leagueConfig: LeagueConfig = {
   name: "Ballpark Corporate Cricket League",
   shortName: "BPCCL",
   season: "Season 1",
-  // TODO: finalise the real tagline.
-  tagline: "Corporate Cricket, Played to Win",
+  tagline: "One League. One Community. A Legacy in the Making.",
   // TODO: replace with the league's real vision statement.
   vision:
     "Ballpark began with a simple idea: give working professionals the same " +
