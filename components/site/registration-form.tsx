@@ -27,8 +27,7 @@ import {
   ROLE_GROUPS,
   STAT_FIELDS,
   computeAge,
-  normalizePhone,
-  isValidPhone,
+  isValidIndianMobile,
   type StatKey,
 } from "@/lib/registration";
 import { PhotoUpload } from "@/components/site/photo-upload";
@@ -120,7 +119,7 @@ function validate(v: FormValues, hasAadhaar: boolean, hasPayment: boolean): Reco
     }
   }
   if (!v.phone.trim()) e.phone = "Please enter a contact number.";
-  else if (!isValidPhone(normalizePhone(v.phone))) e.phone = "Enter a valid contact number (10–13 digits).";
+  else if (!isValidIndianMobile(v.phone)) e.phone = "Enter a valid 10-digit Indian mobile number (starting 6–9).";
   if (!v.email.trim()) e.email = "Please enter your email.";
   else if (!EMAIL_RE.test(v.email.trim())) e.email = "Enter a valid email address.";
   if (!v.company.trim()) e.company = "Please enter your company.";

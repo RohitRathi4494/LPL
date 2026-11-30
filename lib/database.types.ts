@@ -1167,6 +1167,38 @@ export type Database = {
           },
         ]
       }
+      whatsapp_log: {
+        Row: {
+          created_at: string
+          event: string
+          id: string
+          player_id: string | null
+          success: boolean
+        }
+        Insert: {
+          created_at?: string
+          event: string
+          id?: string
+          player_id?: string | null
+          success: boolean
+        }
+        Update: {
+          created_at?: string
+          event?: string
+          id?: string
+          player_id?: string | null
+          success?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_log_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       squad_members: {
         Row: {
           acquisition_type: string

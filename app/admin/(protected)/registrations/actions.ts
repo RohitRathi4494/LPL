@@ -8,7 +8,7 @@ import { computeCategory } from "@/lib/categorization";
 import { STAT_FIELDS, type StatKey } from "@/lib/registration";
 import { sendEmail } from "@/lib/email/send";
 import { approvalEmail, rejectionEmail } from "@/lib/email/templates";
-import { sendPabblyWebhook } from "@/lib/webhooks/pabbly";
+import { sendRegistrationEvent } from "@/lib/whatsapp-notify";
 import { getPrivateViewUrl, deletePrivateObject } from "@/lib/storage";
 import { isValidDocKind } from "@/lib/storage/docs";
 
@@ -145,17 +145,16 @@ export async function bulkApprovePlayers(
     );
   }
 
-  // Notify Pabbly for each newly approved player — best effort, never block.
+  // Fire the WhatsApp "approved" event for each newly approved player — best
+  // effort, never block. Dedup + logging handled in sendRegistrationEvent.
   for (let i = 0; i < newlyApproved.length; i += BATCH) {
     await Promise.all(
       newlyApproved.slice(i, i + BATCH).map((p) =>
-        sendPabblyWebhook("player.approved", {
-          registration_code: p.registration_code,
-          full_name: p.full_name,
+        sendRegistrationEvent("registration_approved", {
+          playerId: p.id,
           phone: p.phone,
-          email: p.email,
-          company: p.company,
-          assigned_category: p.assigned_category,
+          name: p.full_name,
+          category: p.assigned_category,
         }),
       ),
     );
@@ -286,10 +285,22 @@ export async function reviewPlayer(
     if (!category) return { error: "Assign a category before approving." };
   }
 
-  // Rejecting requires a reason (it's emailed to the player).
-  if (decision === "reject" && !rejectionReason) {
+  // Rejecting requires a short reason: collapse to a single line, cap at 100
+  // chars. It's emailed to the player AND sent in the WhatsApp "rejected" template.
+  const reason = rejectionReason.replace(/\s+/g, " ").trim().slice(0, 100);
+  if (decision === "reject" && !reason) {
     return { error: "Enter a reason for rejection (the player is emailed this)." };
   }
+
+  // Snapshot the current status + contact BEFORE the update so WhatsApp fires
+  // only on a genuine transition (not on a re-save / category edit) and so we
+  // have the phone/name/email without a second read.
+  const { data: before } = await supabase
+    .from("players")
+    .select("status, full_name, phone, email")
+    .eq("id", playerId)
+    .maybeSingle();
+  const prevStatus = before?.status ?? null;
 
   const { error } = await supabase
     .from("players")
@@ -297,7 +308,7 @@ export async function reviewPlayer(
       status: decision === "approve" ? "approved" : "rejected",
       // On reject, keep any previously assigned category as-is unless provided.
       assigned_category: decision === "approve" ? category : category || null,
-      rejection_reason: decision === "reject" ? rejectionReason : null,
+      rejection_reason: decision === "reject" ? reason : null,
       reviewed_at: new Date().toISOString(),
       reviewed_by: user?.id ?? null,
     })
@@ -308,35 +319,36 @@ export async function reviewPlayer(
     return { error: "Could not save the review. Please try again." };
   }
 
-  // Notify the player — never let an email failure block the review.
+  // Notify the player by email — never let an email failure block the review.
   try {
-    const { data: player } = await supabase
-      .from("players")
-      .select("full_name, email, phone, company, registration_code")
-      .eq("id", playerId)
-      .maybeSingle();
-
-    if (player?.email) {
+    if (before?.email) {
       const mail =
         decision === "approve"
-          ? approvalEmail(player.full_name, category || null)
-          : rejectionEmail(player.full_name, rejectionReason);
-      await sendEmail({ to: player.email, subject: mail.subject, html: mail.html });
-    }
-
-    // Notify Pabbly on approval only — best effort, never block the review.
-    if (decision === "approve" && player) {
-      await sendPabblyWebhook("player.approved", {
-        registration_code: player.registration_code,
-        full_name: player.full_name,
-        phone: player.phone,
-        email: player.email,
-        company: player.company,
-        assigned_category: category || null,
-      });
+          ? approvalEmail(before.full_name, category || null)
+          : rejectionEmail(before.full_name, reason);
+      await sendEmail({ to: before.email, subject: mail.subject, html: mail.html });
     }
   } catch (e) {
     console.error("review email:", e);
+  }
+
+  // Fire the WhatsApp event ONLY on a real status transition (not a re-save or a
+  // category edit of an already-reviewed player). Dedup + logging live in the
+  // helper; the "Category " prefix is stripped there before the template is sent.
+  if (decision === "approve" && prevStatus !== "approved") {
+    await sendRegistrationEvent("registration_approved", {
+      playerId,
+      phone: before?.phone ?? "",
+      name: before?.full_name,
+      category,
+    });
+  } else if (decision === "reject" && prevStatus !== "rejected") {
+    await sendRegistrationEvent("registration_rejected", {
+      playerId,
+      phone: before?.phone ?? "",
+      name: before?.full_name,
+      reason,
+    });
   }
 
   revalidatePath("/admin/registrations");

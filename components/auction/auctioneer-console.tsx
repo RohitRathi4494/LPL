@@ -20,6 +20,7 @@ import {
   Repeat,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { notifyPlayerSoldAction } from "@/app/admin/(protected)/auction/actions";
 import { useAuction } from "@/lib/auction/use-auction";
 import {
   formatMoney,
@@ -258,21 +259,25 @@ export function AuctioneerConsole({ initial }: { initial: AuctionSnapshot }) {
     callRpc(() =>
       supabaseRef.current.rpc("mark_player_unsold", { p_player: playerId }),
     );
-  const sell = (playerId: string, franchiseId: string, amount: number) =>
-    callRpc(() =>
+  const sell = async (playerId: string, franchiseId: string, amount: number) => {
+    const ok = await callRpc(() =>
       supabaseRef.current.rpc("sell_player", {
         p_player: playerId,
         p_franchise: franchiseId,
         p_amount: amount,
       }),
     );
-  const sellRtm = (
+    // Fire-and-forget the "sold" WhatsApp on a confirmed sale (dedup is server-side).
+    if (ok) void notifyPlayerSoldAction(playerId);
+    return ok;
+  };
+  const sellRtm = async (
     playerId: string,
     rtmFranchiseId: string,
     primaryFranchiseId: string,
     amount: number,
-  ) =>
-    callRpc(() =>
+  ) => {
+    const ok = await callRpc(() =>
       supabaseRef.current.rpc("sell_player_rtm", {
         p_player: playerId,
         p_rtm_franchise: rtmFranchiseId,
@@ -280,6 +285,9 @@ export function AuctioneerConsole({ initial }: { initial: AuctionSnapshot }) {
         p_amount: amount,
       }),
     );
+    if (ok) void notifyPlayerSoldAction(playerId);
+    return ok;
+  };
 
   const onBlock = data.currentPlayer;
   const resultPending = data.result.status === null;

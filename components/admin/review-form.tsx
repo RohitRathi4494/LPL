@@ -79,12 +79,14 @@ export function ReviewForm({
         <textarea
           id="rejection_reason"
           name="rejection_reason"
-          rows={3}
+          rows={2}
+          maxLength={100}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          placeholder="Required to reject — this exact text is emailed to the player."
+          placeholder="Required to reject — one short line, max 100 chars. Emailed + WhatsApped to the player."
           className="w-full resize-y rounded-sm border border-input bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary"
         />
+        <p className="text-right text-xs text-muted-foreground">{reason.length}/100</p>
       </div>
 
       <div className="flex flex-wrap gap-3">

@@ -12,7 +12,7 @@ import {
   STAT_FIELDS,
   DEFAULT_REGISTRATION_FEE,
   normalizePhone,
-  isValidPhone,
+  isValidIndianMobile,
   computeAge,
   generateRegistrationCode,
   toTitleCase,
@@ -20,7 +20,7 @@ import {
 import type { TablesInsert } from "@/lib/types";
 import { sendEmail } from "@/lib/email/send";
 import { confirmationEmail } from "@/lib/email/templates";
-import { sendPabblyWebhook } from "@/lib/webhooks/pabbly";
+import { sendRegistrationEvent } from "@/lib/whatsapp-notify";
 
 export type RegistrationState = {
   status: "idle" | "success" | "error" | "duplicate";
@@ -129,7 +129,8 @@ export async function submitRegistration(
 
   const phone = normalizePhone(phoneRaw);
   if (!phoneRaw) errors.phone = "Please enter a contact number.";
-  else if (!isValidPhone(phone)) errors.phone = "Enter a valid contact number (10–13 digits).";
+  else if (!isValidIndianMobile(phoneRaw))
+    errors.phone = "Enter a valid 10-digit Indian mobile number (starting 6–9).";
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!email) errors.email = "Please enter your email.";
@@ -304,15 +305,13 @@ export async function submitRegistration(
     console.error("confirmation email:", e);
   }
 
-  // Notify Pabbly (WhatsApp/email templates) — best effort, never block.
-  await sendPabblyWebhook("player.registered", {
-    registration_code: registrationCode,
-    full_name,
+  // Fire the WhatsApp "entry received" event via Pabbly — best effort, never
+  // block registration. Looks up the just-inserted player's id by its unique
+  // registration code so the send can be de-duplicated + logged.
+  await sendRegistrationEvent("registration_received", {
+    registrationCode,
     phone,
-    email,
-    company,
-    jersey_name,
-    age,
+    name: full_name,
   });
 
   return {

@@ -157,6 +157,19 @@ export function isValidPhone(normalized: string): boolean {
 }
 
 /**
+ * Strict check for a valid 10-digit Indian mobile number (first digit 6–9),
+ * tolerating a leading +91 / 91 / 0 and any spaces or separators. This matches
+ * what WhatsApp (via Pabbly) can actually deliver to — registration requires it.
+ * Pure function; safe to import in both client and server code.
+ */
+export function isValidIndianMobile(raw: string): boolean {
+  let digits = (raw || "").replace(/\D/g, "");
+  if (digits.startsWith("0")) digits = digits.replace(/^0+/, "");
+  if (digits.length === 10) digits = "91" + digits;
+  return /^91[6-9]\d{9}$/.test(digits);
+}
+
+/**
  * Free / personal email providers not allowed for the *Work Email* field —
  * that must be a company-issued address. (Personal "Email ID" is unrestricted.)
  */
