@@ -198,7 +198,7 @@ export default async function BallparkPage() {
               <Eyebrow variant="script" className="text-gold-600">
                 Take a look around
               </Eyebrow>
-              <h2 className="editorial-heading text-4xl text-navy-900 sm:text-5xl">The gallery</h2>
+              <h2 className="editorial-heading text-4xl text-navy-900 sm:text-5xl">The Gallery</h2>
             </Reveal>
             <MediaGallery photos={photos} layout="masonry" />
           </div>
