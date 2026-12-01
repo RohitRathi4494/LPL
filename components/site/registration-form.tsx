@@ -201,10 +201,13 @@ function DobInput({
   const [text, setText] = useState(() => isoToDisplay(iso));
   // Keep the field in sync when the ISO value changes elsewhere (e.g. a draft
   // is restored) without clobbering what the user is mid-way through typing.
-  useEffect(() => {
+  // React's "adjust state during render" pattern (tracking the previous prop)
+  // avoids a setState-in-effect and its extra render pass.
+  const [lastIso, setLastIso] = useState(iso);
+  if (iso !== lastIso) {
+    setLastIso(iso);
     if (displayToIso(text) !== iso) setText(isoToDisplay(iso));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [iso]);
+  }
   return (
     <input
       id={id}
@@ -232,6 +235,10 @@ export function RegistrationForm({
   const [state, formAction, pending] = useActionState(submitRegistration, initial);
   const aadhaarRef = useRef<PrivateDocHandle>(null);
   const paymentRef = useRef<PrivateDocHandle>(null);
+  // Per-form-session id so the server can tie this player's doc uploads to their
+  // final submit in registration_log (used to root-cause failures). Generated
+  // lazily inside event handlers (never during render) via `ensureCorrelationId`.
+  const correlationRef = useRef<string>("");
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES);
   const [step, setStep] = useState(1);
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
@@ -386,9 +393,22 @@ export function RegistrationForm({
     s("photo_url", values.photo_url);
     s("aadhaar_doc_key", aadhaarKey);
     s("payment_screenshot_key", paymentKey);
+    s("correlation_id", ensureCorrelationId());
     if (values.data_consent) fd.set("data_consent", "on");
     fd.set("confirm_duplicate", confirm ? "true" : "false");
     startTransition(() => formAction(fd));
+  }
+
+  /** Lazily mint the per-session correlation id. Only ever called from event
+   *  handlers (submit), so the impure id generation never runs during render. */
+  function ensureCorrelationId(): string {
+    if (!correlationRef.current) {
+      correlationRef.current =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `rc_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    }
+    return correlationRef.current;
   }
 
   async function handleSubmit() {
@@ -402,16 +422,17 @@ export function RegistrationForm({
     }
     setSubmitError(null);
     setUploading(true);
+    const cid = ensureCorrelationId();
     // Reuse keys if already uploaded (e.g. the duplicate-confirm re-submit).
-    const aKey = docKeys.aadhaar || (await aadhaarRef.current!.upload());
-    const pKey = aKey ? docKeys.payment || (await paymentRef.current!.upload()) : null;
+    const aKey = docKeys.aadhaar || (await aadhaarRef.current!.upload(cid));
+    const pKey = aKey ? docKeys.payment || (await paymentRef.current!.upload(cid)) : null;
     setUploading(false);
     if (!aKey || !pKey) {
-      // The upload (direct-to-storage PUT) failed — surface it instead of
-      // silently returning, and jump to the Docs step where the per-file error
-      // is shown so the user isn't stranded on Review with no feedback.
+      // An upload failed — surface which document, and point to the per-file
+      // error shown on the Docs step, so the user isn't stranded on Review.
+      const which = !aKey ? "masked Aadhaar" : "payment screenshot";
       setSubmitError(
-        "We couldn't upload your documents. Please check your connection and try submitting again. If it keeps failing, contact us.",
+        `We couldn't upload your ${which}. See the highlighted document below for the exact reason, then try submitting again. If it keeps failing, contact us.`,
       );
       setStep(4);
       window.scrollTo({ top: 0, behavior: "smooth" });

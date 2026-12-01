@@ -21,6 +21,8 @@ import type { TablesInsert } from "@/lib/types";
 import { sendEmail } from "@/lib/email/send";
 import { confirmationEmail } from "@/lib/email/templates";
 import { sendRegistrationEvent } from "@/lib/whatsapp-notify";
+import { logRegistration, coarseUserAgent } from "@/lib/registration-log";
+import { headers } from "next/headers";
 
 export type RegistrationState = {
   status: "idle" | "success" | "error" | "duplicate";
@@ -63,6 +65,14 @@ export async function submitRegistration(
   _prev: RegistrationState,
   formData: FormData,
 ): Promise<RegistrationState> {
+  const correlationId = String(formData.get("correlation_id") ?? "") || null;
+  let ua = "unknown";
+  try {
+    ua = coarseUserAgent((await headers()).get("user-agent"));
+  } catch {
+    /* headers() unavailable in some contexts — non-fatal for logging */
+  }
+
   const supabaseGuard = await createClient();
   // Hard gate: refuse new registrations once the admin has closed them (the page
   // also hides the form, but this guards direct POSTs).
@@ -72,6 +82,15 @@ export async function submitRegistration(
     .limit(1)
     .maybeSingle();
   if (regSettings && regSettings.registration_open === false) {
+    await logRegistration({
+      correlationId,
+      step: "submit",
+      detail: "registration",
+      success: false,
+      errorCode: "closed",
+      errorMessage: "Registration is closed.",
+      context: { ua },
+    });
     return {
       status: "error",
       message: "Registrations are now closed. Thank you for your interest.",
@@ -203,6 +222,15 @@ export async function submitRegistration(
       "Please consent to the verification use of your documents to register.";
 
   if (Object.keys(errors).length > 0) {
+    await logRegistration({
+      correlationId,
+      step: "submit",
+      detail: "registration",
+      success: false,
+      errorCode: "validation",
+      errorMessage: `Invalid fields: ${Object.keys(errors).join(", ")}`,
+      context: { ua, fields: Object.keys(errors) },
+    });
     return { status: "error", message: "Please fix the highlighted fields.", errors };
   }
 
@@ -215,6 +243,15 @@ export async function submitRegistration(
       { p_phone: phone },
     );
     if (!rpcError && typeof count === "number" && count > 0) {
+      await logRegistration({
+        correlationId,
+        step: "submit",
+        detail: "registration",
+        success: false,
+        errorCode: "duplicate_phone_warning",
+        errorMessage: "Phone already registered — asked user to confirm.",
+        context: { ua },
+      });
       return {
         status: "duplicate",
         message:
@@ -277,6 +314,15 @@ export async function submitRegistration(
     // clearly instead of retrying (retrying only re-rolls the registration code).
     const blob = `${error.message} ${error.details ?? ""}`.toLowerCase();
     if (blob.includes("payment_utr") || blob.includes("players_payment_utr_key")) {
+      await logRegistration({
+        correlationId,
+        step: "submit",
+        detail: "registration",
+        success: false,
+        errorCode: "duplicate_utr",
+        errorMessage: "UPI transaction ID already used.",
+        context: { ua },
+      });
       return {
         status: "error",
         message: "Please fix the highlighted fields.",
@@ -291,11 +337,30 @@ export async function submitRegistration(
 
   if (insertError) {
     console.error("submitRegistration:", insertError.message);
+    await logRegistration({
+      correlationId,
+      step: "submit",
+      detail: "registration",
+      success: false,
+      errorCode: `insert_error${insertError.code ? `_${insertError.code}` : ""}`,
+      errorMessage: `${insertError.message}${insertError.details ? ` | ${insertError.details}` : ""}`,
+      context: { ua },
+    });
     return {
       status: "error",
       message: "Something went wrong saving your registration. Please try again.",
     };
   }
+
+  // Audit the successful registration (best-effort; never blocks).
+  await logRegistration({
+    correlationId,
+    step: "submit",
+    detail: "registration",
+    success: true,
+    registrationCode,
+    context: { ua },
+  });
 
   // Fire the confirmation email — never let an email failure break registration.
   try {

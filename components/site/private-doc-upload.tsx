@@ -27,8 +27,9 @@ import {
  */
 export type PrivateDocHandle = {
   hasFile: () => boolean;
-  /** Upload the selected doc and return its R2 object key, or null on failure. */
-  upload: () => Promise<string | null>;
+  /** Upload the selected doc and return its R2 object key, or null on failure.
+   *  `correlationId` ties the attempt to the form session in registration_log. */
+  upload: (correlationId?: string) => Promise<string | null>;
 };
 
 type Prepared = { blob: Blob; type: string; isPdf: boolean };
@@ -57,7 +58,7 @@ export const PrivateDocUpload = forwardRef<
 
   useImperativeHandle(ref, () => ({
     hasFile: () => prepared !== null,
-    async upload() {
+    async upload(correlationId?: string) {
       if (uploadedKey) return uploadedKey; // idempotent
       if (!prepared) {
         setLocalError("This document is required.");
@@ -66,33 +67,46 @@ export const PrivateDocUpload = forwardRef<
       setBusy(true);
       setLocalError(null);
       try {
-        // Presign via a plain route handler (not a server action) so the PUT
-        // that follows isn't aborted by a server-action RSC refresh.
-        const presignRes = await fetch("/api/register/upload-url", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kind, contentType: prepared.type }),
-        });
-        const target = (await presignRes.json().catch(() => ({}))) as {
-          key?: string;
-          url?: string;
-          error?: string;
-        };
-        if (!presignRes.ok || !target.url || !target.key) {
-          setLocalError(target.error ?? "Upload failed — please try again.");
-          return null;
+        // Upload THROUGH our own server (a plain route handler, not a server
+        // action, so no RSC refresh aborts it). The server PUTs to the private
+        // R2 bucket — this avoids the flaky browser→R2 cross-origin upload that
+        // was failing on mobile. Retry once on a transient network/5xx error.
+        const fd = new FormData();
+        fd.set("kind", kind);
+        const ext = prepared.isPdf ? "pdf" : prepared.type === "image/png" ? "png" : prepared.type === "image/jpeg" ? "jpg" : "webp";
+        fd.set("file", prepared.blob, `${kind}.${ext}`);
+
+        let lastMessage = "Upload failed — please try again.";
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const res = await fetch("/api/register/upload-doc", {
+              method: "POST",
+              headers: correlationId ? { "x-correlation-id": correlationId } : undefined,
+              body: fd,
+            });
+            const out = (await res.json().catch(() => ({}))) as {
+              key?: string;
+              error?: string;
+            };
+            if (res.ok && out.key) {
+              setUploadedKey(out.key);
+              return out.key;
+            }
+            // A 4xx is a problem with THIS file (type/size) — don't retry, show it.
+            if (res.status >= 400 && res.status < 500) {
+              setLocalError(out.error ?? "This file couldn't be uploaded.");
+              return null;
+            }
+            lastMessage = out.error ?? lastMessage;
+          } catch {
+            lastMessage =
+              "Couldn't reach the server. Check your connection and try again.";
+          }
+          // brief backoff before the single retry
+          if (attempt === 0) await new Promise((r) => setTimeout(r, 800));
         }
-        const res = await fetch(target.url, {
-          method: "PUT",
-          headers: { "Content-Type": prepared.type },
-          body: prepared.blob,
-        });
-        if (!res.ok) {
-          setLocalError("Upload failed — please try again.");
-          return null;
-        }
-        setUploadedKey(target.key);
-        return target.key;
+        setLocalError(lastMessage);
+        return null;
       } catch (e) {
         console.error("private doc upload:", e);
         setLocalError("Upload failed — please try again.");

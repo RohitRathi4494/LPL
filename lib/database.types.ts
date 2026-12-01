@@ -1167,6 +1167,45 @@ export type Database = {
           },
         ]
       }
+      registration_log: {
+        Row: {
+          context: Json
+          correlation_id: string | null
+          created_at: string
+          detail: string | null
+          error_code: string | null
+          error_message: string | null
+          id: string
+          registration_code: string | null
+          step: string
+          success: boolean
+        }
+        Insert: {
+          context?: Json
+          correlation_id?: string | null
+          created_at?: string
+          detail?: string | null
+          error_code?: string | null
+          error_message?: string | null
+          id?: string
+          registration_code?: string | null
+          step: string
+          success: boolean
+        }
+        Update: {
+          context?: Json
+          correlation_id?: string | null
+          created_at?: string
+          detail?: string | null
+          error_code?: string | null
+          error_message?: string | null
+          id?: string
+          registration_code?: string | null
+          step?: string
+          success?: boolean
+        }
+        Relationships: []
+      }
       whatsapp_log: {
         Row: {
           created_at: string

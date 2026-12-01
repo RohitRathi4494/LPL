@@ -18,6 +18,7 @@ import {
   r2UploadPublic,
   r2PublicUrl,
   r2DeletePublic,
+  r2UploadPrivate,
   r2PresignPrivatePut,
   r2PresignPrivateGet,
   r2DeletePrivate,
@@ -143,6 +144,42 @@ export async function createPrivateUploadUrl(
     PRIVATE_URL_TTL_SECONDS,
   );
   return { key, url };
+}
+
+/**
+ * Server-side upload of a private doc. The browser POSTs the (already
+ * compressed, <1 MB) file to our route, which calls this. The KEY is generated
+ * here (`docs/{kind}/{uuid}.{ext}`) so the client can never choose where bytes
+ * land. Returns the stored object key. Throws a descriptive error on bad type
+ * or missing config (the route maps it to a user-facing message).
+ */
+export async function uploadPrivateDoc(
+  kind: DocKind,
+  contentType: string,
+  bytes: Uint8Array,
+): Promise<{ key: string }> {
+  if (!isStorableDocType(kind, contentType)) {
+    throw new Error("Unsupported file type for this document.");
+  }
+  if (!r2PrivateConfigured()) {
+    throw new Error("Private document storage (R2) is not configured.");
+  }
+  const ext = DOC_EXT_BY_TYPE[contentType];
+  if (!ext) throw new Error("Unsupported file type for this document.");
+  const key = `docs/${kind}/${crypto.randomUUID()}.${ext}`;
+
+  // One retry: R2/network blips are transient, and the object is content-
+  // addressed (uuid key) so a retried PUT is safe (idempotent at this key).
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      await r2UploadPrivate(key, bytes, contentType);
+      return { key };
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error("R2 upload failed.");
 }
 
 /** Short-lived presigned GET URL for an admin to view a private object. */

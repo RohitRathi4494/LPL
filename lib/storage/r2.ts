@@ -125,6 +125,28 @@ export async function r2DeletePublic(key: string): Promise<void> {
 // --------------------------------------------------------------------------
 
 /**
+ * Upload bytes to the PRIVATE bucket under `key` (server-side). Used by the
+ * registration doc-upload route: the browser POSTs the (small, compressed) file
+ * to our server, which then PUTs it to R2 — no browser→R2 CORS dependency and
+ * no presigned-URL expiry to race. Returns nothing; the caller already owns the
+ * key. Never produces a public URL (the private bucket has none).
+ */
+export async function r2UploadPrivate(
+  key: string,
+  bytes: Uint8Array,
+  contentType: string,
+): Promise<void> {
+  await r2Client().send(
+    new PutObjectCommand({
+      Bucket: env("R2_PRIVATE_BUCKET")!,
+      Key: key,
+      Body: bytes,
+      ContentType: contentType,
+    }),
+  );
+}
+
+/**
  * Presigned PUT URL so the browser can upload a private doc straight to R2
  * (keeps big files off Vercel's request-size limit). The URL is bound to the
  * exact key + content type and expires after `ttlSeconds`.
