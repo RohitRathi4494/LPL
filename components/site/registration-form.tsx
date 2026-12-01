@@ -168,6 +168,62 @@ function Field({
   );
 }
 
+// --- Date of birth: typed as dd/mm/yyyy, stored as ISO (YYYY-MM-DD) --------
+/** ISO (YYYY-MM-DD) -> "dd/mm/yyyy" for display; "" if not a full ISO date. */
+function isoToDisplay(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+}
+/** "dd/mm/yyyy" (complete, real calendar date) -> ISO; "" otherwise. */
+function displayToIso(display: string): string {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(display);
+  if (!m) return "";
+  const [dd, mm, yyyy] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const d = new Date(Date.UTC(yyyy, mm - 1, dd));
+  // Reject rolled-over dates like 31/02/2000.
+  if (d.getUTCFullYear() !== yyyy || d.getUTCMonth() !== mm - 1 || d.getUTCDate() !== dd) return "";
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+/** Progressively mask raw input into dd/mm/yyyy as the user types. */
+function maskDob(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 8);
+  const parts = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 8)].filter(Boolean);
+  return parts.join("/");
+}
+
+/** Text input that reads/writes dd/mm/yyyy but reports the value to the form as
+ *  ISO (YYYY-MM-DD), so validation, submission and the server stay unchanged. */
+function DobInput({
+  iso, onChangeIso, className, id,
+}: {
+  iso: string; onChangeIso: (iso: string) => void; className?: string; id?: string;
+}) {
+  const [text, setText] = useState(() => isoToDisplay(iso));
+  // Keep the field in sync when the ISO value changes elsewhere (e.g. a draft
+  // is restored) without clobbering what the user is mid-way through typing.
+  useEffect(() => {
+    if (displayToIso(text) !== iso) setText(isoToDisplay(iso));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [iso]);
+  return (
+    <input
+      id={id}
+      type="text"
+      inputMode="numeric"
+      autoComplete="bday"
+      placeholder="dd/mm/yyyy"
+      maxLength={10}
+      value={text}
+      onChange={(e) => {
+        const masked = maskDob(e.target.value);
+        setText(masked);
+        onChangeIso(displayToIso(masked));
+      }}
+      className={className}
+    />
+  );
+}
+
 export function RegistrationForm({
   registrationFee, upiId, upiQrUrl,
 }: {
@@ -500,8 +556,19 @@ export function RegistrationForm({
           <Field label="Full Name" htmlFor="full_name" required error={err("full_name")}>
             <input id="full_name" autoComplete="off" value={values.full_name} onChange={set("full_name")} className={fieldClass} placeholder="Your full name" />
           </Field>
-          <Field label="Date of Birth" htmlFor="dob" required error={err("dob")} hint={`Open to players aged ${MIN_AGE}+ (as of 1 Jan 2027)`}>
-            <input id="dob" type="date" value={values.dob} onChange={set("dob")} className={cn(fieldClass, "appearance-none")} />
+          <Field label="Date of Birth" htmlFor="dob" required error={err("dob")} hint={`Format dd/mm/yyyy · Open to players aged ${MIN_AGE}+ (as of 1 Jan 2027)`}>
+            <DobInput
+              id="dob"
+              iso={values.dob}
+              onChangeIso={(iso) => {
+                setValues((v) => ({ ...v, dob: iso }));
+                if (confirmDuplicate) setConfirmDuplicate(false);
+                if (clientErrors.dob) {
+                  setClientErrors((c) => { const n = { ...c }; delete n.dob; return n; });
+                }
+              }}
+              className={fieldClass}
+            />
           </Field>
           <Field label="Contact Number" htmlFor="phone" required error={err("phone")}>
             <input id="phone" type="tel" inputMode="tel" autoComplete="off" value={values.phone} onChange={set("phone")} className={fieldClass} placeholder="10-digit mobile" />
@@ -701,7 +768,7 @@ export function RegistrationForm({
       {stepPanel(5, <>
         <h3 className="editorial-heading text-2xl text-navy-900">Review &amp; submit</h3>
         <ReviewBlock title="Personal" onEdit={() => goEdit(1)} rows={[
-          ["Name", values.full_name], ["DOB", values.dob], ["Phone", values.phone],
+          ["Name", values.full_name], ["DOB", isoToDisplay(values.dob) || values.dob], ["Phone", values.phone],
           ["Email", values.email], ["Company", values.company], ["LinkedIn", values.linkedin_url],
         ]} />
         <ReviewBlock title="Cricket" onEdit={() => goEdit(2)} rows={[
