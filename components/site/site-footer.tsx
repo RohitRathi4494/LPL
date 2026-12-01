@@ -22,9 +22,13 @@ function footerLinks(showFixtures: boolean) {
     { label: "Home", href: "/" },
     { label: "Register", href: "/register" },
     { label: "Venue", href: "/ballpark" },
-    { label: "Franchises", href: "/franchises" },
+    // "Franchises" is hidden until squad data is available — restore once the
+    // auction has run and teams are published.
+    // { label: "Franchises", href: "/franchises" },
     ...(showFixtures ? [{ label: "Fixtures", href: "/fixtures" }] : []),
-    { label: "Sponsors", href: "/sponsors" },
+    // "Sponsors" is hidden for now — restore once the sponsor line-up is ready
+    // to show publicly.
+    // { label: "Sponsors", href: "/sponsors" },
     { label: "Admin Login", href: "/admin/login" },
   ];
 }

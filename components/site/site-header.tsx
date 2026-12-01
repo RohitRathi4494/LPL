@@ -31,8 +31,12 @@ type NavItem = { label: string; href: string };
 const BASE_NAV: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Venue", href: "/ballpark" },
-  { label: "Sponsors", href: "/sponsors" },
-  { label: "Franchises", href: "/franchises" },
+  // "Sponsors" is hidden for now — restore once the sponsor line-up is ready to
+  // show publicly.
+  // { label: "Sponsors", href: "/sponsors" },
+  // "Franchises" is hidden until squad data is available — restore once the
+  // auction has run and teams are published.
+  // { label: "Franchises", href: "/franchises" },
 ];
 
 /** "BPCCL" wordmark. */
@@ -98,12 +102,14 @@ export function SiteHeader({ showFixtures = false }: { showFixtures?: boolean })
         </nav>
 
         <div className="hidden items-center gap-4 lg:flex">
-          <Link
+          {/* "Franchise Login" is hidden until franchises are provisioned in the
+              portal — restore once franchise accounts exist. */}
+          {/* <Link
             href="/franchise/login"
             className="text-sm font-medium text-white/80 underline-offset-4 transition-colors hover:text-white hover:underline"
           >
             Franchise Login
-          </Link>
+          </Link> */}
           <Link
             href="/register"
             className="roll-btn group inline-flex items-center rounded-full bg-gold-400 px-5 py-2 text-sm font-semibold uppercase tracking-wide text-navy-950"
@@ -167,13 +173,15 @@ export function SiteHeader({ showFixtures = false }: { showFixtures?: boolean })
           >
             Register Now
           </Link>
-          <Link
+          {/* "Franchise Login" is hidden until franchises are provisioned in the
+              portal — restore once franchise accounts exist. */}
+          {/* <Link
             href="/franchise/login"
             onClick={() => setOpen(false)}
             className="inline-flex items-center justify-center rounded-full border border-white/20 px-6 py-3.5 text-sm font-semibold uppercase tracking-wide text-white"
           >
             Franchise Login
-          </Link>
+          </Link> */}
         </div>
       </div>
     </header>
