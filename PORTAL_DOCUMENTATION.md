@@ -1,20 +1,30 @@
-# USCL Season 2 — Complete Portal Documentation
+# BPCCL — Complete Portal Documentation
 
-> **Purpose.** This is the single, complete reference for the Urban Sports Champions
-> League (USCL) Season 2 platform. It is written so a new human developer **or** an AI
+> **Purpose.** This is the single, complete reference for the **BallPark Corporate Cricket
+> League (BPCCL) Season 1** platform. It is written so a new human developer **or** an AI
 > coding agent can understand the entire working of the portal — every route, every
 > feature, every table, every RPC, every server action, and every configuration knob —
 > without needing to reverse-engineer the codebase first.
 >
-> **Authority / freshness.** This document was produced on **2026-10-05** by reading the
-> actual source files. Where the live code diverges from older narrative in `CLAUDE.md`,
-> **the code is authoritative** and the divergence is flagged inline. For anything not
-> covered here, the source of truth is, in order: the migrations in `supabase/migrations/`,
-> the code under `app/` + `lib/` + `components/`, then `CLAUDE.md`.
+> **Heritage.** This platform was forked from the USCL (Urban Sports Champions League,
+> Season 2) codebase and rebranded for BallPark. The shared *engine* (auction, registration
+> core, RLS model, exports, franchise portal, pools) carries over unchanged in behaviour;
+> brand facts, league numbers and the backend are BallPark's own. Historical USCL references
+> survive in the dated SQL migration files (as applied history) — treat those as history.
+> All *application* code reads brand facts from **`lib/league.config.ts`** and league numbers
+> from the **`league_settings`** DB table.
+>
+> **Authority / freshness.** The body of this document was first produced on **2026-10-05**
+> from the source files and given a full BallPark re-brand pass on **2026-12-01**. Where the
+> live code diverges from older narrative in `CLAUDE.md`, **the code is authoritative** and
+> the divergence is flagged inline. For anything not covered here, the source of truth is, in
+> order: the migrations in `supabase/migrations/`, the code under `app/` + `lib/` +
+> `components/`, then `CLAUDE.md`. **§13** is the reusable client-onboarding checklist; **§14**
+> records the features this fork added on top of the inherited USCL engine.
 >
 > **Companion docs.** `CLAUDE.md` (project context + decision log + change history),
-> `DATA_MODEL.md` (original schema narrative), `PROJECT_PLAN.md` (phased roadmap),
-> `PROMPTS.md` (build prompts), `README.md` (quickstart).
+> `DATA_MODEL.md` (schema narrative), `PROJECT_PLAN.md` (phased roadmap),
+> `PROMPTS.md` (build prompts), `SETUP.md` (environment setup), `README.md` (quickstart).
 
 ---
 
@@ -32,30 +42,37 @@
 10. [Infrastructure, Config & Design System](#10-infrastructure-config--design-system)
 11. [Not Yet Built & Known Gaps](#11-not-yet-built--known-gaps)
 12. [Developer Setup & Workflow](#12-developer-setup--workflow)
+13. [Client Onboarding Checklist (Phase-wise)](#13-client-onboarding-checklist-phase-wise)
+14. [Delta — Features Added in the Ballpark (BPCCL) Fork](#14-delta--features-added-in-the-ballpark-bpccl-fork)
 
 ---
 
 ## 1. What This Project Is
 
-A full digital platform for **Urban Sports Champions League (USCL) Season 2**, a cricket
-league played at **Champions Den, Bandhwari, Gurugram**. Mock-currency auction (no real
-money changes hands in the draft).
+A full digital platform for the **BallPark Corporate Cricket League (BPCCL) Season 1**, a
+franchise cricket league in which corporate/company-backed teams compete, played at **The
+BallPark**. Mock-currency auction (no real money changes hands in the draft).
 
 **Real-world process the platform supports, in order:**
 
 1. **Sponsor promotion** — sponsors are pitched/onboarded offline; the site showcases them.
-2. **Player registration** — players self-register via a public form, submitting a
-   CricHeroes profile link among other details.
-3. **Admin review & categorization** — admins review each registrant, assign a category
-   (Legend / Category A+ / A / B), and approve or reject.
-4. **Auction setup** — owners, retentions, and a legend are locked per franchise;
+2. **Player registration** — players self-register via a public form, pay the fee by UPI, and
+   submit a CricHeroes profile link + identity/payment docs among other details.
+3. **Admin review & categorization** — admins review each registrant, verify identity +
+   payment, assign a category (**Marquee / Category A / Category B**), and approve or reject.
+4. **Auction setup** — owners, retentions, and a legend slot are locked per franchise;
    per-category base prices and RTM eligibility are configured.
-5. **Live auction** — all 14 franchises bid (verbally in the room; the software is the
+5. **Live auction** — all franchises bid (verbally in the room; the software is the
    system-of-record + projector/stream display). Squads are built from the approved pool.
-6. **Team lists released** — squads are published publicly once the auction concludes
-   (current live state: **post-auction, squads announced, registration closed**).
-7. **Match scheduling → live matches** — fixtures, live scoring, live scorecards, social
-   content. *(Not yet built — see §11.)*
+6. **Team lists released** — squads are published publicly once the auction concludes.
+7. **Match scheduling → live matches** — fixtures + per-group points table are **built** (§14); live
+   ball-by-ball scoring + public scorecards are **not yet built** (§11).
+
+> **Current phase.** BallPark Season 1 is in the **pre-launch / registration** stage: the DB
+> ships with the baseline placeholders (8 `Team N` franchises, registration **open**, dates
+> not yet announced). The home page, `/register`, `/ballpark`, `/fixtures` and the portals are
+> all live; real franchise names, crests, finalised numbers and dates are entered through the
+> admin portal + `lib/league.config.ts` as they're confirmed (see §13).
 
 **CricHeroes constraint.** There is no official CricHeroes API. Players submit their
 CricHeroes profile URL as plain text; admins open it manually to inform category
@@ -67,20 +84,27 @@ scrape or mirror CricHeroes.
 ## 2. Scale & Key Numbers
 
 All of these are **configurable** (stored in the single `league_settings` row, admin-editable),
-**not hardcoded**. Live values as of 2026-10-05:
+**not hardcoded**. BallPark Season 1 baseline values (placeholders set by the baseline +
+`bpccl_league_rules` migrations — change them in the admin portal before going live):
 
-| Setting | Live value | Notes |
+| Setting | Baseline value | Notes |
 |---|---|---|
-| Franchises | **14** | Was 16 in early planning; two teams deleted to reach 14. |
-| Expected registrations | 500–600 | ~394 actually registered this season. |
+| Franchises | **8** (placeholder) | `franchise_count`; baseline seeds `Team 1…N` / `T1…TN`. Set the real count + names. |
 | Auction currency | Mock "points" (plain integers) | No real money in the auction. |
-| Starting purse per franchise | **175,000** | `default_purse`. |
-| Top-ups | **+50,000** then **+25,000** | `topup_1`, `topup_2` (one-time each). |
-| Squad min / max | **17 / 22** | `squad_max` is enforced in SQL; `squad_min` is advisory (console label only). |
-| Categories | **Legend, Category A+, Category A, Category B** | `league_settings.categories` (auction bidding order). |
-| Registration fee | **₹3,000** | Mandatory agreement at registration; paid to the franchise owner. |
-| RTM | 1 per Season-1 franchise, max 2 against any one team | `rtm_per_franchise`, `rtm_max_against`. |
-| Registration open? | **false** (closed, post-auction) | `registration_open`. |
+| Starting purse per franchise | `default_purse` (migrated default) | Admin-editable; confirm the real purse. |
+| Top-ups | `topup_1` then `topup_2` | One-time each; confirm amounts. |
+| Squad min / max | **17 / 20** | `squad_max` enforced in SQL; `squad_min` advisory (console label only). |
+| Matchday size | **13** (`matchday_size`) | Composition caps stored, not yet auto-enforced (§14). |
+| Categories | **Marquee, Category A, Category B** | `league_settings.categories` (auction bidding order). |
+| Registration fee | **₹500** | Paid by **UPI** at registration (UTR + screenshot captured); `registration_fee`. |
+| Age rule | **35+ as of `age_as_of` (1 Jan 2027)**; up to 3 aged 30–34 per team | `min_age`=30, `senior_age`=35, `young_player_cap`=3. |
+| RTM | 1 per eligible (Season-1) franchise, max 2 against any one team | `rtm_per_franchise`, `rtm_max_against`. |
+| Registration open? | **true** (open) | `registration_open`; flip false post-auction. |
+
+> **"Legend" vs player categories.** The three *player categories* are Marquee / A / B. The word
+> "legend" still appears in the **engine** as an *acquisition type* (`squad_members.acquisition_type
+> = 'legend'`) and a per-slot price (`legend_base_price`) — i.e. the one "legend" lock slot per team
+> in Auction Setup. That is a squad-building slot, **not** a player category.
 
 ---
 
@@ -139,34 +163,36 @@ Three SECURITY DEFINER helpers drive every policy and RPC gate:
 | Column | Type | Null/Default | Meaning |
 |---|---|---|---|
 | `id` | uuid | PK, `gen_random_uuid()` | — |
-| `season` | text | NOT NULL, `'Season 2'` | Season label |
+| `season` | text | NOT NULL | Season label. DDL default is inherited (`'Season 2'`); the **BallPark baseline sets it to `'Season 1'`** |
 | `franchise_count` | int | NOT NULL (→14) | Number of franchises (**live 14**; default originally 16) |
 | `purse_per_franchise` | int | NOT NULL (→175000) | Legacy starting purse |
 | `squad_min_per_franchise` | int | NOT NULL (→17) | Legacy min squad (superseded by `squad_min`) |
 | `squad_max_per_franchise` | int | NOT NULL (→22) | Legacy max squad (superseded by `squad_max`) |
-| `categories` | jsonb | NOT NULL | **Live: `["Legend","Category A+","Category A","Category B"]`** (auction bidding order) |
-| `base_price` | jsonb | NOT NULL | Auction opening price per category. **Live seed all 0** — admin sets real values from the setup UI |
+| `categories` | jsonb | NOT NULL | **BallPark: `["Marquee","Category A","Category B"]`** (auction bidding order) |
+| `base_price` | jsonb | NOT NULL | Auction opening price per category. **Seed all 0** — admin sets real values from the setup UI |
 | `bid_increment` | int | NOT NULL, `20` | Legacy global bid step |
 | `created_at` | timestamptz | NOT NULL, `now()` | Every RPC picks "the" settings row via `order by created_at asc limit 1` |
-| `registration_fee` | int | NOT NULL, `3000` | ₹ fee shown in the mandatory agreement checkbox |
-| `default_purse` | int | NOT NULL, `175000` | Purse each franchise starts/resets to |
-| `topup_1` | int | NOT NULL (→50000) | Top-up 1 amount (**live 50000**; was 75000) |
-| `topup_2` | int | NOT NULL (→25000) | Top-up 2 amount (**live 25000**; was 50000) |
+| `registration_fee` | int | NOT NULL | **BallPark: ₹500.** Paid by UPI at registration (UTR + screenshot captured) |
+| `default_purse` | int | NOT NULL | Purse each franchise starts/resets to (migrated default; confirm real value) |
+| `topup_1` | int | NOT NULL | Top-up 1 amount (one-time) |
+| `topup_2` | int | NOT NULL | Top-up 2 amount (one-time) |
 | `squad_min` | int | NOT NULL (→17) | Min squad (console label; **not enforced** by RPCs — advisory) |
-| `squad_max` | int | NOT NULL (→22) | Max squad — **enforced by `sell_player`/`sell_player_rtm`** |
+| `squad_max` | int | NOT NULL (→20) | Max squad — **enforced by `sell_player`/`sell_player_rtm`** |
 | `retention_base_price` | jsonb | NOT NULL | Per-category retention lock price (seed all 0) |
 | `owner_base_price` | jsonb | NOT NULL | Per-category owner lock price (seed all 0) |
-| `legend_base_price` | jsonb | NOT NULL | Per-category legend lock price (seed all 0) |
-| `step_price` | jsonb | NOT NULL, `'{}'` | Per-category live-bid step. Seed `{"Legend":1000,"Category A+":1000,"Category A":500,"Category B":500}` |
-| `registration_closes_at` | timestamptz | nullable | **Live: 2026-09-20 23:59 IST** |
-| `auction_day_at` | timestamptz | nullable | **Live: 2026-10-03 09:00 IST** |
+| `legend_base_price` | jsonb | NOT NULL | Per-category legend-slot lock price (seed all 0) |
+| `step_price` | jsonb | NOT NULL, `'{}'` | Per-category live-bid step. BallPark seed `{"Marquee":1000,"Category A":500,"Category B":500}` |
+| `registration_closes_at` | timestamptz | nullable | **BallPark: NULL** (not yet announced) |
+| `auction_day_at` | timestamptz | nullable | **BallPark: NULL** (not yet announced) |
 | `season_starts_at` | timestamptz | nullable | Exact season start once locked (currently NULL) |
-| `season_starts_note` | text | nullable | **Live: `'3rd Week of October'`** |
-| `registration_open` | boolean | NOT NULL, `true` | **Live: `false`** (registration closed post-auction) |
-| `rtm_per_franchise` | int | NOT NULL, `1` | RTMs each Season-1 team may spend |
+| `season_starts_note` | text | nullable | **BallPark: NULL** |
+| `registration_open` | boolean | NOT NULL, `true` | **BallPark: `true`** (open; flip false post-auction) |
+| `rtm_per_franchise` | int | NOT NULL, `1` | RTMs each eligible (Season-1) team may spend |
 | `rtm_max_against` | int | NOT NULL, `2` | Max RTMs usable against any one team |
+| *(BallPark-added)* `matchday_size`, `young_player_cap`, `age_as_of`, `min_age`, `senior_age`, `core_category_cap`, `matchday_category_cap`, `upi_id`, `upi_qr_url`, `ground_*`, `hero_video_r2_key`, `hero_poster_r2_key`, `stat_*`, `youtube_channel_url`, `legends_also_trained`, `removal_contact_email` | — | — | Rules, UPI collection + ground/trust fields added in this fork — see **§14**. |
 
-Seeded with one row (`insert ... where not exists`).
+Seeded with one row (`insert ... where not exists`); the **BallPark baseline migration** then resets
+the row to Season-1 values.
 
 > **Two parallel squad-size column pairs exist.** `squad_min` / `squad_max` are the **live**
 > ones used by the RPCs and snapshot; `squad_min_per_franchise` / `squad_max_per_franchise`
@@ -200,8 +226,9 @@ Seeded with one row (`insert ... where not exists`).
 | `rtm_used` | int | NOT NULL, `0` | RTMs this team has spent |
 | `rtm_against_count` | int | NOT NULL, `0` | RTMs used against this team |
 
-Seeded with `generate_series(1, franchise_count)` as "Franchise N"/"FN"; two teams later deleted
-(`Franchise 16`, `Chandigarh RDX`/`RDX`) to reach 14.
+Seeded by the **BallPark baseline migration** with `generate_series(1, franchise_count)` as
+**"Team N"/"TN"** (8 placeholder teams). Rename + add crests via the admin portal. *(BallPark
+also adds `pool` — group A=Boundary/B=Wicket — and manual `nrr` for the points table; see §14.)*
 
 #### `players` — the registration pool
 
@@ -235,7 +262,7 @@ Seeded with `generate_series(1, franchise_count)` as "Franchise N"/"FN"; two tea
 | `jersey_number` | text | nullable | v2 |
 | `jersey_name` | text | nullable | v2 |
 | `registration_fee_agreed` | boolean | NOT NULL, `false` | Mandatory fee-agreement checkbox |
-| `registration_code` | text | nullable, UNIQUE | `USCL2-XXXXXX` code |
+| `registration_code` | text | nullable, UNIQUE | `BPCCL1-XXXXXX` code (prefix from `league.config.ts`) |
 | `matches_played`, `runs_scored`, `batting_average`, `batting_strike_rate`, `wickets_taken`, `bowling_strike_rate`, `economy` | text (×7) | nullable | Self-reported career stats stored as **text** (allows "NA"); admin-editable |
 | `photo_url` | text | nullable | Player photo **public URL**. **Now served from Cloudflare R2** (`pub-…r2.dev`); Supabase `player-photos` is the fallback target only. (Listed earlier among v2 fields.) |
 | `aadhaar_verified` | boolean | NOT NULL, `false` | **Admin identity-verification flag** (replaces storing the Aadhaar image). Backfilled `true` for prior uploaders. |
@@ -245,8 +272,15 @@ Seeded with `generate_series(1, franchise_count)` as "Franchise N"/"FN"; two tea
 | `submitted_at` | timestamptz | NOT NULL, `now()` | — |
 | `reviewed_at` | timestamptz | nullable | — |
 | `reviewed_by` | uuid | nullable → `profiles(id)` SET NULL | Reviewing admin |
+| *(BallPark-added)* `aadhaar_doc_key`, `payment_screenshot_key` (private R2 keys), `payment_utr` (UNIQUE), `payment_amount`, `payment_verified` (+`_at`/`_by`), `consent_at`, `sleeve_type`, `professional_cricket_history`, `medical_history` | mixed | — | UPI payment capture + private identity/payment docs + kit/history fields added in this fork — see **§14**. None are exposed on `players_public`. |
 
-Indexes: `players_status_idx (status)`, `players_phone_idx (phone)`, unique `players_registration_code_key`.
+Indexes: `players_status_idx (status)`, `players_phone_idx (phone)`, unique `players_registration_code_key`,
+unique `players_payment_utr_key` (BallPark; `payment_utr` where not null).
+
+> **Registration guard (BallPark).** A `BEFORE INSERT` trigger `players_registration_guard()` forces
+> every review/verification field (`status`, `assigned_category`, `reviewed_*`, `rejection_reason`,
+> `aadhaar_verified`, `payment_verified*`) to safe defaults unless the inserter is auction staff — so a
+> public (anon) registration can never self-approve. See §14.
 
 #### `auction_state` — single current-state row the room subscribes to
 
@@ -309,9 +343,10 @@ Index `auction_log_created_idx (created_at desc)`.
 | `website_url` | text | nullable | — |
 | `display_order` | int | NOT NULL, `0` | Sort |
 
-Seeded rows: **No-Belly** (Title), **Fitsol** (Associate), **Stabl** (Associate),
-**The Stump Showw** (Media Partner), **CricVideos** (Statistics Partner), **Stergic**
-(Healthcare Partner). All `website_url` NULL.
+**BallPark: no seeded sponsors** — the baseline migration wipes all inherited USCL sponsor rows.
+Sponsors are entered through the admin portal. Tiers (`SPONSOR_TIERS`, `lib/site.ts`): Title,
+Co-title, Associate, **Style Partner**, Statistics Partner, Healthcare Partner, Media Partner,
+Ground Partner.
 
 #### `sponsor_enquiries`
 
@@ -350,7 +385,8 @@ Index `wishlists_franchise_idx (franchise_id)`.
 - **`squads`** — `franchise_id`, `player_id` UNIQUE, `sold_price`, `round`, `created_at`.
   The original sale table; **superseded by `squad_members`**. Published to Realtime.
 - **`matches`** — `match_number`, `franchise_a_id`/`franchise_b_id` (RESTRICT), `scheduled_at`,
-  `ground` (default 'Champions Den, Bandhwari'), `status` (`scheduled|live|completed|abandoned`),
+  `ground` (inherited DDL default 'Champions Den, Bandhwari' — set per-fixture in the admin UI),
+  `status` (`scheduled|live|completed|abandoned`),
   `toss_winner_id`, `winner_id` (SET NULL), `result_note`. Fixtures module not yet built.
 - **`innings`** — `match_id`, `batting_franchise_id`, `innings_number`, `total_runs`,
   `total_wickets`, `overs`. Published to Realtime.
@@ -458,17 +494,20 @@ Default-deny (RLS on, no matching policy → denied). Pattern per table:
 > Because the public has no SELECT on `players`/`sponsor_enquiries`, the insert forms must
 > insert **without** `.select()` (a returning insert would be blocked).
 
-**Storage (as of 2026-10-23 — player photos now on Cloudflare R2):**
+**Storage (BallPark — Cloudflare R2, public + private flows):**
 
-- **Cloudflare R2** `uscl-player-photos` — **primary store for player photos.** S3-compatible
-  (AWS SDK → `https://<account>.r2.cloudflarestorage.com`); public read via the r2.dev managed
-  domain (`R2_PUBLIC_URL`, e.g. `https://pub-…r2.dev`). Uploads go through the `uploadPhoto`
-  server action + `lib/storage` abstraction; `players.photo_url` holds the resulting public URL.
-  10 GB free, no egress fees. Env: `R2_ACCOUNT_ID/ACCESS_KEY_ID/SECRET_ACCESS_KEY/BUCKET/PUBLIC_URL`.
-- `player-photos` (Supabase) — **public bucket, now the FALLBACK only** (used when R2 isn't
-  configured). Emptied of player photos on 2026-10-23 (482 migrated to R2 + 230 orphans purged).
-- `player-aadhaar` (Supabase) — **private bucket, no longer used.** All 625 objects deleted
-  (2026-10-23); registration no longer uploads here. Kept but empty.
+- **Cloudflare R2 (public bucket)** — **primary store for player photos** + brand/ground media +
+  legend/reel posters. S3-compatible (AWS SDK → `https://<account>.r2.cloudflarestorage.com`);
+  public read via the r2.dev managed domain (`R2_PUBLIC_URL`, e.g. `https://pub-…r2.dev`). Uploads go
+  through the `uploadPhoto` server action + `lib/storage` abstraction; `players.photo_url` holds the
+  resulting public URL. Env: `R2_ACCOUNT_ID/ACCESS_KEY_ID/SECRET_ACCESS_KEY/BUCKET/PUBLIC_URL`
+  (bucket name is the client's own — set via `R2_BUCKET`).
+- **Cloudflare R2 (private flow)** — masked **Aadhaar** images + **payment screenshots** are stored
+  **key-only** (`players.aadhaar_doc_key` / `payment_screenshot_key`); never a public URL. Admins view
+  them through a short-lived **presigned URL** (`@aws-sdk/s3-request-presigner`) and delete the Aadhaar
+  object once verified. See §14.
+- **Supabase Storage** — **fallback only** for player photos when R2 isn't configured
+  (`PHOTO_STORAGE_PROVIDER`). The USCL-era `player-aadhaar` Supabase bucket is not used by this fork.
 
 ### 5.4 Realtime (publication `supabase_realtime`)
 
@@ -501,7 +540,7 @@ Published tables: `auction_state`, `bids`, `innings`, `balls` (initial), `franch
 - `sponsors.tier`: `Title | Co-title | Associate | Ground Partner | Media Partner | Statistics Partner | Healthcare Partner`
 - `sponsor_enquiries.status`: `new | contacted | closed`
 - `matches.status`: `scheduled | live | completed | abandoned`
-- Categories (data, not a DB enum — in `league_settings.categories`): `Legend, Category A+, Category A, Category B`
+- Player categories (data, not a DB enum — in `league_settings.categories`): **BallPark: `Marquee, Category A, Category B`** (USCL was `Legend, Category A+, Category A, Category B`)
 
 ### 5.7 Migration timeline
 
@@ -557,62 +596,95 @@ Published tables: `auction_state`, `bids`, `innings`, `balls` (initial), `franch
 | `20261004010000_my_squad_contacts` | my_squad_contacts() RPC (owner-scoped phones) |
 | `20261005000000_squad_member_display_order` | +squad_members.display_order (manual squad ordering) |
 | `20261006000000_post_auction_squad_edits` | log +post_released/post_added/post_replaced; post_release_player/post_add_player/post_replace_player RPCs; undo boundary guard widened |
-| `20261023000000_aadhaar_verification` | +aadhaar_verified (bool, default false) +aadhaar_last4 (text); backfill verified=true where aadhaar_path set; **drop attach_aadhaar() RPC**. (Stop storing Aadhaar images; identity is admin-verified. Existing Aadhaar files + aadhaar_path nulled via a cleanup script, not this migration.) |
+| `20261023000000_aadhaar_verification` | +aadhaar_verified (bool, default false) +aadhaar_last4 (text); backfill verified=true where aadhaar_path set; **drop attach_aadhaar() RPC**. (USCL stopped storing Aadhaar images; BallPark reintroduces a private key-only flow — §14.) |
+
+> **BallPark migrations (after the above).** The fork adds, in order: `…_ballpark_baseline` (brand
+> reset — wipes inherited seed data, resets `league_settings`, seeds `Team 1…N`), then
+> `…_player_docs_and_payment`, `…_grant_data_api_access`, `…_bpccl_league_rules`,
+> `…_grant_service_role`, `…_ground_and_trust`, `…_legends_and_reels`,
+> `…_restore_players_public_insert_policy`, `…_player_sleeve_type`, `…_set_registration_fee_500`,
+> `…_player_optional_history`, `…_whatsapp_log`, plus the fixtures set (`…_fixtures_match_fields`,
+> `…_franchise_group`, `…_franchise_nrr`) and `…_style_partner_que_universe` / `…_season_start_nov14`.
+> The **baseline must stay the brand-reset migration**; keep any new migration after it. See **§14**
+> for what each adds, and `supabase/migrations/` for the authoritative DDL.
 
 ---
 
 ## 6. Public Site & Player Registration
 
-> Design note: the live public code uses the **navy + gold "royal crest"** theme (see §10),
-> not the green "VELYXO" theme described in older docs. Trust the CSS.
+> Design note: the live public code uses the BallPark **navy + championship-gold** editorial
+> theme (see §10), drawn from the crest. Legacy VELYXO/green token names survive only as CSS
+> aliases so the not-yet-rethemed portals keep working. Trust the CSS.
 
 ### 6.1 Public routes
 
 All public pages are **async server components** reading from Supabase via `lib/queries/*`
 (anon RLS). Two route groups:
 
-- **`app/(marketing)`** — wrapped by `app/(marketing)/layout.tsx`: `SiteHeader` → `Ticker` →
-  `main.grass-stripes` → `SiteFooter`. The ticker items are built from `site` + live
-  `league_settings`.
+- **`app/(marketing)`** — wrapped by `app/(marketing)/layout.tsx`: a `bg-navy-950` column of
+  `SiteHeader` → `main` → `SiteFooter`. The layout computes `showFixtures = auctionCompleted()` (the
+  **Fixtures** nav/footer link only appears publicly once `auction_state.status = 'completed'`) and the
+  footer's "next up" date from the earliest future key date in `league_settings`.
 - **`app/register`** — a **separate standalone layout** (`register/layout.tsx`): minimal chrome
   (`BrandMark` + "League site ↗" link + venue footer), deliberately decoupled from the marketing
   nav/ticker so `/register` is a shareable focused landing page.
 
 | URL | Page file | Shows | Data source |
 |---|---|---|---|
-| `/` | `(marketing)/page.tsx` | Home (hero, stats, Squads Are Out, Venue, Franchises marquee, Sponsors) | `getLeagueSettings`, `getSponsors`, `getPublicFranchises` |
+| `/` | `(marketing)/page.tsx` | Home (hero, stats, Founders, Venue, Franchises marquee, Sponsors, FAQ) | `getLeagueSettings`, `getSponsors`, `getPublicFranchises`, `leagueConfig` |
+| `/ballpark` | `(marketing)/ballpark/page.tsx` | The ground story: hero video, gallery, Legends, Reels, client wall, ground facts, FAQ | `getLeagueSettings`, ground/legends/reels/clients/faqs queries (§14) |
 | `/franchises` | `(marketing)/franchises/page.tsx` | Grid of all franchises with crest, owners, and published squad (no prices) | `getPublicFranchises`, `getLeagueSettings`, `FRANCHISE_META` |
+| `/fixtures` | `(marketing)/fixtures/page.tsx` | Schedule by day + per-group (Boundary/Wicket) points table | `matches`, `franchises` (pool + NRR) |
 | `/sponsors` | `(marketing)/sponsors/page.tsx` | Sponsor tiers + enquiry form | `getSponsorsByTier`, `getLeagueSettings` |
+| `/shop` | `(marketing)/shop/page.tsx` | Merchandise page | — |
 | `/register` | `register/page.tsx` | Registration form **or** closed-state notice (gated on `registration_open`) | `getLeagueSettings` |
 
-`navLinks` also references `/fixtures` as `soon: true` (muted, not a live route); the footer also
-links `/live` (soon).
+`navLinks` (`lib/site.ts`): Home, Venue (`/#venue`), Sponsors, Franchises, **Fixtures** — all real
+routes (Fixtures is no longer a `soon` stub), though the header/footer only surface the Fixtures link
+once the auction is `completed` (see the layout's `showFixtures`).
 
-### 6.2 Home page (current post-auction state)
+### 6.2 Home page (BallPark — registration/pre-season state)
 
-- `<SeasonEventsJsonLd>` injected first (schema.org SportsEvent graph).
-- **Hero**: `/hero-champions.jpg`; badge **"Season 2 · Squads Announced"**; H1 + tagline + venue;
-  CTAs **"View the Squads"** → `/franchises` (primary) and **"Become a Sponsor"** → `/sponsors`.
-  No registration CTA, no countdowns (post-auction).
-- **Stats band**: four tiles from `league_settings` — Franchises, Mock Purse/Team, Player
-  Categories, Squad Size (`squad_min`–`squad_max`), each with fallbacks.
-- **"Squads Are Out"** (`#squads`): kicker "The Auction Is Done"; a `.card-glow` card shows
-  "Season Starts" → `season_starts_note` (fallback "To be announced") + "View the Squads".
-- **Venue** (`#venue`): "Champions Den" + copy + `/ground.png` with overlay caption.
-- **Franchises**: `SectionHeading` + `FranchiseMarquee` + "Explore all franchises →".
-- **Sponsors**: partitions by tier — `titlePartners` (Title/Co-title, featured), `associatePartners`
-  (Associate), `otherPartners` (Statistics / Healthcare / Media in that order, each only if
-  non-empty). If no sponsors exist, a dashed "This spot is open" card shows.
+`app/(marketing)/page.tsx` (`force-dynamic`). Loads, in parallel: `getLeagueSettings`, `getSponsors`,
+`getPublicFranchises`, `getVisibleFaqs`, `getGroundPhotos`, `getVisibleReels`, plus a head-count of
+`players_public`. `open = registration_open !== false` drives the hero CTA/badge throughout. Sections,
+top → bottom (many are **conditional** — a section renders only when its data exists):
 
-> `Countdown` and `StatusBadge` components still exist but are **no longer rendered** on the home
-> page (removed in the post-auction update).
+- `<SeasonEventsJsonLd settings={settings} />` injected first (schema.org graph).
+- **Hero** — full-bleed `leagueConfig.logos.hero` (`/hero-sky.jpg`) over `bg-navy-950`; a
+  **Registrations Open/Closed** status pill (gold pulse when open); crest (`logos.main`) top-right;
+  H1 = `site.name`; eyebrow `shortName season`; tagline split so its last sentence drops to its own
+  line; venue line (`site.venue.full`, MapPin); a **`RollButton`** → `/register` reading **"Register
+  Now"** (open) / **"View Teams"** (closed); a **`CountdownChip`** to the next upcoming date when open;
+  and hero social icons (Instagram / LinkedIn / WhatsApp from `leagueConfig.socials`, each shown only if set).
+- **Marquee strip** — `PLAY HARD · NETWORK HARDER · ONE AUCTION · {teamCount} TEAMS · WHERE CORPORATE
+  CRICKET BEGINS`.
+- **About** (`#about`) — script eyebrow "Where Work Meets the Game"; a league-purpose heading; the
+  **handbook** CTA (`leagueConfig.handbookUrl`, hidden if empty); company chips (`leagueConfig.companies`);
+  and an `AvatarStack` of the live pool count (shown only when ≥ 50).
+- **Founders** (`FoundersSection`) — renders `leagueConfig.founders` (photos from `public/founders/`);
+  empty array hides the whole section.
+- **Format** (`#format`) — "How it works"; **stat counters** from `league_settings` (Franchises /
+  Squad cap / Play each match — a null/0 value is **hidden**, never shown as 0); Register CTA when open;
+  an **Accordion** of the 5 steps (Register → Get categorised **[Marquee / Category A / Category B]** →
+  Player auction → League stage [T20, two groups, points table] → Playoffs); plus an auction-day image
+  caption when `auction_day_at` is set.
+- **Key Dates** (`#dates`, only when ≥ 1 date set) — "SEASON 01"; date tiles for Registration closes /
+  Player auction / Season starts, each with an **add-to-calendar** (`/api/ics`) link.
+- **Sponsors** (only when sponsors exist) — a grayscale logo marquee + "Become a sponsor" link.
+- **Gallery** (`#gallery`, only when ground photos exist) — `ImageAutoSlider` of `getGroundPhotos()`.
+- **Reels** (only when reels exist) — `ReelsSection` + the YouTube channel link.
+- **FAQ** (`#faq`, only when visible FAQs exist) — `Accordion` of the `faqs` table, with `{{age_rule}}`
+  / `{{fee_clause}}` tokens resolved from settings (so ₹0 is never shown).
+
+> Two sections — a **Teams** grid and a gold **final CTA** — are present in the source but gated behind
+> `{false && …}`, i.e. **hidden until real franchises / sponsors are in place** (flip the flag to show).
 
 ### 6.3 Registration form (`/register`)
 
 **Gate:** `registrationOpen = settings?.registration_open !== false`. When open: hero + 3 step
 cards + `RegistrationForm` + fee footnote. When closed: "Registrations Closed" hero + a "The
-squads are out" section + "View the Squads" link; the form is **not rendered**. (The old "Add your
-Aadhaar card" link was removed with the Aadhaar-image flow — 2026-10-23.) The server action
+squads are out" section + "View the Squads" link; the form is **not rendered**. The server action
 **also hard-gates**, so a direct POST while closed is refused.
 
 The form (`components/site/registration-form.tsx`, client, `useActionState(submitRegistration)`)
@@ -636,8 +708,13 @@ Work Email, Player Photo, Aadhaar, and 7 Career Stats are all present and requir
   ~120 KB via `lib/images/compress.ts`) then calls the `uploadPhoto` server action, which stores it
   via `lib/storage` on **Cloudflare R2** (Supabase fallback). The returned public URL goes into a
   hidden field. Full-res originals are never uploaded.
-- **Aadhaar Card** — **REMOVED (2026-10-23).** Registration no longer collects or uploads an Aadhaar
-  image. Identity is verified later by an admin (`aadhaar_verified` + optional `aadhaar_last4`).
+- **Masked Aadhaar** `aadhaar_doc_key` * (BallPark) — uploaded to the **private** R2 bucket; only the
+  object **key** is stored. The admin views it via a short-lived presigned URL and deletes it once
+  verified. (Players mask all but the last 4 digits.) See §14.
+- **UPI payment** (BallPark) — the form shows the league's **UPI id + QR** (`league_settings.upi_id` /
+  `upi_qr_url`, with `DEFAULT_UPI_ID` / `DEFAULT_UPI_QR_URL` fallbacks). The player pays the ₹fee and
+  submits the **UPI transaction id (UTR)** `payment_utr` * (UNIQUE), the **amount** `payment_amount`,
+  and a **payment screenshot** `payment_screenshot_key` * (private R2, key-only).
 
 *Playing Profile:*
 - **Playing Role** `roles` (multi) * — from `ROLE_GROUPS` (Batting / Bowling / All Rounder /
@@ -650,21 +727,26 @@ Work Email, Player Photo, Aadhaar, and 7 Career Stats are all present and requir
 - **T-Shirt Size** `tshirt_size` * — select `["36","38","40","42","44","46"]` + "Other"
   → `tshirt_size_other`.
 - **Lower Size** `lower_size` * — select `["30","32","34","36","38"]` + "Other" → `lower_size_other`.
+- **Jersey Sleeve** `sleeve_type` * (BallPark) — select `SLEEVE_TYPES` = Half Sleeves / Full Sleeves.
 - **Number on Jersey** `jersey_number` * — numeric `/^\d{1,3}$/`.
 - **Name on Jersey** `jersey_name` * — text, ≤20 chars.
 
+*Optional history (BallPark, private — not on `players_public`):*
+- **Professional cricket history** `professional_cricket_history` — free text (board/state/pro cricket).
+- **Medical history** `medical_history` — free text (handled under the DPDP note in the terms).
+
 *Fee agreement:*
-- **`consent`** * — mandatory checkbox agreeing to the ₹`registration_fee` fee if selected; stored
-  as `registration_fee_agreed: true`.
+- **`consent`** * — mandatory checkbox agreeing to the ₹`registration_fee` fee; stored as
+  `registration_fee_agreed: true` + a `consent_at` timestamp.
 
-**Age computation (`lib/registration.ts`):** `MIN_AGE = 30`, `MAX_AGE = 75`. `computeAge(dobISO)`
-is whole-year age but first applies `ageOverrideForDob()` — a **league rule** forcing any DOB in
-`1991-10-01 … 1991-12-31` to **age 35** (this cohort turns 35 within the season). Rejects age < 30
-and > 75, and invalid/future dates. `AGE_BUCKETS` (`u35` = "30 – below 35"; `o35` = "35 & above")
-drive the admin/console filters.
+**Age computation (`lib/registration.ts`):** `MIN_AGE = 30`, `MAX_AGE = 75`. `computeAge(dobISO)` is
+whole-year age **assessed as of `AGE_AS_OF` = 1 Jan 2027** (mirrors `league_settings.age_as_of`), so a
+player's age/bucket doesn't drift with calendar time. (The USCL-era hard-coded "Q4-1991 → 35" override
+is gone.) `AGE_BUCKETS` (`u35` = "30 – below 35"; `o35` = "35 & above") drive the admin/console filters.
+`isValidIndianMobile()` additionally enforces a deliverable Indian mobile (for WhatsApp via Pabbly).
 
-**Registration code:** `USCL2-` + 6 chars from Crockford base32 (no I/L/O/U). Unique index;
-the action **retries up to 5× on unique_violation**.
+**Registration code:** `BPCCL1-` (from `leagueConfig.registrationCodePrefix`) + 6 chars from Crockford
+base32 (no I/L/O/U). Unique index; the action **retries on unique_violation**.
 
 **Duplicate-phone check:** before insert (unless confirming), calls `check_phone_registered(p_phone)`.
 If > 0, returns `status:"duplicate"` → the form shows a "Submit Anyway" button that re-submits with
@@ -683,44 +765,45 @@ If > 0, returns `status:"duplicate"` → the form shows a "Submit Anyway" button
 
 ### 6.4 Categorization logic (`lib/categorization.ts`)
 
-`computeCategory(stats)` returns `"Category A+" | "Category A" | "Category B"` — an admin
-**suggestion** from self-reported stats. `num()` parses free text (NA/blank → NaN → fails every
-threshold). A player is evaluated against batting / bowling / all-rounder criteria and gets the
-**highest** category any earns:
+`computeCategory(stats)` returns `"Marquee" | "Category A" | "Category B"` — an admin **suggestion**
+from self-reported stats, transcribed from the BPCCL "Player Classifications" sheet. `num()` parses
+free text (NA/blank → NaN → fails every threshold). A player is evaluated against batting **and**
+bowling and gets the **highest** category either earns:
 
-- **Category A+** if any of: `runs ≥ 35000` or `wkts ≥ 1500`; OR batting `inns≥300 & avg≥50 & sr≥150`;
-  OR bowling `inns≥300 & eco<6.5 & wkts≥300`; OR all-rounder `inns≥300 & avg≥45 & sr≥150 & wkts≥250 & eco<7.5`.
-- **Category A** (if not A+): batting `inns≥100 & avg≥35 & sr≥135`; OR bowling `inns≥100 & eco<7.5 & wkts≥300`;
-  OR all-rounder `inns≥100 & avg≥30 & sr≥150 & wkts≥200 & eco<8`. (`matches_played` is used as the innings proxy.)
+- **Marquee** if batting `avg ≥ 45 & sr ≥ 165`; OR bowling `eco < 7 & wkts ≥ 450`.
+- **Category A** (if not Marquee): batting `avg ≥ 35 & sr ≥ 140`; OR bowling `eco < 8 & wkts ≥ 350`.
 - **Category B** otherwise.
 
-**"Legend" is never auto-assigned** — it's a manual admin judgement call. Category strings must
-match `league_settings.categories` exactly.
+Thresholds live in `lib/categorization.ts` (edit there to change the rubric). Category strings must
+match `league_settings.categories` exactly. The `legend` **acquisition slot** (§2) is a separate,
+manual squad-building concept — not an auto-assigned player category.
 
 > Related: `deriveStyleFromRoles(roles)` maps the grouped `roles` → batting hand, bowling type,
 > and a concise skill (All Rounder / Wicket Keeper / Bowler / Batsman), used by the auction big
 > screen because `batting_style`/`bowling_style` are empty for every registrant.
 
-### 6.5 Aadhaar identity verification (image no longer stored — 2026-10-23)
+### 6.5 Aadhaar + payment verification (BallPark — private key-only storage)
 
-Aadhaar **images are no longer collected or stored** anywhere (legal/liability under the Aadhaar Act
-+ DPDP Act 2023; we only need to verify identity/age once). The old upload flow — `/register/aadhaar`,
-`aadhaar-upload.tsx`, `aadhaar-attach-form.tsx`, the `attach_aadhaar()` RPC, and the admin reminder
-emails — is **removed**, and the 625 previously-stored files were deleted.
+> This supersedes the USCL "verified flag only, no image" model. BallPark **does** collect a masked
+> Aadhaar image and a payment screenshot, but stores them safely (private bucket, key-only).
 
-Instead, an admin verifies the player's presented Aadhaar on the review page
-(`/admin/registrations/[id]` → `components/admin/aadhaar-verification.tsx`) and records:
-- `players.aadhaar_verified` (boolean), and optionally
-- `players.aadhaar_last4` (text) — last 4 digits only, as a reference.
+At registration the player uploads a **masked Aadhaar** image and a **payment screenshot** to the
+**private** R2 bucket; only the object **keys** are stored (`players.aadhaar_doc_key`,
+`payment_screenshot_key`) — never a public URL. On the review page (`/admin/registrations/[id]`) an
+admin:
+- opens each doc via a short-lived **presigned URL**,
+- records identity: `aadhaar_verified` (bool) + optional `aadhaar_last4`,
+- records payment: `payment_verified` (bool, with `payment_verified_at` / `_by`), cross-checking the
+  submitted `payment_utr` (UNIQUE — a reused UTR is caught) + `payment_amount`,
+- and **deletes the Aadhaar object** from R2 once identity is confirmed.
 
-Saved via the `setAadhaarVerification` server action (admin `players`-update RLS). The registrations
-list filters on verified/unverified. The legacy `aadhaar_path` / `aadhaar_reminded_at` columns remain
-but are empty and unwritten.
+The registrations list filters on verified/unverified. The legacy USCL `aadhaar_path` /
+`aadhaar_reminded_at` columns remain but are empty and unwritten. See §14 for the storage + guard detail.
 
 ### 6.6 Sponsors page (`/sponsors`)
 
-- **Tiers** (`SPONSOR_TIERS`): Title, Co-title, Associate, Statistics Partner, Healthcare Partner,
-  Media Partner, Ground Partner.
+- **Tiers** (`SPONSOR_TIERS`): Title, Co-title, Associate, **Style Partner**, Statistics Partner,
+  Healthcare Partner, Media Partner, Ground Partner.
 - **Loading**: `getSponsorsByTier()` groups `getSponsors()` (ordered by `display_order` then name)
   into the canonical order; the page **filters out empty tiers**. Each tier renders a heading +
   tagline + grid of `SponsorCard`s (featured for Title/Co-title). Empty DB → "Partner line-up will
@@ -729,36 +812,48 @@ but are empty and unwritten.
   is set the card is an external link with a "Visit ↗" affordance.
 - **Enquiry form** (`SponsorEnquiryForm` → `submitSponsorEnquiry`): Your Name *, Company *, Email *,
   Phone, Tier of Interest (select), Message. Inserts into `sponsor_enquiries` (no `.select()`;
-  gracefully handles table-missing). Emails `Urbansportsstudio@gmail.com` (override
-  `SPONSOR_ENQUIRY_TO`) via `sponsorEnquiryEmail()` with reply-to = the sponsor, best-effort.
+  gracefully handles table-missing). Emails the inbox set by **`SPONSOR_ENQUIRY_TO`** — there is
+  **no hard-coded default**, so if that env var is unset the enquiry is stored but **not emailed** (a
+  warning is logged). Sent via `sponsorEnquiryEmail()` with reply-to = the sponsor, best-effort.
 
-### 6.7 Site config (`lib/site.ts`)
+### 6.7 Brand config (`lib/league.config.ts`) + site re-export (`lib/site.ts`)
 
-- **`site`** — `name: "Urban Sports Champions League"`, `shortName: "USCL"`, `season: "Season 2"`,
-  tagline, `venue: { name: "Champions Den", area: "Bandhwari", city: "Gurugram", full: "..." }`.
-  League *numbers* live in `league_settings`, not here.
-- **`navLinks`** — Home, Venue (`/#venue`), Sponsors, Franchises, Fixtures (soon).
-- **`PROD_SITE_URL = "https://www.urbansportsstudio.in"`** (www is canonical). `getSiteUrl()`:
-  `NEXT_PUBLIC_SITE_URL` → prod domain on any Vercel env → `http://localhost:3000`.
-- **`SPONSOR_TIERS`** / `SponsorTier` type.
+**`lib/league.config.ts` is the single source of truth for brand facts** (BallPark). It holds: `name`
+("BallPark Corporate Cricket League"), `shortName` ("BPCCL"), `season` ("Season 1"), `tagline`,
+`vision`, `founders[]` (name/role/message/photo), `venue` ({name "The BallPark", area/city "", full}),
+`prodSiteUrl` ("https://www.bpccl.in"), `registrationCodePrefix` ("BPCCL1"), `contactEmail`, `contacts[]`,
+`operator`, `logos` (main/email `/brand/bpccl-logo.png`, hero `/hero-sky.jpg`, ground `/ground.png`,
+`bigScreenBackground` `/auction-bg.png`, `poolsBackground` `/pool-bg.png`), `socials`, `contactPhone`,
+`supportWhatsApp`, `venueCoordinates`, `companies[]`, and `handbookUrl`. Placeholders are marked `TODO`.
+
+- **`lib/site.ts`** re-exports a `site` object from `leagueConfig` (so existing `import { site }` call
+  sites keep working). It owns only `navLinks`, `PROD_SITE_URL`, `getSiteUrl()`, `SPONSOR_TIERS`.
+- **`navLinks`** — Home, Venue (`/#venue`), Sponsors, Franchises, Fixtures (all live).
+- **`PROD_SITE_URL = leagueConfig.prodSiteUrl` = `https://www.bpccl.in`** (www is canonical).
+  `getSiteUrl()`: `NEXT_PUBLIC_SITE_URL` → prod domain on any Vercel env → `http://localhost:3000`.
+- **`SPONSOR_TIERS`** / `SponsorTier` type (includes **Style Partner**).
+- League *numbers* live in `league_settings`, never here.
 
 ### 6.8 Shared site components (`components/site/`)
 
 - **`site-header.tsx`** (client) — sticky header: `BrandMark` + nav + **Franchise Login** /
   **Admin Login** + a **"Register to Play"** CTA. Collapses to a hamburger below `xl`.
 - **`site-footer.tsx`** (async) — brand, franchise count, venue, two link columns, copyright.
-- **`brand-mark.tsx`** — crest (`/uscl-logo.png`) + "USCL" + season lockup; `href={null}` for a
-  non-clickable lockup.
+- **`brand-mark.tsx`** — crest (`leagueConfig.logos.main` = `/brand/bpccl-logo.png`) + `shortName`
+  ("BPCCL") + season lockup; `href={null}` for a non-clickable lockup.
 - **`ticker.tsx`** — CSS-only scrolling strip (track rendered twice), paused under reduced-motion.
 - **`franchise-marquee.tsx`** — auto-scrolling crest strip of all franchises; crest/accent from
   `FRANCHISE_META`; pauses on hover; static grid under reduced-motion.
 - **`reveal.tsx`** (client, GSAP) — scroll-reveal wrapper using an IntersectionObserver (not
   ScrollTrigger) + a 200 ms safety pass; renders final state immediately under reduced-motion.
 - **`section-heading.tsx`** — mono kicker + condensed uppercase title + `crease-rule` underline.
-- **`countdown.tsx`** (client) — scoreboard Days/Hrs/Min/Sec; `placeholder` when target null.
-  **Currently unused on home.**
-- **`status-badge.tsx`** — registration open/soon/closed light. **Currently unused on home.**
 - **`structured-data.tsx`** — `OrganizationJsonLd` (root layout) + `SeasonEventsJsonLd` (home).
+
+> **BallPark home uses a redesigned component set** (`components/site/primitives.tsx` + friends):
+> `Eyebrow`, `DisplayWordmark`, `RollButton`, `Marquee`, `BallGlyph`, `Chip`, `AvatarStack`, `DateTile`,
+> `GlassCaption`, plus `Accordion`, `StatCounter`, `CountdownChip`, `FoundersSection`, `ReelsSection`,
+> `ImageAutoSlider`, and `social-icons`. The older USCL-era `ticker` / `section-heading` / `countdown` /
+> `status-badge` components may be superseded — trust the imports in `app/(marketing)/page.tsx`.
 
 ### 6.9 Key public data-access functions
 
@@ -800,21 +895,17 @@ and rely on RLS; a few use the service-role admin client for auth-admin operatio
 
 ### 7.2 Admin navigation (`AdminNav`)
 
-Defined in the protected layout; responsive (horizontal `md+`, hamburger below); highlights the
-active link via `usePathname()`.
+Defined in the protected layout as **grouped** nav (`AdminNavGroup[]`); responsive (horizontal `md+`,
+hamburger below); highlights the active link via `usePathname()`. BallPark groups:
 
-| Label | Href | Notes |
+| Group | Items (href) | Notes |
 |---|---|---|
-| Registrations | `/admin/registrations` | Player review |
-| Franchises | `/admin/franchises` | Team names/codes + owner logins |
-| Auction Setup | `/admin/auction-setup` | See §8.2 |
-| Auction | `/admin/auction` | Auctioneer console §8.3 |
-| Squads | `/admin/squads` | All-squads overview |
-| Notify Players | `/admin/announcements` | Composable email |
-| Pools | `/pools/edit` | Pool-creation drag editor §9 Part B |
-| Exports | `/admin/exports` | XLSX downloads |
-| Fixtures | `/admin/fixtures` | `soon` (disabled) |
-| Scoring | `/admin/scoring` | `soon` (disabled) |
+| **Players** | Registrations (`/admin/registrations`), Notify Players (`/admin/announcements`) | Review + composable email |
+| **Auction** | Auction Setup (`/admin/auction-setup`), Auction (`/admin/auction`), Squads (`/admin/squads`), Post-Auction (`/admin/post-auction`) | §§8, 7.9 |
+| **Teams** | Franchises (`/admin/franchises`), Pools (`/pools/edit`) | Team names/codes + owner logins; pool draw editor §9 Part B |
+| **Venue & Showcase** | Ground (`/admin/ground`) | Ground media / legends / reels / clients / facts / FAQ (BallPark, §14) |
+| — | Exports (`/admin/exports`) | XLSX downloads |
+| **Season** | Fixtures (`/admin/fixtures`), Scoring (`/admin/scoring`, `soon`) | Fixtures is live; scoring still a stub |
 
 ### 7.3 Registrations review (`/admin/registrations`)
 
@@ -879,8 +970,9 @@ yellow "add the service_role key" banner; names/owners still editable). Renders 
 - **`setFranchiseOwnerLogin`** — **requires the service-role key**. Validates email + password ≥8;
   `auth.admin.createUser({email,password,email_confirm:true})` (or finds + resets if the email
   exists); upserts `profiles {id, role:'franchise_owner', franchise_id}`.
-  - **Known blocker:** the service-role key in `.env.local` was rejected by the GoTrue admin API, so
-    owner logins could not be created/listed in that environment until a valid key is provided.
+  - **Requires a valid `SUPABASE_SERVICE_ROLE_KEY`** — if the GoTrue admin API rejects the key, owner
+    logins can't be created/listed; create them via SQL / the Supabase dashboard until a valid key is
+    in place. (A `grant_service_role` migration ships in this fork; see §14.)
 
 ### 7.5 All Squads (`/admin/squads`)
 
@@ -928,7 +1020,7 @@ Index page shows a **Full export** link + one card per dataset (with row counts)
 | Dataset | Content |
 |---|---|
 | registrations | Every player, full detail (~35 columns) |
-| franchises | 14 teams: purse spent/remaining, squad counts, owner login |
+| franchises | All teams: purse spent/remaining, squad counts, owner login |
 | auction-setup | Pre-auction locks (owner/retention/legend) |
 | auction-results | Full built squads with final prices |
 | wishlists | Summary + combined + one tab per team |
@@ -939,24 +1031,26 @@ guard inline** (`getUser()` → 401; `profiles.role==='admin'` → 403); calls `
 the xlsx (`Content-Disposition: attachment`, `Cache-Control: no-store`).
 
 **Workbook builder** (`lib/exports/workbook.ts`, ExcelJS): `addSheet()` styles each sheet (frozen
-bold header, deep-green fill `#0E2A2E`, auto-filter, widths, money format `₹#,##0`). Franchise owner
-emails come from `fetchOwnerEmails` (needs service key). Filenames `USCL2-<Label>.xlsx`. Also exports
-`buildWishlistExport` + `buildPoolExport` (used by the franchise portal, §9).
+bold header, fill, auto-filter, widths, money format `₹#,##0`). Franchise owner emails come from
+`fetchOwnerEmails` (needs service key). The filename prefix is **`site.shortName` ("BPCCL")**, e.g.
+`BPCCL-<Label>.xlsx`; the workbook creator is `"{name} {season}"`. Also exports `buildWishlistExport`
++ `buildPoolExport` (used by the franchise portal, §9).
 
 ### 7.8 Email system (`lib/email`)
 
 **`send.ts`** — server-only Nodemailer SMTP. Env: `SMTP_HOST` (default smtp.gmail.com), `SMTP_PORT`
 (default 465; secure when 465 else STARTTLS), `SMTP_USER`, `SMTP_PASSWORD` (Google App Password),
-`EMAIL_FROM` (falls back to `SMTP_USER`). **Graceful skip**: if user/password unset, `sendEmail`
-returns `{ok:false, skipped:true}` instead of throwing. **Logo CID**: reads `public/uscl-logo.png`
-once and caches it as an inline attachment with cid `uscl-logo`; templates reference
-`<img src="cid:uscl-logo">`. `sendEmail({to,subject,html,replyTo?}) → {ok,skipped?,error?}`.
+`EMAIL_FROM` (e.g. `"BPCCL <you@yourdomain.com>"`, falls back to `SMTP_USER`). **Graceful skip**: if
+user/password unset, `sendEmail` returns `{ok:false, skipped:true}` instead of throwing. **Logo CID**:
+reads `leagueConfig.logos.email` (`public/brand/bpccl-logo.png`) once and caches it as an inline
+attachment with cid **`brand-logo`** (`BRAND_LOGO_CID`); templates reference `<img src="cid:brand-logo">`.
+`sendEmail({to,subject,html,replyTo?}) → {ok,skipped?,error?}`.
 
-**`templates.ts`** — inline-styled HTML. Palette: navy `#0a1e3d`, soft-navy `#0f2950`, gold
-`#f4b324`, cream `#eaf1fb`, slate `#9bb0d0`, crimson `#d42433`, page bg `#eef2f7`.
+**`templates.ts`** — inline-styled HTML. BallPark palette: navy `#0b1f4b`, soft-navy `#0e2a5e`, gold
+`#D4AF37`, cream `#f4f0e6`, slate `#a9b3c9`, ball-red `#d62839`, page bg `#f4f0e6` (cream).
 
-- **`shell(heading, bodyHtml, {preview})`** — the branded wrapper (hidden preheader, logo+USCL+season
-  header, gold rule, body, footer). All headings/values HTML-escaped via `escapeHtml`.
+- **`shell(heading, bodyHtml, {preview})`** — the branded wrapper (hidden preheader, logo + shortName +
+  season header, gold rule, body, footer). All headings/values HTML-escaped via `escapeHtml`.
 - **`confirmationEmail(fullName, registrationCode?)`** — registration received, with ID callout.
 - *(`aadhaarReminderEmail` removed — 2026-10-23, with the Aadhaar-image flow.)*
 - **`sponsorEnquiryEmail(data)`** — internal notification to the partnerships inbox; caller sets
@@ -1047,7 +1141,7 @@ Page → `AuctioneerConsole` (subscribes via `useAuction`; loads its own pool fr
 - **Pool filters** — category (URL `?cat=`, sentinel `all`), age bucket (URL `?age=`, `u35`/`o35`),
   local text search. `available` excludes sold/locked and the on-block player. Each row → **"Put up"**
   (`putUp`) which sets `current_player_id`, clears prior result + live bid, forces `in_progress`.
-- **Live Bid tracker (`LiveBidPanel`)** — 14 team buttons with remaining purse + squad count (disabled
+- **Live Bid tracker (`LiveBidPanel`)** — one button per franchise with remaining purse + squad count (disabled
   when squad full; red when can't afford). First tap opens at the category **base price**; each tap
   raises by **step** (category `stepPrice`, fallback `bidIncrement`/1000) and reassigns the highest
   bidder. Corrections: `−step`, Clear, "Set exact ₹". Writes are **optimistic + fire-and-forget** into
@@ -1076,10 +1170,10 @@ Page → `AuctioneerConsole` (subscribes via `useAuction`; loads its own pool fr
 Page server-fetches the snapshot **and** sponsors; renders `AuctionDisplay` — the venue projector
 view (no login, read-only, live via `useAuction`). A CricAuction-style **16:9 stage** sized entirely
 in **container-query units (cqh/cqw)** (`container-type: size`), letterboxing to fill any screen with
-**no scroll**. Background `/auction-bg.jpg`. Top → bottom:
+**no scroll**. Background `leagueConfig.logos.bigScreenBackground` (`/auction-bg.png`). Top → bottom:
 
-- **Top bar** — USCL crest + shortName + "season · Live Player Auction"; centered "Live Auction" +
-  pulsing dot + venue; **Title Sponsor** logo top-right.
+- **Top bar** — crest (`leagueConfig.logos.main`) + `shortName` + "season · Live Player Auction"; centered
+  "Live Auction" + pulsing dot + venue; **Title Sponsor** logo top-right.
 - **Player profile box** (portrait photo inside at full height; silhouette fallback) — name; category +
   role chips; **Age / Skill / Batting / Bowling** (derived from `roles` via `deriveStyleFromRoles`,
   preferring DB columns if set); up to 6 career **stats** (Matches / Runs / Bat Avg / Bat SR / Wickets /
@@ -1087,7 +1181,7 @@ in **container-query units (cqh/cqw)** (`container-type: size`), letterboxing to
 - **Current-bid strip** — live **Current Bid** (gold, 🪙 + bidder); **Sold** (green, "Sold" / "Sold ·
   RTM" + winner); **Unsold** (red); or "Awaiting Bids".
 - **Recently sold feed** — last up-to-8 auction sales.
-- **Purse board** — 7×2 grid of all 14 franchises: crest, full name, 🪙 remaining, `Squad n/max`, a
+- **Purse board** — a grid of all franchises: crest, full name, 🪙 remaining, `Squad n/max`, a
   segmented dot progress bar; the leader gets a gold ring.
 - **Sponsor strip** — logos across Associate / Statistics / Healthcare / Media tiers (white plate for
   dark logos).
@@ -1105,10 +1199,11 @@ transparent 16:9 lower-third in cqw/cqh units. Left → right:
   prefixed with the inline SVG **`Coin`**.
 - **Player card** — portrait popping above the bar + navy panel with name, a **Base Value** chip, the
   category chip, up to 3 role chips.
-- **14-team board** — **Team · Remaining · Max Bid**; shows `ROWS_VISIBLE=4` rows, auto-rotating every
+- **Team board** (all franchises) — **Team · Remaining · Max Bid**; shows `ROWS_VISIBLE=4` rows, auto-rotating every
   `ROTATE_MS=4500 ms`. The leading franchise is **pinned to the top row** (gold-ringed). **Max Bid =
   the live current bid, shown only on the leader row** (others show "—").
-- **Idle brand strip** — when no player is up: USCL crest · "USCL Season 2 · Live Auction" · LIVE dot.
+- **Idle brand strip** — when no player is up: crest · "`{shortName} {season}` · Live Auction" · LIVE dot
+  (e.g. "BPCCL Season 1 · Live Auction").
 
 The **`Coin`** is an inline gold-disc SVG (not the 🪙 emoji) because OBS/vMix CEF browser sources often
 lack colour-emoji fonts.
@@ -1147,10 +1242,11 @@ bids additionally use an optimistic local override on the console.
 ### 8.7 `FRANCHISE_META` — `lib/franchises.ts`
 
 A curated presentation layer keyed by franchise `short_code`. Each entry has `logo` (crest path in
-`public/franchises/`, e.g. `GS → /franchises/gs.png`), `region`, `tagline`, `accent` (hex). 14 teams:
-`BT, CT, DDD, DD, DV, HB, GS, JK, JT, LL, MOC, PR, RCG, TG`. Crest resolution (`crestFor(code)`) =
-`FRANCHISE_META[code.toUpperCase()]?.logo ?? null`; `initialsOf(name)` is the fallback. Franchise
-identity (name, purse) stays in the DB — this module only adds the crest/marketing layer.
+`public/franchises/`, e.g. `T1 → /franchises/t1.png`), `region`, `tagline`, `accent` (hex). **In this
+fork `FRANCHISE_META` is intentionally EMPTY** — the previous league's team artwork was removed during
+setup, so every team renders with its **initials** (`initialsOf(name)`) + the default accent until real
+BallPark crests are added. Franchise identity (name, purse) stays in the DB — this module only adds the
+optional crest/marketing layer.
 
 > Note: `current-player-card.tsx` and `purse-bars.tsx` are used by the **auctioneer console**, not the
 > redesigned big screen (which renders its own CSS-module layout).
@@ -1238,9 +1334,9 @@ Both are **GET route handlers** returning `.xlsx` (built via `workbook.ts`), gua
 `requireFranchiseOwner()`:
 
 - **`/franchise/wishlist-export`** — `getApprovedPool` + `getWishlist` → `buildWishlistExport`. Single
-  "Wishlist" sheet. Filename `USCL2-Wishlist-<slug>.xlsx`.
+  "Wishlist" sheet. Filename `BPCCL-Wishlist-<slug>.xlsx` (prefix = `site.shortName`).
 - **`/franchise/pool-export`** — `getApprovedPool` + `getSoldPlayerIds`, filtered to available players →
-  `buildPoolExport`. Single "Player Pool" sheet. Filename `USCL2-Player-Pool.xlsx`.
+  `buildPoolExport`. Single "Player Pool" sheet. Filename `BPCCL-Player-Pool.xlsx`.
 
 #### 9.5 Queries (`lib/queries/franchise.ts`)
 
@@ -1255,15 +1351,16 @@ Both are **GET route handlers** returning `.xlsx` (built via `workbook.ts`), gua
 
 ### PART B — Pool Creation (`/pools` and `/pools/edit`)
 
-A broadcast-styled screen for the pre-tournament draw: 14 team crests dragged into two groups of 7 over
-a designed backdrop. **No database** — arrangement lives in the editor's `localStorage` and syncs to the
+A broadcast-styled screen for the pre-tournament draw: team crests dragged into two groups over a
+designed backdrop. **No database** — arrangement lives in the editor's `localStorage` and syncs to the
 display via an ephemeral Supabase Realtime **broadcast** channel.
 
-- **Backdrop + slots**: `public/pool-bg.jpg` with 14 circular drop-slots (7 per group) absolutely
-  positioned by percentage coordinates. Group keys `A`/`B`; display labels **"Boundary"** (A) and
-  **"Wicket"** (B) (`POOL_LABELS`).
+- **Backdrop + slots**: `leagueConfig.logos.poolsBackground` (`public/pool-bg.png`) with circular
+  drop-slots (`SLOTS_PER_POOL = 7` per group) absolutely positioned by percentage coordinates. Group
+  keys `A`/`B`; display labels **"Boundary"** (A) and **"Wicket"** (B) (`POOL_LABELS`). *(The 7-per-group
+  slot count is inherited; adjust `SLOTS_PER_POOL` + the slot coordinates for the real franchise count.)*
 - **`lib/pools/shared.ts`**: `PoolTeam = {code, name, logo}`; `Pools = {A:(string|null)[]; B:(string|null)[]}`
-  (each length 7); `SLOTS_PER_POOL=7`; `POOL_CHANNEL="pool-creation"`; `POOL_STORAGE_KEY="uscl-pools-v1"`;
+  (each length 7); `SLOTS_PER_POOL=7`; `POOL_CHANNEL="pool-creation"`; `POOL_STORAGE_KEY="bccl-pools-v1"`;
   `SLOTS_A`/`SLOTS_B` (7 `{x,y}` % coords each); `buildPoolTeams(franchises)` (maps rows → PoolTeam via
   `FRANCHISE_META` crests, sorted by name); `normalisePools(raw, validCodes)` (coerces to 7 slots, keeps
   only valid codes, dedupes so a team appears once).
@@ -1282,17 +1379,19 @@ display via an ephemeral Supabase Realtime **broadcast** channel.
   change + a **4 s heartbeat**, and replies to a `sync-request`; the display seeds from localStorage,
   subscribes, and on `SUBSCRIBED` sends a `sync-request` so the editor replies immediately.
 
-> A cleaner empty-shield backdrop can replace `public/pool-bg.jpg` with no code change; nudge
+> A cleaner empty-shield backdrop can replace `public/pool-bg.png` with no code change; nudge
 > `SLOTS_A`/`SLOTS_B` if shield positions move.
 
 ---
 
 ## 10. Infrastructure, Config & Design System
 
-> **Theme note:** the live `app/globals.css` is a **navy + gold "royal crest"** theme, not the green
-> "VELYXO" theme described in older docs. The CSS is the source of truth.
+> **Theme note:** the live `app/globals.css` is the BallPark **navy + championship-gold** editorial
+> theme (crest-matched), on a **light** base. Legacy VELYXO/green + "royal crest" token names survive
+> only as CSS **aliases** so the not-yet-rethemed admin/franchise portals keep working. The CSS is the
+> source of truth.
 
-### 10.1 Tech stack & versions (`package.json`: `uscl-season2` v0.1.0, private)
+### 10.1 Tech stack & versions (`package.json`: `ballpark-ccl` v0.1.0, private)
 
 Node requirement lives only in `README.md` (**Node 20.18.1+**; 20.19+ / 22.13+ recommended). No
 `engines` field, no `.nvmrc`.
@@ -1301,11 +1400,13 @@ Node requirement lives only in `README.md` (**Node 20.18.1+**; 20.19+ / 22.13+ r
 `react`/`react-dom` **19.2.8**, `@supabase/ssr` ^0.12.4, `@supabase/supabase-js` ^2.109.0, `@base-ui/react`
 ^1.7.0, `shadcn` ^4.18.0, `class-variance-authority` ^0.7.1, `clsx` ^2.1.1, `tailwind-merge` ^3.6.0,
 `tw-animate-css` ^1.4.0, `gsap` ^3.15.0 + `@gsap/react` ^2.1.2, `lucide-react` ^1.31.0, `nodemailer`
-^9.0.5, **`exceljs` ^4.4.0** (spreadsheet lib — **not** `xlsx`).
+^9.0.5, **`exceljs` ^4.4.0** (spreadsheet lib — **not** `xlsx`), and **`@aws-sdk/client-s3` +
+`@aws-sdk/s3-request-presigner`** (R2 public uploads + private-doc presigned URLs).
 
 **devDependencies:** `typescript` ^5, `@types/node` ^20, `@types/react` ^19, `@types/react-dom` ^19,
 `@types/nodemailer` ^8.0.1, `tailwindcss` ^4 + `@tailwindcss/postcss` ^4 (Tailwind v4, PostCSS-plugin —
 **no `tailwind.config.*`**), `eslint` ^9 + `eslint-config-next` 16.3.1, `supabase` ^2.114.0 (CLI).
+Scripts also include `optimize-image` (`tsx scripts/optimize-image.mts`).
 
 ### 10.2 Scripts
 
@@ -1333,14 +1434,17 @@ No `typecheck` script (use `npx tsc --noEmit`), no test script. A `scripts/` dir
 | `SMTP_USER` | Server-only | SMTP username / Gmail; also the announcements SMTP check |
 | `SMTP_PASSWORD` | Server-only | Gmail App Password (requires 2FA) |
 | `EMAIL_FROM` | Server-only | Display sender (falls back to `SMTP_USER`) |
-| `SPONSOR_ENQUIRY_TO` | Server-only | Override recipient for sponsor enquiries (default `Urbansportsstudio@gmail.com`) |
+| `SPONSOR_ENQUIRY_TO` | Server-only | Recipient inbox for sponsor enquiries. **No hard-coded default** — unset ⇒ enquiry stored but not emailed |
+| `R2_ACCOUNT_ID` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_BUCKET` / `R2_PUBLIC_URL` | Server-only | Cloudflare R2 — player photos + media (public) and private Aadhaar/payment docs (presigned). |
+| `PHOTO_STORAGE_PROVIDER` | Server-only | `r2` (default when R2 configured) or `supabase` (fallback). |
+| WhatsApp (Pabbly) webhook env | Server-only | Pabbly Connect workflow URL(s) for WhatsApp sends (§14). |
 
 Email is **optional** (unset SMTP vars → sends silently skipped). `.env.local` is gitignored;
-`.env.example` is the committed template (it omits `SPONSOR_ENQUIRY_TO` and `VERCEL`).
+`.env.example` is the committed template.
 
-> **Service-role-key blocker:** the key in `.env.local` was rejected by the GoTrue auth-admin API, so a
-> franchise-owner login could not be created via the admin API. Create owner logins via SQL / the
-> Supabase dashboard until a valid service-role key is in place.
+> **Service-role key:** a valid `SUPABASE_SERVICE_ROLE_KEY` is needed to create/list franchise-owner
+> logins via the auth-admin API. If the admin API rejects the key, create owner logins via SQL / the
+> Supabase dashboard until a valid key is in place.
 
 ### 10.4 Supabase clients (`lib/supabase/`)
 
@@ -1361,26 +1465,27 @@ only — no route protection here; guards live in layouts). Matcher excludes `_n
 
 ### 10.6 Design system (current `app/globals.css`)
 
-A dark **navy + gold + crimson** "royal crest" theme (logo-matched). Tailwind v4 `@theme inline` tokens
-driven by CSS variables. Imports: `tailwindcss`, `tw-animate-css`, `shadcn/tailwind.css`.
+A **light-base editorial** theme (BallPark), two-colour brand drawn from the crest: **navy + metallic
+championship gold**, with **ball-red reserved for error/destructive only**. Tailwind v4 `@theme inline`
+tokens driven by CSS variables. Imports: `tailwindcss`, `tw-animate-css`, `shadcn/tailwind.css`.
 
-**Brand palette:** `--navy #0a1e3d` (bg), `--navy-2 #0f2950` (cards), `--royal #3d7bef` (primary),
-`--royal-deep #1e56d6`, `--royal-light #9cc0ff`, `--gold #f4b324` (accent/CTA), `--gold-soft #fbd24b`,
-`--crimson #d42433`, `--cream #eaf1fb` (text), `--slate #9bb0d0` (muted). Semantic tokens: `--background`,
-`--foreground`, `--card`/`--popover`, `--primary` (`--primary-foreground #fff`), `--secondary`, `--muted`/
-`--muted-foreground`, `--accent` (`--accent-foreground` navy), `--destructive #e24b57`, `--border`,
-`--input`, `--ring`, `--radius 0.75rem`. **Back-compat aliasing:** legacy green names are repointed —
-`--lime`/`--color-lime` → gold, `--cream`/`--color-chalk` → cream — so old markup adopts the crest accent.
+**Brand scale** (use directly, e.g. `bg-navy-950`, `text-gold-400`): `--navy-950 #07142e`, `--navy-900
+#0b1f4b`, `--navy-700 #163a8a`, `--gold-400 #D4AF37`, `--gold-600 #A16207`, `--gold-soft #ECD27A`,
+`--ball-red #d62839`, `--cream-100 #f4f0e6`, `--ink-900 #0b1220`, `--muted-ink #5b6478` (muted on
+light), `--muted-dusk #a9b3c9` (muted on dark). **Light base:** `--background #ffffff`, `--foreground
+#0b1220`, `--card #ffffff`, `--radius 0.75rem`. **Back-compat aliasing:** legacy VELYXO/royal names are
+repointed — `--color-lime`/`--color-chalk`/`--color-royal` etc. map onto the gold/cream/navy scale — so
+the not-yet-rethemed portals keep rendering.
 
-**Fonts** (via `next/font/google` in `app/layout.tsx`): **Barlow** (`--font-sans`/`--font-mono`, body/UI)
-and **Barlow Condensed** (`--font-heading`, headings).
+**Fonts** (via `next/font/google` in `app/layout.tsx`): **Archivo** (`--font-display`/`--font-heading`,
+includes the `wdth` axis for editorial wordmarks), **Inter Tight** (`--font-sans`/`--font-mono`, body/UI),
+and **Great Vibes** (`--font-script`, the cursive accent used by `.script-accent` in headings).
 
-**Motif classes:** `.grass-stripes` (now off), `.lamp-glow` (hero wash), `.crease-rule` (gold divider),
-`.segment-cell`/`.segment-digit` (countdown tiles), `.ticker-track`/`.marquee-*` (scrolling strips),
-`.text-glow-gold`, `.card-glow` (pulsing CTA). All have reduced-motion fallbacks.
+**Motif helpers:** `.editorial-heading`, `.display-wordmark`, `.eyebrow`, `.script-accent`, gold rules,
+and glow utilities — all with reduced-motion fallbacks.
 
 **GSAP:** `components/site/reveal.tsx` (scroll-reveal, IntersectionObserver, reduced-motion aware); the
-convention is reused by `sold-celebration.tsx`.
+convention is reused by the auction `sold-celebration`.
 
 **Vendored skill:** `ui-ux-pro-max-skill-main/` (~23 MB) is **excluded** everywhere (gitignore, tsconfig,
 ESLint) — not part of the build.
@@ -1391,10 +1496,12 @@ default/outline/secondary/ghost/destructive/link; sizes default/xs/sm/lg/icon*).
 
 ### 10.7 Next config (`next.config.ts`)
 
-- **`outputFileTracingIncludes`**: `{ "/**": ["./public/uscl-logo.png"] }` — ships the crest PNG with
-  serverless functions so emails can embed it as an inline CID.
+- **`outputFileTracingIncludes`**: `{ "/**": ["./public/brand/bpccl-logo.png"] }` — ships the crest PNG
+  with serverless functions so emails can embed it as an inline CID (keep in sync with
+  `leagueConfig.logos.email`).
 - **`images.remotePatterns`**: allows `https://*.supabase.co/storage/v1/object/public/**`,
-  `https://**.r2.dev/**` (player photos on R2), and the custom `R2_PUBLIC_URL` host if set.
+  `https://**.r2.dev/**` (player photos/media on R2), **`https://i.ytimg.com/vi/**`** (YouTube
+  lite-embed posters for reels/legends), and the custom `R2_PUBLIC_URL` host if set.
   `unoptimized: true` (images served as-is; no Vercel optimizer).
 - **R2 env** (`.env.local`): `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
   `R2_BUCKET`, `R2_PUBLIC_URL` (+ optional `PHOTO_STORAGE_PROVIDER=r2|supabase`) drive
@@ -1402,7 +1509,8 @@ default/outline/secondary/ghost/destructive/link; sizes default/xs/sm/lg/icon*).
 - **No redirects/headers.** www↔non-www and http→https canonicalization is intentionally **NOT** handled
   here (doing so caused an `ERR_TOO_MANY_REDIRECTS` outage). Canonicalization lives **only** in Vercel →
   Project Settings → Domains. The Vercel primary domain is the **www** host
-  (`https://www.urbansportsstudio.in`), which must match `PROD_SITE_URL` in `lib/site.ts`.
+  (`https://www.bpccl.in`; apex `bpccl.in` 301s to it), which must match `PROD_SITE_URL` (sourced from
+  `leagueConfig.prodSiteUrl`).
 
 ### 10.8 Build & deploy
 
@@ -1418,14 +1526,18 @@ default/outline/secondary/ghost/destructive/link; sizes default/xs/sm/lg/icon*).
 
 ### 10.9 Root layout (`app/layout.tsx`)
 
-Loads Barlow + Barlow Condensed; `metadataBase = new URL(getSiteUrl())`; title template `"%s · USCL
-Season 2"`; full OpenGraph (`en_IN`, `/hero-champions.jpg`) + Twitter `summary_large_image`; renders
-`<OrganizationJsonLd />`. No React context providers — auth/session is cookie-driven via the proxy.
+Loads **Archivo** + **Inter Tight** + **Great Vibes** (font CSS vars on `<html>`); `metadataBase =
+new URL(getSiteUrl())`; default title `"{shortName} | {name}"` with template **`"%s | {shortName}"`**
+(e.g. `%s | BPCCL`); description + keywords built from `site`; full OpenGraph (`en_IN`, image
+`/brand/og.png`) + Twitter `summary_large_image`; renders `<OrganizationJsonLd />`. No React context
+providers — auth/session is cookie-driven via the proxy.
 
 ### 10.10 `lib/utils.ts`, `lib/site.ts`, `lib/types.ts`
 
 - **`lib/utils.ts`** — `cn(...) = twMerge(clsx(...))`.
-- **`lib/site.ts`** — static brand copy, `navLinks`, `PROD_SITE_URL`, `getSiteUrl()`, `SPONSOR_TIERS`.
+- **`lib/league.config.ts`** — the single source of truth for brand copy + asset paths (§6.7).
+- **`lib/site.ts`** — re-exports `site` from `leagueConfig`; owns `navLinks`, `PROD_SITE_URL`,
+  `getSiteUrl()`, `SPONSOR_TIERS`.
 - **`lib/types.ts`** — re-exports `Database` + `Tables<T>`/`TablesInsert<T>`/`TablesUpdate<T>` + named row
   aliases (`LeagueSettings, Franchise, Profile, Player, AuctionState, Bid, Squad, SquadMember, AuctionLog,
   Match, Innings, Ball, Sponsor, Wishlist`) + the view row `PoolPlayer` (`Views["players_pool"]`). Import
@@ -1436,16 +1548,18 @@ Season 2"`; full OpenGraph (`en_IN`, `/hero-champions.jpg`) + Twitter `summary_l
 ## 11. Not Yet Built & Known Gaps
 
 **Not yet built (future phases):**
-- **Fixtures & scheduling + points table** — `matches` table exists; `/admin/fixtures` is a `soon` nav stub.
 - **Live match scoring console + public live scorecard** — `innings` / `balls` tables + Realtime exist;
-  `/admin/scoring` is a `soon` stub; `/live/[matchId]` is not implemented.
+  `/admin/scoring` is a `soon` stub; `/live/[matchId]` is not implemented. *(Fixtures + per-group points
+  table **are** built in this fork — §9/§14.)*
+- **Auto-enforced composition caps** — Core-5 / matchday-13 category caps + the 30–34 per-team cap are
+  stored in `league_settings` but enforced manually for now (§14).
 - **Social/content hub** (auto-generated shareable graphics).
-- Razorpay or any real-money payment flow (explicitly out of scope for the auction).
+- Razorpay or any real-money payment flow (out of scope — registration fee is UPI; the auction is mock).
 
 **Known gaps / gotchas for the next developer:**
-1. **Service-role-key blocker** — creating franchise-owner logins via the auth-admin API fails with the
-   current key; `/admin/franchises` shows a yellow banner and owner emails blank until a valid
-   `SUPABASE_SERVICE_ROLE_KEY` is set. Workaround: create owners via SQL / the Supabase dashboard.
+1. **Service-role key** — creating franchise-owner logins via the auth-admin API needs a valid
+   `SUPABASE_SERVICE_ROLE_KEY`; if it's missing/rejected, `/admin/franchises` shows a yellow banner and
+   owner emails blank. Workaround: create owners via SQL / the Supabase dashboard.
 2. **Email requires SMTP** — without `SMTP_USER`/`SMTP_PASSWORD`, all sends are silently skipped (surfaced
    in UI result strings + the announcements SMTP-off banner).
 3. **`database.types.ts` is hand-maintained** (Docker unavailable → `supabase gen types` isn't run). When
@@ -1456,11 +1570,17 @@ Season 2"`; full OpenGraph (`en_IN`, `/hero-champions.jpg`) + Twitter `summary_l
 6. **`squad_min` is advisory** — only `squad_max` is enforced in SQL (`sell_player`/`sell_player_rtm`).
 7. **Legacy tables/columns remain** — `bids`, `squads`, and the `*_per_franchise` settings columns are
    superseded but still present. The live auction uses `squad_members` + `auction_log`.
-8. **Theme docs are stale** — the live theme is navy/gold, not green VELYXO. Trust `globals.css`.
+8. **Legacy VELYXO/royal token names are aliases** — the live theme is the BallPark navy/gold editorial
+   system; old green names still resolve so un-rethemed portals work. Trust `globals.css`.
 9. **Any all-rows `DELETE`/`UPDATE` in an RPC must carry an explicit `where true`** — Supabase's
    safe-update (supautils) guard rejects unqualified bulk statements even inside SECURITY DEFINER.
 10. **Never add host redirects to `next.config.ts`** — canonicalization is Vercel-only (an outage was
-    caused by doing otherwise). `PROD_SITE_URL` must match the Vercel primary (www) domain.
+    caused by doing otherwise). `PROD_SITE_URL` (`leagueConfig.prodSiteUrl` = `www.bpccl.in`) must match
+    the Vercel primary (www) domain.
+11. **Fresh Supabase projects need the grant migrations** — `grant_data_api_access` + `grant_service_role`
+    (and the `restore_players_public_insert_policy`); without them PostgREST returns `42501` (§14).
+12. **Base prices still seed to 0** — set real owner/retention/legend/base/step prices in Auction Setup
+    before the auction, or setup locks cost 0.
 
 ---
 
@@ -1473,11 +1593,15 @@ Season 2"`; full OpenGraph (`en_IN`, `/hero-champions.jpg`) + Twitter `summary_l
 1. `npm install`
 2. Copy `.env.example` → `.env.local` and fill in: `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (for admin ops/exports/owner logins), the
-   `SMTP_*` block (for email), and optionally `NEXT_PUBLIC_SITE_URL` / `SPONSOR_ENQUIRY_TO`.
-3. Apply migrations: `npx supabase db push` (links to the remote DB).
-4. Create the first admin: create the Auth user (dashboard), then insert its `profiles` row with
+   `SMTP_*` block (for email), the **`R2_*` block** (player photos + private docs), optionally
+   `NEXT_PUBLIC_SITE_URL` / `SPONSOR_ENQUIRY_TO` / `PHOTO_STORAGE_PROVIDER`, and the Pabbly WhatsApp env.
+3. Set brand facts in **`lib/league.config.ts`** (name, tagline, founders, venue, logos, prod URL, code
+   prefix, contacts, handbook) and drop artwork into `public/` (see §6.7 / §13).
+4. Apply migrations: `npx supabase db push` (links to the remote DB). The `…_ballpark_baseline` + grant
+   migrations must be present; keep any new migration after the baseline.
+5. Create the first admin: create the Auth user (dashboard), then insert its `profiles` row with
    `role='admin'`.
-5. `npm run dev` → `http://localhost:3000`.
+6. `npm run dev` → `http://localhost:3000`.
 
 **Making changes (the established loop):**
 1. Edit code / add a migration under `supabase/migrations/` (timestamped filename).
@@ -1496,6 +1620,249 @@ Season 2"`; full OpenGraph (`en_IN`, `/hero-champions.jpg`) + Twitter `summary_l
 - Franchise portal + pools: `app/franchise/`, `components/franchise/`, `lib/queries/franchise.ts`, `app/pools/`, `components/pools/`, `lib/pools/shared.ts`.
 - Infra: `lib/supabase/*`, `lib/site.ts`, `lib/types.ts`, `next.config.ts`, `proxy.ts`, `app/globals.css`, `app/layout.tsx`.
 - Data: `supabase/migrations/` (authoritative), `lib/database.types.ts`, `DATA_MODEL.md`.
+
+---
+
+## 13. Client Onboarding Checklist (Phase-wise)
+
+> **Purpose.** This is the reusable playbook for standing up this platform for a **new league/client**.
+> It lists, phase by phase, every input, asset, decision and credential you need to collect from the
+> client (and from your own provisioning) to take a fresh fork from empty repo → live site. Use it as a
+> literal checklist: each 📥 line is "something the client must give you"; each 🔧 line is "something you
+> set up". Where a value lives in code vs the DB is noted so you know what's a code edit vs an
+> admin-portal entry.
+>
+> **Two places configuration lives, always:**
+> - **`lib/league.config.ts`** — static *brand copy + asset paths* (name, tagline, founders, venue,
+>   contacts, socials, logo paths, prod URL, registration-code prefix, handbook link). Code edit + redeploy.
+> - **`league_settings` (single DB row)** — all *league numbers + dates + rules + payment details*
+>   (franchise count, purse, squad sizes, categories, prices, fees, dates, UPI id/QR, age rules, ground
+>   fields). Admin-portal editable, no redeploy.
+>
+> Everything else (franchises, sponsors, clients, legends, reels, FAQs, ground media, fixtures) is
+> **row data** entered through the admin portal or seeded via SQL.
+
+### Phase 0 — Accounts, infrastructure & credentials (before any code)
+
+🔧 Fork the repo; rename `package.json` name; confirm Node 20.18.1+.
+📥 **Domain** — the client's production domain (apex + www decision). You set the **www** host as the
+   Vercel primary; apex 301s to it. Goes in `lib/league.config.ts › prodSiteUrl` **and** Vercel → Domains
+   **and** `NEXT_PUBLIC_SITE_URL`. (Never add host redirects in `next.config.ts` — Vercel only.)
+🔧 **Supabase project** (new, dedicated — never reuse another league's). Collect:
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
+   - Push migrations: `npx supabase db push` (the `…_ballpark_baseline.sql`-style baseline must remain the
+     brand reset; keep the Data-API grant + service-role grant migrations — a fresh project needs them or
+     PostgREST returns `42501`).
+🔧 **Cloudflare R2** — two buckets' worth of config: a **public** bucket (player photos, logos, ground
+   media, legend/reel posters) and the **private** bucket flow (masked Aadhaar + payment screenshots).
+   Env: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`
+   (+ optional `PHOTO_STORAGE_PROVIDER`). Add the r2.dev host to `next.config.ts › images.remotePatterns`.
+🔧 **Vercel project** — connect repo; set **all** env vars above in Vercel; set the primary domain.
+📥 **SMTP mailbox** — client's sending mailbox (Gmail/Workspace). You need `SMTP_USER` + an **App
+   Password** (`SMTP_PASSWORD`; requires 2FA on the account), optional `EMAIL_FROM`, and
+   `SPONSOR_ENQUIRY_TO` (where sponsor enquiries land). Email is optional — unset = sends silently skip.
+📥 **WhatsApp (Pabbly Connect)** — if using WhatsApp notifications: the client's Pabbly workflow webhook
+   URL(s) + approved template names for `registration_received / approved / rejected / auction_sold`.
+   (See `whatsapp_log` table — sends are logged + de-duplicated server-side.)
+🔧 Create the **first admin**: create the Supabase Auth user, then insert its `profiles` row with
+   `role='admin'`. Until that row exists, admin login signs the user straight back out.
+
+### Phase 1 — Brand & identity (`lib/league.config.ts`, code edit)
+
+📥 **League name** (`name`) + **short name/acronym** (`shortName`) + **season label** (`season`).
+📥 **Tagline** (`tagline`) and **vision** paragraph (`vision`, 2–3 sentences; empty hides the intro).
+📥 **Registration-code prefix** (`registrationCodePrefix`, e.g. `BPCCL1` → codes like `BPCCL1-7Q3K9M`).
+📥 **Public contact email** (`contactEmail`) + **operating entity** (`operator`, schema.org publisher).
+📥 **Footer contacts** (`contacts[]`: name + email + phone each).
+📥 **Socials** (`socials`: instagram / linkedin / whatsapp — empty string hides each) + **contact phone**
+   (`contactPhone`) + **support WhatsApp** (`supportWhatsApp`, a wa.me link) + **venue coordinates line**.
+📥 **Founders** (`founders[]`: name, role, message, portrait) — empty array hides the whole Founders
+   section. Portraits go in `public/founders/`.
+📥 **Handbook link** (`handbookUrl`, e.g. a Drive view URL) — empty hides the "read the handbook" CTA.
+📥 **Participating companies** (`companies[]`) for the "about" chips — empty hides them.
+📥 **Logo + artwork assets** (paths in `logos`; drop files in `public/`):
+   - `main` / `email` crest (PNG, transparent); `hero` (OG/share image); `ground` photo;
+     `bigScreenBackground` (auction projector `/auction/display`); `poolsBackground` (`/pools`).
+   - Also update `app/icon.png` (favicon) from the logo.
+
+### Phase 2 — League rules & numbers (`league_settings`, admin portal / baseline migration)
+
+📥 **Franchise count** (`franchise_count`) — the baseline seeds `Team 1…N` / `T1…TN` placeholders.
+📥 **Starting purse** (`default_purse`) + **top-ups** (`topup_1`, `topup_2`).
+📥 **Squad size** (`squad_min` advisory, `squad_max` **enforced in SQL**).
+📥 **Player categories** (`categories` jsonb, auction bidding order — e.g. `["Marquee","Category A",
+   "Category B"]`) and the per-category **price schedules**: `base_price` (auction opening),
+   `step_price` (live-bid increment), `owner_base_price`, `retention_base_price`, `legend_base_price`.
+   **All base prices seed to 0 — the client must give you real numbers or setup locks cost 0.**
+   Auto-classification thresholds live in `lib/categorization.ts` (code edit if the rubric changes).
+📥 **Age rules** — `min_age` (registration floor), `senior_age`, `age_as_of` (eligibility cutoff date),
+   `young_player_cap` (per-team count of the younger bracket).
+📥 **Composition caps (stored, NOT yet auto-enforced)** — `core_category_cap`, `matchday_category_cap`,
+   `matchday_size`; owner/retention counts. Confirm the client's rules; enforcement is manual for now.
+📥 **Registration fee** (`registration_fee`, ₹) + **UPI collection details** (`upi_id`, `upi_qr_url`) —
+   shown on the registration form for the player to pay.
+📥 **Key dates** (`registration_closes_at`, `auction_day_at`, `season_starts_at`, `season_starts_note`).
+🔧 **`registration_open`** toggle — true while registering, flip false post-auction.
+
+### Phase 3 — Public-site content (row data, admin portal; all consent/permission-gated)
+
+> Rule enforced by DB CHECK constraints (not just UI): a person's row cannot be made **visible** until
+> its **consent/permission flag** is confirmed. Collect written permission for every named person/logo.
+
+📥 **Sponsors** (`sponsors`) — per sponsor: name, tier (Title/Co-title/Associate/Ground/Media/Statistics/
+   Healthcare/Style Partner), logo, website. (Enquiries land in `sponsor_enquiries`.)
+📥 **Client logo wall** (`clients`) — name, logo, website, category + **permission_confirmed**.
+📥 **Ground/venue** (`league_settings` ground_* fields) — `ground_name`, `ground_tagline`,
+   `ground_address`, `ground_map_url`, `ground_lat/lng`, `ground_whatsapp`, `youtube_channel_url`,
+   hero video + poster R2 keys, and trust stats (`stat_clients`, `stat_years`, `stat_matches_hosted` —
+   null hides each, never shows 0).
+📥 **Ground media gallery** (`ground_media`, section `ground`) — photos (R2) with **alt text** required
+   before a photo can be visible.
+📥 **Ground facts** (`ground_facts`) — icon + value + label facility chips.
+📥 **Legends** (`legends`) — notable players photographed at the ground: name, country (ISO-2),
+   role, visit type/month, portrait (R2, alt text), optional YouTube clip + ≤140-char quote,
+   **permission_confirmed** + note. One may be `is_featured`.
+📥 **Reels** (`reels`) — hand-picked YouTube clips: youtube_id, format (short/video), person name/role,
+   optional ≤90-char quote, poster, **permission_confirmed**.
+📥 **FAQs** (`faqs`) — Q/A; answers may use tokens `{{age_rule}}`, `{{fee}}`, `{{fee_clause}}` resolved
+   from `league_settings` (so ₹0 is never shown). A refund-policy FAQ ships hidden until the client
+   provides real copy.
+📥 **Shop** (`/shop`) — confirm whether merch is live and supply products/links if so.
+📥 **`legends_also_trained`** (text[]) + **`removal_contact_email`** (takedown/removal requests).
+
+### Phase 4 — Franchises & owners (admin portal)
+
+📥 **Real franchise names + short codes** (replace `Team N`/`TN` placeholders) via `/admin/franchises`.
+📥 **Franchise crests + marketing meta** (`lib/franchises.ts › FRANCHISE_META`, keyed by short_code:
+   `logo`, `region`, `tagline`, `accent`). Crests go in `public/franchises/`. Code edit.
+📥 **Franchise owner logins** — per team: email + initial password. Created via `/admin/franchises`
+   (**needs a valid `SUPABASE_SERVICE_ROLE_KEY`**; if the admin API rejects the key, create owners via
+   SQL / the Supabase dashboard). Each owner's `profiles` row gets `role='franchise_owner'` + `franchise_id`.
+📥 **Group assignment** (`franchises.pool`: A=Boundary, B=Wicket) if the league uses groups.
+📥 **`played_season_1`** flags per team (RTM eligibility) — set in Auction Setup.
+
+### Phase 5 — Player registration (what players submit; client decides the terms)
+
+> The public form (`/register`) is frictionless (no login). The client decides which terms apply; the
+> fields themselves are fixed in `components/site/registration-form.tsx` + `app/register/actions.ts`.
+> Collected per player: name, DOB (age rules apply), phone, email, company, work email, CricHeroes +
+> LinkedIn URLs, **photo** (compressed to WebP → R2), **playing roles** (multi), **career stats** (7
+> fields, free text), **kit**: t-shirt size, lower size, **sleeve type** (Half/Full), jersey number +
+> name, optional **professional cricket history** + **medical history** (private), and:
+> - **Masked Aadhaar** image → **private** R2 bucket (object key only stored; admin views via short-lived
+>   presigned URL and deletes after verifying). Admin also records `aadhaar_verified` + optional last-4.
+> - **UPI payment**: transaction id (**UTR**, unique) + amount + **payment screenshot** → private R2.
+>   Admin verifies (`payment_verified`). A `BEFORE INSERT` guard forces all review/verification fields to
+>   safe defaults on anon inserts — players can never self-approve.
+
+📥 **Registration terms / consent copy** — eligibility declaration, fee clause, DPDP note for medical +
+   Aadhaar data. The client owns this legal copy.
+📥 **Confirm the fee + UPI id/QR** (Phase 2) actually resolve to the client's account.
+🔧 Decide photo storage provider (R2 vs Supabase fallback) and verify uploads end-to-end.
+
+### Phase 6 — Notifications (SMTP + WhatsApp)
+
+🔧 Confirm SMTP sends work (approval/rejection/confirmation/announcement/auction-live emails use the
+   branded shell with the inline-CID logo — update `outputFileTracingIncludes` to ship the right PNG).
+📥 **Announcement defaults** — the client's standard congrats/fee-reminder copy (editable in
+   `/admin/announcements`; placeholders like `{{player_name}}`, `{{franchise_name}}`, `{{price}}`).
+🔧 Wire + test Pabbly WhatsApp templates if used; confirm de-dup via `whatsapp_log`.
+
+### Phase 7 — Auction setup & live run (admin portal)
+
+📥 **Per-category prices** finalised (Phase 2) — owner/retention/legend/base/step.
+🔧 In **Auction Setup** (`/admin/auction-setup`): lock owners (3) / retentions (2) / legend (1) per team;
+   set `played_season_1`; set RTM rules (`rtm_per_franchise`, `rtm_max_against`).
+🔧 Dry-run the **console** (`/admin/auction`), the **big screen** (`/auction/display`), and the **OBS
+   ticker** (`/auction/ticker`) before the live event. Confirm Realtime propagation.
+📥 **YouTube live URL** for the auction-live email to approved players (if sending).
+
+### Phase 8 — Post-auction & squad release (admin portal)
+
+🔧 Use `/admin/post-auction` for corrections (replace / add at base price / release with full refund —
+   non-undoable). Set **manual squad order** (`display_order`) in `/admin/squads` → reflected publicly.
+🔧 Flip `registration_open=false`; home + `/register` switch to the post-auction "squads are out" state.
+📥 Confirm squads are correct before publishing `/franchises` (public, no prices).
+
+### Phase 9 — Fixtures & points table (admin portal)
+
+📥 **Fixture list** — per match: the two teams, date/time, ground, stage (League/Qualifier/Final…),
+   pool (A/B or NULL for knockouts). Entered in `/admin/fixtures`; public at `/fixtures`.
+📥 **Results** — status + winner + margin (`result_margin` + `result_type` runs/wickets). Points derive
+   automatically (win=2, tie/no-result=1).
+📥 **NRR** per team (`franchises.nrr`) — entered manually (can't be derived from the result model); used
+   as the tiebreaker after points → wins.
+
+### Phase 10 — Go-live / SEO / handover
+
+🔧 Verify canonical domain (www) in Vercel matches `prodSiteUrl` + `NEXT_PUBLIC_SITE_URL`; no
+   `next.config.ts` redirects.
+🔧 Check SEO surfaces: `robots.ts`, `sitemap.ts`, `public/llms.txt`, `public/.well-known/agents.json`,
+   OpenGraph/Twitter cards, `OrganizationJsonLd` + `SeasonEventsJsonLd` — all read from the brand config.
+🔧 Final pass: `npx tsc --noEmit` + `npx eslint` clean; drive each flow; hand the client the admin login
+   + a short "how to edit league_settings / add sponsors / enter fixtures" note.
+
+> **Quick "what I need from the client" one-liner.** Brand (names, tagline, vision, founders + photos,
+> contacts, socials, handbook, logo/hero/ground artwork, franchise crests) · League numbers (count, purse,
+> top-ups, squad sizes, categories + all prices, age rules, caps, dates) · Money (fee + UPI id/QR) ·
+> Legal copy (registration terms, DPDP note, refund policy) · People content with **written permission**
+> (sponsors, client logos, legends, reels, testimonials, ground photos + facts, FAQs) · Franchise names +
+> codes + owner emails + groups · Fixtures + results + NRR · Credentials (domain, Supabase, R2, SMTP,
+> WhatsApp/Pabbly, YouTube live URL).
+
+---
+
+## 14. Delta — Features Added in the Ballpark (BPCCL) Fork
+
+> This fork diverged substantially from the USCL reference in §§1–12 above. The sections above remain
+> accurate for the *shared* engine (auction, registration core, RLS model, exports, franchise portal,
+> pools); this section records what is **new or changed** in the Ballpark fork so the reference isn't
+> stale. Brand strings that §§6–10 attribute to USCL now come from **`lib/league.config.ts`** (see §13).
+
+**Brand config (new).** `lib/league.config.ts` is the single source for brand copy/assets;
+`lib/site.ts` re-exports it. Categories are now **Marquee / Category A / Category B** (not Legend/A+/A/B).
+Default franchise count placeholder is **8** (`Team 1…N`); registration fee **₹500**; squad **17–20**.
+
+**New public pages.** `/ballpark` (ground story, gallery, legends, reels, clients, trust stats, FAQ),
+`/shop` (merch), `/fixtures` (now a **real** schedule + per-group points table, not a `soon` stub). Home
+gains a **Founders** section driven by `league.config.ts`.
+
+**Registration — payment + private docs (new, migration `…_player_docs_and_payment`).** Players now pay
+the fee by **UPI** and submit **UTR + amount + payment screenshot** (private R2) and a **masked Aadhaar**
+image (private R2, object-key only, admin views via presigned URL then deletes). New `players` columns:
+`aadhaar_doc_key`, `payment_screenshot_key`, `payment_utr` (unique), `payment_amount`, `payment_verified`
+(+`_at`/`_by`), `consent_at`. New `league_settings`: `upi_id`, `upi_qr_url`. A **`BEFORE INSERT` guard
+trigger** (`players_registration_guard`) forces review/verification fields to safe defaults for anon
+inserts. Also added: `sleeve_type`, optional `professional_cricket_history` + `medical_history`.
+
+**League-rules settings (new, `…_bpccl_league_rules`).** `matchday_size`, `young_player_cap`, `age_as_of`,
+`core_category_cap`, `matchday_category_cap` (the composition caps are **stored but not yet auto-enforced**).
+Plus `min_age`/`senior_age` (`…_ground_and_trust`) as the single source for age copy.
+
+**Ground / Trust / Legends / Reels (new tables, `…_ground_and_trust` + `…_legends_and_reels`).**
+`ground_media`, `clients`, `ground_facts`, `faqs`, `legends`, `reels` — all admin-driven, **public read
+gated to visible rows**, and **consent/permission enforced by CHECK constraints** (a row can't be made
+visible until its consent flag is confirmed). `league_settings` gains the `ground_*`, hero-video,
+trust-stat, `youtube_channel_url`, `legends_also_trained`, and `removal_contact_email` fields.
+
+**Fixtures / groups / NRR (new).** `matches` gains `pool`, `stage`, `result_margin`, `result_type`;
+`franchises` gains `pool` (A=Boundary/B=Wicket) and manual `nrr`. Points derive from status + winner.
+
+**WhatsApp notifications (new, `…_whatsapp_log`).** `whatsapp_log` (service-role-only, default-deny RLS,
+Data-API grants revoked) records + de-duplicates Pabbly Connect WhatsApp sends for
+registration_received/approved/rejected and auction_sold.
+
+**Supabase hardening (new, required for fresh projects).** `…_grant_data_api_access` +
+`…_grant_service_role` grant table/sequence/routine privileges (RLS stays the real gate — new Supabase
+projects no longer auto-expose `public` to anon/authenticated, else PostgREST returns `42501`).
+`…_restore_players_public_insert_policy` re-adds the public registration INSERT policy.
+
+**Aadhaar flow (changed).** The USCL "verified flag only, no image" model (§6.5) is superseded: the
+Ballpark fork **does** collect a masked Aadhaar image, but into the **private** R2 bucket, key-only, with
+admin presigned-view + delete-after-verify (see payment migration above).
+
+> For the authoritative current schema, read the migrations after `…_ballpark_baseline.sql` in
+> `supabase/migrations/` — they are the source of truth over any narrative here.
 
 ---
 
