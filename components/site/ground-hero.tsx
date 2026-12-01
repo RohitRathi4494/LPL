@@ -40,6 +40,8 @@ export function GroundHero({
         <img
           src={posterUrl}
           alt=""
+          fetchPriority="high"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
         />
       )}

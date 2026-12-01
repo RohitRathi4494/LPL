@@ -40,7 +40,7 @@ export default async function MarketingLayout({ children }: LayoutProps<"/">) {
   ]);
 
   return (
-    <div id="top" className="flex min-h-dvh flex-col bg-white">
+    <div id="top" className="flex min-h-dvh flex-col bg-navy-950">
       <SiteHeader showFixtures={showFixtures} />
       <main className="flex-1">{children}</main>
       <SiteFooter nextDateIso={nextKeyDate(settings)} showFixtures={showFixtures} />

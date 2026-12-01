@@ -44,13 +44,13 @@ export function FactsGrid({ facts }: { facts: GroundFact[] }) {
       {facts.map((f) => (
         <div
           key={f.id}
-          className="flex flex-col gap-2 rounded-2xl border border-navy-900/10 bg-white p-5"
+          className="flex flex-col gap-2 rounded-2xl border border-white/12 bg-white/5 p-5"
         >
           {f.icon && <span aria-hidden className="text-2xl leading-none">{f.icon}</span>}
           {f.value && (
-            <span className="font-display text-3xl font-extrabold text-navy-900">{f.value}</span>
+            <span className="font-display text-3xl font-extrabold text-white">{f.value}</span>
           )}
-          <span className="text-sm font-medium text-muted-ink">{f.label}</span>
+          <span className="text-sm font-medium text-white/70">{f.label}</span>
         </div>
       ))}
     </div>

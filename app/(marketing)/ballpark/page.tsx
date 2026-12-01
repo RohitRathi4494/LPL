@@ -16,6 +16,7 @@ import {
 } from "@/lib/queries/ground";
 import { getVisibleReels } from "@/lib/queries/reels";
 import { ReelsSection } from "@/components/site/reels-section";
+import { YouTubeFacade } from "@/components/site/youtube-facade";
 import { publicStorageConfigured, publicObjectUrl } from "@/lib/storage";
 import { whatsappLink, telLink, mapsEmbedSrc } from "@/lib/ground/contact";
 import { leagueConfig } from "@/lib/league.config";
@@ -25,6 +26,10 @@ export const dynamic = "force-dynamic";
 
 const DEFAULT_TAGLINE = "Where international cricketers train. Now it's your turn.";
 const BOOK_MESSAGE = "Hi, I'd like to enquire about booking BallPark.";
+
+// "Our Story" video: set this to the YouTube video ID (the bit after `v=`, or the
+// youtu.be/<id> slug). When empty, the About section falls back to a ground photo.
+const OUR_STORY_YOUTUBE_ID = "BTVpg1x1qhM";
 
 // "Our Story" copy for the About section (venue page).
 const ABOUT_STORY = [
@@ -118,34 +123,8 @@ export default async function BallparkPage() {
       <GroundHero videoUrl={heroVideo} posterUrl={heroPoster}>
         <div className="mx-auto w-full max-w-6xl px-5 pb-12 sm:pb-16">
           {groundName && <Eyebrow className="text-white/80">{groundName}</Eyebrow>}
-          {/* Self-fitting wordmark: textLength locks the word to the viewBox
-              width and the SVG scales to the container, so "BALLPARK" always
-              shows in full and never clips (same trick as the footer). */}
-          <h1 className="mt-3 text-white">
-            <span className="sr-only">BallPark</span>
-            <svg
-              aria-hidden
-              role="presentation"
-              viewBox="0 0 1000 200"
-              className="block w-full select-none overflow-visible"
-            >
-              <text
-                x="0"
-                y="165"
-                textAnchor="start"
-                textLength="1000"
-                lengthAdjust="spacingAndGlyphs"
-                fill="currentColor"
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontWeight: 900,
-                  fontSize: "190px",
-                  letterSpacing: "-0.02em",
-                }}
-              >
-                BALLPARK
-              </text>
-            </svg>
+          <h1 className="mt-3 font-heading text-[clamp(2.25rem,4.2vw,3.5rem)] font-semibold leading-[1.05] tracking-tight text-white">
+            The BallPark
           </h1>
           <p className="mt-4 max-w-xl text-lg text-white/85">{tagline}</p>
           <div className="mt-7 flex flex-wrap gap-3">
@@ -163,19 +142,8 @@ export default async function BallparkPage() {
 
       {/* ===================== 2. ABOUT / OUR STORY ===================== */}
       <section className="bg-cream-100">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:py-18 lg:grid-cols-2 lg:items-center lg:gap-14">
-          <Reveal className="order-2 lg:order-1">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-navy-900/10 shadow-[0_26px_60px_-34px_rgba(11,31,75,0.45)]">
-              <Image
-                src={aboutImage}
-                alt="The BallPark multi-sports facility"
-                fill
-                sizes="(min-width:1024px) 30rem, 100vw"
-                className="object-cover"
-              />
-            </div>
-          </Reveal>
-          <Reveal className="order-1 flex flex-col gap-5 lg:order-2">
+        <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-14 sm:py-18">
+          <Reveal className="flex flex-col gap-5">
             <h2 className="editorial-heading text-4xl text-navy-900 sm:text-5xl">
               Our Story
             </h2>
@@ -186,6 +154,21 @@ export default async function BallparkPage() {
                 </p>
               ))}
             </div>
+          </Reveal>
+          <Reveal className="mx-auto w-full max-w-5xl">
+            {OUR_STORY_YOUTUBE_ID ? (
+              <YouTubeFacade id={OUR_STORY_YOUTUBE_ID} title="The BallPark — Our Story" />
+            ) : (
+              <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-navy-900/10 shadow-[0_26px_60px_-34px_rgba(11,31,75,0.45)]">
+                <Image
+                  src={aboutImage}
+                  alt="The BallPark multi-sports facility"
+                  fill
+                  sizes="(min-width:1024px) 64rem, 100vw"
+                  className="object-cover"
+                />
+              </div>
+            )}
           </Reveal>
         </div>
       </section>
