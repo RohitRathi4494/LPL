@@ -10,7 +10,7 @@
  */
 
 /** Bump when the terms text below changes, to force re-acceptance. */
-export const TERMS_VERSION = "2026-11-27";
+export const TERMS_VERSION = "2026-12-04";
 
 type Block = { type: "p"; text: string } | { type: "list"; items: string[] };
 type Section = { n: number; title: string; blocks: Block[] };
@@ -254,6 +254,22 @@ const TERMS_SECTIONS: Section[] = [
         type: "p",
         text: "A false or incomplete declaration—including concealing professional cricket played within the last 10 years or providing false employment details—may result in rejection or removal without a refund at any time during the season, a ban from future seasons, and your team losing matches you played.",
       },
+      {
+        type: "p",
+        text: "Players are required to provide accurate, complete, and authentic information during registration.",
+      },
+      {
+        type: "p",
+        text: "Any player found to have submitted false, misleading, or manipulated information may be subject to disciplinary action. The management reserves the right to reject or disqualify the registration, or revise the player’s category based on their verified credentials and actual playing ability.",
+      },
+      {
+        type: "p",
+        text: "Participants are responsible for ensuring that all information submitted is accurate. Any discrepancies identified during verification will be taken seriously.",
+      },
+      {
+        type: "p",
+        text: "Fair play, honesty, and transparency are mandatory.",
+      },
     ],
   },
   {
@@ -394,6 +410,24 @@ const TERMS_SECTIONS: Section[] = [
 export function RegistrationTermsBody() {
   return (
     <div className="flex flex-col gap-6">
+      <aside className="flex flex-col gap-2.5 rounded-xl border border-gold-500/40 bg-gold-400/10 p-4">
+        <h4 className="font-display text-base font-bold text-navy-900">Important Notice</h4>
+        <p className="text-sm leading-relaxed text-ink-900">
+          Players are required to provide accurate, complete, and authentic information during registration.
+        </p>
+        <p className="text-sm leading-relaxed text-ink-900">
+          Any player found to have submitted false, misleading, or manipulated information may be subject to
+          disciplinary action. The management reserves the right to reject or disqualify the registration, or
+          revise the player&rsquo;s category based on their verified credentials and actual playing ability.
+        </p>
+        <p className="text-sm leading-relaxed text-ink-900">
+          Participants are responsible for ensuring that all information submitted is accurate. Any discrepancies
+          identified during verification will be taken seriously.
+        </p>
+        <p className="text-sm font-semibold leading-relaxed text-ink-900">
+          Fair play, honesty, and transparency are mandatory.
+        </p>
+      </aside>
       {TERMS_SECTIONS.map((section) => (
         <section key={section.n} className="flex flex-col gap-2.5">
           <h4 className="font-display text-base font-bold text-navy-900">

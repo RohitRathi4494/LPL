@@ -822,15 +822,7 @@ export function RegistrationForm({
           <ul className="mt-2 list-disc space-y-2 pl-5 text-xs leading-relaxed text-muted-ink">
             <li>The registration fee is non-refundable.</li>
             <li>If I am selected in the auction, I agree to pay the ₹3,000 selection fee.</li>
-            <li>I confirm the information I have provided is accurate, complete and authentic.</li>
-            <li>
-              Players are required to provide accurate, complete, and authentic information during registration.
-              Any player found to have submitted false, misleading, or manipulated information may be subject to
-              disciplinary action. The management reserves the right to reject or disqualify the registration, or
-              revise the player&apos;s category based on their verified credentials and actual playing ability.
-              Participants are responsible for ensuring that all information submitted is accurate. Any discrepancies
-              identified during verification will be taken seriously. Fair play, honesty, and transparency are mandatory.
-            </li>
+            <li>I confirm the information I have provided is accurate, complete and authentic. Any false, misleading or manipulated information may lead to disciplinary action, rejection or disqualification, or revision of my category. Fair play, honesty and transparency are mandatory.</li>
             <li>I agree to abide by the league&apos;s rules and code of conduct.</li>
           </ul>
         </div>
