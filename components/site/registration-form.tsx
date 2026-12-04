@@ -818,12 +818,29 @@ export function RegistrationForm({
         </div>
 
         <div className="rounded-xl border border-navy-900/10 bg-white p-4">
+          <p className="text-sm font-semibold text-ink-900">Important Notice</p>
+          <div className="mt-2 space-y-2 text-xs leading-relaxed text-muted-ink">
+            <p>Players are required to provide accurate, complete, and authentic information during registration.</p>
+            <p>
+              Any player found to have submitted false, misleading, or manipulated information may be subject to
+              disciplinary action. The management reserves the right to reject or disqualify the registration, or
+              revise the player&apos;s category based on their verified credentials and actual playing ability.
+            </p>
+            <p>
+              Participants are responsible for ensuring that all information submitted is accurate. Any discrepancies
+              identified during verification will be taken seriously.
+            </p>
+            <p className="font-semibold text-ink-900">Fair play, honesty, and transparency are mandatory.</p>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-navy-900/10 bg-white p-4">
           <label className="flex items-start gap-3 text-sm text-ink-900">
             <input type="checkbox" name="terms_accepted" checked={values.terms_accepted} onChange={set("terms_accepted")} className="mt-0.5 size-4 shrink-0 accent-navy-700" />
             <span>
-              I have read and accept the <span className="font-semibold">Terms &amp; Conditions</span>:
-              the registration fee is non-refundable; if I am selected in the auction I agree to
-              pay the ₹3,000 selection fee; I confirm the information I have provided is accurate;
+              I have read and accept the <span className="font-semibold">Terms &amp; Conditions</span> and the
+              Important Notice above: the registration fee is non-refundable; if I am selected in the auction I agree to
+              pay the ₹3,000 selection fee; I confirm the information I have provided is accurate, complete and authentic;
               and I agree to abide by the league&apos;s rules and code of conduct.
             </span>
           </label>
