@@ -174,8 +174,10 @@ export const leagueConfig: LeagueConfig = {
   ],
   operator: "LiveSport Premier League",
   logos: {
-    main: "/brand/lpl-logo.jpeg",
-    email: "/brand/lpl-logo.jpeg",
+    main: "/brand/lpl-logo.png",
+    // Email clients render transparent PNGs on a white shell fine; the crest's
+    // navy shield reads well against the email's light background.
+    email: "/brand/lpl-logo.png",
     bigScreenBackground: "/auction-bg.png",
     poolsBackground: "/pool-bg.png",
     hero: "/hero-sky.jpg",

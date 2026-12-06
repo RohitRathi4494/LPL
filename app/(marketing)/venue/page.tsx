@@ -50,7 +50,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const og = photos.find((p) => p.isFeatured)?.src ?? photos[0]?.src;
   const groundName = settings?.ground_name?.trim() || site.venue.name;
   return {
-    title: `${groundName} — Premium Cricket Ground | ${site.shortName}`,
+    // The root layout's title template already appends " | <shortName>".
+    title: `${groundName} — Premium Cricket Ground`,
     description:
       settings?.ground_tagline?.trim() ||
       `${groundName} — the premium floodlit cricket ground where ${site.name} is played. Explore the facilities, player feedback and book the ground.`,
