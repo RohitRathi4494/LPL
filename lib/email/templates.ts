@@ -6,9 +6,9 @@ import { BRAND_LOGO_CID } from "@/lib/email/send";
  * Brand: deep royal navy + championship gold accent, matching the site crest.
  */
 
-const NAVY = "#0b1f4b"; // card background (BPCCL navy-900)
+const NAVY = "#0b1f4b"; // card background (LPL navy-900)
 const NAVY_SOFT = "#0e2a5e"; // insets / callouts
-const GOLD = "#D4AF37"; // accent (BPCCL gold-400)
+const GOLD = "#D4AF37"; // accent (LPL gold-400)
 const CREAM = "#f4f0e6"; // body text (warm near-white on navy)
 const SLATE = "#a9b3c9"; // muted text
 const CRIMSON = "#d62839"; // rejection accent (ball red)

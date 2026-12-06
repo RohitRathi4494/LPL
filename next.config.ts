@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
   // emails can embed it as an inline (CID) attachment at runtime.
   // Keep this path in sync with leagueConfig.logos.email.
   outputFileTracingIncludes: {
-    "/**": ["./public/brand/bpccl-logo.png"],
+    "/**": ["./public/brand/lpl-logo.jpeg"],
   },
   images: {
     // Disable Vercel's on-demand Image Optimization so the project stays within

@@ -11,7 +11,7 @@
  *
  * NOTE: This map is intentionally EMPTY — the previous league's team artwork
  * and copy were removed during setup. Add per-team entries here once the real
- * Ballpark franchise crests/branding are ready; until then every team renders
+ * LPL franchise crests/branding are ready; until then every team renders
  * with its initials and the default accent.
  */
 export type FranchiseMeta = {

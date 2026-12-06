@@ -1,5 +1,5 @@
 // lib/whatsapp.ts
-// Sends BPCCL events to the Pabbly Connect webhook, which fires the matching WhatsApp template.
+// Sends LPL events to the Pabbly Connect webhook, which fires the matching WhatsApp template.
 // Server-side only (API routes / server actions). Never import this in a client component.
 //
 // .env.local (and Vercel → Settings → Environment Variables):
@@ -15,7 +15,7 @@ export type WhatsAppEvent =
 type Payload = {
   phone: string;               // any Indian format; normalised below
   name?: string;
-  registration_code?: string;  // e.g. BPCCL-001
+  registration_code?: string;  // e.g. LPL-001
   category?: string;           // e.g. Category A
   reason?: string;             // rejection reason
   message?: string;            // announcement text

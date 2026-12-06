@@ -32,7 +32,7 @@ export function GET(req: NextRequest) {
     `PRODID:-//${esc(site.shortName)}//EN`,
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
-    `UID:${start.getTime()}-${Math.abs(hash(title))}@bpccl`,
+    `UID:${start.getTime()}-${Math.abs(hash(title))}@lpl`,
     `DTSTAMP:${stamp(new Date(0))}`,
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,

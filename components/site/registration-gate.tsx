@@ -9,7 +9,7 @@ import {
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-const ACCEPT_KEY = "bpccl-terms-accepted";
+const ACCEPT_KEY = "lpl-terms-accepted";
 
 /**
  * Gates the registration form behind the full Terms & Conditions: a player must

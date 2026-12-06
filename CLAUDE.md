@@ -1,21 +1,29 @@
-# CLAUDE.md — Ballpark Corporate Cricket League
+# CLAUDE.md — LiveSport Premier League (LPL)
 
 This file is the persistent project context for any AI coding agent (Claude Code, Antigravity, etc.)
 working on this repository. Read this in full before making changes. Keep it updated as the project evolves —
 when you finish a module or change a decision, update the relevant section here.
 
-> **Heritage note.** This codebase was forked from the USCL (Urban Sports Champions League, Season 2)
-> platform and rebranded for Ballpark. Every feature carried over; branding, league details and the
-> backend are Ballpark's own. Historical USCL references remain in the `*.md` docs and in the existing
-> SQL migration files (as applied history) — treat those as history. All *application* code reads brand
-> facts from `lib/league.config.ts` and league numbers from the `league_settings` DB table.
+> **Heritage note.** This codebase was forked from the USCL (Urban Sports Champions League) platform,
+> rebranded for Ballpark (BPCCL), and then rebranded again for the **LiveSport Premier League (LPL)**.
+> Every feature carried over; branding, league details and the backend are LPL's own. Historical USCL /
+> Ballpark references remain in the `*.md` docs and in the existing SQL migration files (as applied
+> history) — treat those as history. The LPL league numbers are applied by the final migration
+> `20261205000000_lpl_rebrand.sql`. All *application* code reads brand facts from
+> `lib/league.config.ts` and league numbers from the `league_settings` DB table.
+>
+> **Brand:** navy (`#0b1f4b` / `#163a8a`) + championship gold (`#D4AF37`) + crimson ball-red
+> (`#d62839`) — a tricolour drawn from the crest; red is a first-class accent (see `app/globals.css`).
+> **Placeholders flagged TODO in `lib/league.config.ts`:** production domain, venue, founder portraits,
+> contact phone numbers, socials, UPI collection details.
 
 ---
 
 ## 1. What This Project Is
 
-A full digital platform for the **Ballpark Corporate Cricket League (BCCL)** — a franchise cricket
-league in which corporate teams compete.
+A full digital platform for the **LiveSport Premier League (LPL)** — a franchise corporate cricket
+league in which corporate teams compete. Season 1: 12 teams in 3 pools of 4; players aged 28+ (as of
+1 Dec 2026), ₹500 to register for the auction (+₹2,500 if picked), franchise ownership ₹2,00,000/season.
 
 Real-world process this platform supports, in order:
 1. **Sponsor promotion** — sponsors are pitched and onboarded (mostly offline/sales-led; the site

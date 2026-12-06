@@ -5,7 +5,7 @@
  * (`senior_age`, `min_age`, `young_player_cap`, `age_as_of`). Every surface
  * that states the rule — the Format chips, the FAQ, and /register validation —
  * derives its copy from here so the chips and the FAQ can never drift apart
- * again (the old "Age 30+" vs "35+ (up to three 30–34)" mismatch).
+ * again (e.g. a bare "Age 28+" vs "35+ (up to three aged 28–34)" mismatch).
  *
  * Pure + dependency-free so it is safe to import from both Server and Client
  * Components.
@@ -29,11 +29,13 @@ export type AgeRule = {
   cutoffISO: string | null;
 };
 
+// LPL Season 1: 28+ as of 1 Dec 2026, up to 3 players aged 28–34 per team, rest
+// 35+. These are only fallbacks — `league_settings` is the source of truth.
 const DEFAULTS: AgeRule = {
-  minAge: 30,
+  minAge: 28,
   seniorAge: 35,
   juniorCap: 3,
-  cutoffISO: "2027-01-01",
+  cutoffISO: "2026-12-01",
 };
 
 export function ageRule(settings: AgeRuleInput): AgeRule {
@@ -54,7 +56,7 @@ function fmtDate(iso: string | null, opts: Intl.DateTimeFormatOptions): string |
 
 /**
  * The full eligibility clause used in the FAQ `{{age_rule}}` token, e.g.
- * "35 and above as of 1 January 2027, with up to 3 players aged 30–34 allowed
+ * "35 and above as of 1 December 2026, with up to 3 players aged 28–34 allowed
  * per team". The junior clause is dropped when there is no junior allowance.
  */
 export function ageRuleSentence(settings: AgeRuleInput): string {

@@ -24,18 +24,21 @@ import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_TAGLINE = "Where international cricketers train. Now it's your turn.";
-const BOOK_MESSAGE = "Hi, I'd like to enquire about booking BallPark.";
+const DEFAULT_TAGLINE = "The home of the LiveSport Premier League. Now it's your turn.";
+const BOOK_MESSAGE = `Hi, I'd like to enquire about the ${site.name} ground.`;
 
 // "Our Story" video: set this to the YouTube video ID (the bit after `v=`, or the
 // youtu.be/<id> slug). When empty, the About section falls back to a ground photo.
-const OUR_STORY_YOUTUBE_ID = "BTVpg1x1qhM";
+// TODO: set the LPL venue/league story video id once available.
+const OUR_STORY_YOUTUBE_ID = "";
 
-// "Our Story" copy for the About section (venue page).
+// "Our Story" copy for the About section (venue page). Venue-neutral by design —
+// the specific ground details come from `league_settings` (admin → Ground).
+// TODO: replace with the confirmed LPL venue write-up once the ground is finalised.
 const ABOUT_STORY = [
-  "The BallPark, founded by Ashish Kapur in 2017, is a nature-first, self-sustained sports facility built around natural light, renewable energy, rainwater harvesting, zero-waste composting, and community-driven sports development. It is a premier multi-sports facility catering to cricket, football, tennis and pickleball enthusiasts. With state-of-the-art infrastructure, it offers top-notch football fields, meticulously maintained cricket pitches, pickleball and tennis courts.",
-  "The venue hosts events, training sessions, tournaments, academy matches, and friendly games, fostering camaraderie among players. Spectators can enjoy a vibrant atmosphere at 'The Boundary Cafe' and optimal viewing areas around the ground.",
-  "Skilled coaches and trainers are available to support athletes in their respective sports. Whether you're passionate about cricket, football, or tennis, The BallPark provides an exceptional experience, blending sportsmanship, top-level facilities, and thrilling matches in one remarkable destination.",
+  "The LiveSport Premier League is played on a premium, floodlit cricket ground built for a true matchday spectacle — meticulously maintained pitches, generous spectator viewing and a broadcast-ready setup with live streaming and video recording.",
+  "Every fixture is run like the professional game: live commentary and music, cheerleaders, two DRS reviews per innings for each team, a third umpire and post-match highlights — all wrapped in a vibrant, community-driven atmosphere.",
+  "Food and beverages are available through every match, and skilled match officials keep the cricket fair and competitive. Whether you come to play or to watch, LPL blends sportsmanship, top-level facilities and thrilling cricket in one remarkable destination.",
 ];
 
 function urlFor(key: string | null | undefined): string | null {
@@ -45,9 +48,9 @@ function urlFor(key: string | null | undefined): string | null {
 export async function generateMetadata(): Promise<Metadata> {
   const [settings, photos] = await Promise.all([getLeagueSettings(), getGroundPhotos("ground")]);
   const og = photos.find((p) => p.isFeatured)?.src ?? photos[0]?.src;
-  const groundName = settings?.ground_name?.trim() || "BallPark";
+  const groundName = settings?.ground_name?.trim() || site.venue.name;
   return {
-    title: "BallPark — Premium Cricket Ground | BPCCL",
+    title: `${groundName} — Premium Cricket Ground | ${site.shortName}`,
     description:
       settings?.ground_tagline?.trim() ||
       `${groundName} — the premium floodlit cricket ground where ${site.name} is played. Explore the facilities, player feedback and book the ground.`,
@@ -55,7 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function BallparkPage() {
+export default async function VenuePage() {
   const [settings, photos, facts, clients, reels] = await Promise.all([
     getLeagueSettings(),
     getGroundPhotos(),
@@ -100,7 +103,7 @@ export default async function BallparkPage() {
     "@context": "https://schema.org",
     "@type": "SportsActivityLocation",
     name: groundName ?? `${site.name} Ground`,
-    url: `${leagueConfig.prodSiteUrl}/ballpark`,
+    url: `${leagueConfig.prodSiteUrl}/venue`,
   };
   if (address) jsonLd.address = address;
   if (typeof settings?.ground_lat === "number" && typeof settings?.ground_lng === "number") {
@@ -124,12 +127,12 @@ export default async function BallparkPage() {
         <div className="mx-auto w-full max-w-6xl px-5 pb-12 sm:pb-16">
           {groundName && <Eyebrow className="text-white/80">{groundName}</Eyebrow>}
           <h1 className="mt-3 font-heading text-[clamp(2.25rem,4.2vw,3.5rem)] font-semibold leading-[1.05] tracking-tight text-white">
-            The BallPark
+            {groundName ?? site.venue.name}
           </h1>
           <p className="mt-4 max-w-xl text-lg text-white/85">{tagline}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <RollButton href="/register" variant="gold">
-              Register for BPCCL
+              Register for {site.shortName}
             </RollButton>
             {bookHref && (
               <RollButton href={bookHref} variant="outline-dark">
@@ -157,12 +160,12 @@ export default async function BallparkPage() {
           </Reveal>
           <Reveal className="mx-auto w-full max-w-5xl">
             {OUR_STORY_YOUTUBE_ID ? (
-              <YouTubeFacade id={OUR_STORY_YOUTUBE_ID} title="The BallPark — Our Story" />
+              <YouTubeFacade id={OUR_STORY_YOUTUBE_ID} title={`${site.name} — Our Story`} />
             ) : (
               <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-navy-900/10 shadow-[0_26px_60px_-34px_rgba(11,31,75,0.45)]">
                 <Image
                   src={aboutImage}
-                  alt="The BallPark multi-sports facility"
+                  alt={`${site.name} cricket ground`}
                   fill
                   sizes="(min-width:1024px) 64rem, 100vw"
                   className="object-cover"
@@ -270,7 +273,7 @@ export default async function BallparkPage() {
                 )}
               </div>
             </div>
-            {mapSrc && <MapEmbed src={mapSrc} label={groundName ?? "BallPark"} />}
+            {mapSrc && <MapEmbed src={mapSrc} label={groundName ?? site.venue.name} />}
           </div>
         </section>
       )}

@@ -1,10 +1,10 @@
-# BallPark Corporate Cricket League (BCCL)
+# LiveSport Premier League (LPL)
 
-> The BallPark Corporate Cricket League (BCCL) is a franchise cricket league.
+> The LiveSport Premier League (LPL) is a franchise corporate cricket league.
 > This site is the league's official home: sponsor showcase, public player
 > registration, franchise squads, fixtures, and live scorecards.
 
-## What BCCL is
+## What LPL is
 
 - A franchise cricket league where corporate teams compete.
 - Players register publicly, then are reviewed and assigned a category by
@@ -16,18 +16,23 @@
 
 ## Key facts
 
-- League: BallPark Corporate Cricket League (BCCL)
+- League: LiveSport Premier League (LPL)
 - Season: Season 1
-- Format: T20 cricket
-- Registration eligibility: players aged 30 and above
+- Format: T20 cricket, 12 teams in 3 pools of 4
+- Registration eligibility: non-professional players aged 28 and above
+  (as of 1 December 2026); up to 3 players aged 28–34 per team's playing XII,
+  the rest 35+
+- Registration fee: ₹500 to be listed in the auction (plus ₹2,500 payable only
+  if a franchise picks you)
 - Auction currency: mock/virtual purse (not real money)
-- Venue, franchise count, registration fee and dates: to be announced
-  (configured in the admin portal, not hard-coded)
+- Venue, franchise names and dates: to be announced (configured in the admin
+  portal, not hard-coded)
 
 ## Key pages
 
 - Home: /
 - Player registration (public form): /register
+- Venue / ground: /venue
 - Sponsors and sponsorship enquiries: /sponsors
 - Franchises and squads (published after the auction): /franchises
 - Fixtures and points table: /fixtures

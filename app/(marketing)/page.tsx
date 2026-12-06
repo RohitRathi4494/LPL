@@ -131,7 +131,7 @@ export default async function HomePage() {
         <div className="relative h-[40vh] min-h-[240px] w-full sm:absolute sm:inset-0 sm:h-full sm:min-h-0">
           <Image
             src={leagueConfig.logos.hero}
-            alt={`${site.name} — The BallPark`}
+            alt={`${site.name} — ${site.venue.name}`}
             fill
             priority
             sizes="100vw"
@@ -259,16 +259,16 @@ export default async function HomePage() {
           <Reveal className="flex flex-col gap-6">
             <Eyebrow variant="script" className="text-gold-400">Where Work Meets the Game</Eyebrow>
             <h2 className="editorial-heading max-w-4xl text-3xl text-white sm:text-4xl">
-              BPCCL brings working professionals together through a shared love of
-              cricket. Across companies, roles and playing styles, players compete,
-              connect and build a league community.
+              {site.shortName} brings working professionals together through a shared
+              love of cricket. Across companies, roles and playing styles, players
+              compete, connect and build a league community.
             </h2>
             {leagueConfig.handbookUrl && (
               <div className="flex flex-col gap-2">
                 <p className="max-w-xl text-white/70">
                   From the tournament format and playing rules to fees and the
                   player auction, everything you need to know is in the official
-                  BPCCL handbook.
+                  {" "}{site.shortName} handbook.
                 </p>
                 <a
                   href={leagueConfig.handbookUrl}
@@ -519,13 +519,13 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ================= GALLERY (ground + stars at Ballpark) ================= */}
+      {/* ================= GALLERY (ground + stars at the venue) ================= */}
       {photos.length > 0 && (
         <section id="gallery" className="scroll-mt-24 bg-cream-100">
           <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
             <Reveal className="mb-10 flex flex-col gap-3">
               <Eyebrow variant="script" className="text-gold-600">
-                The BallPark
+                {site.venue.name}
               </Eyebrow>
               <h2 className="editorial-heading text-4xl text-navy-900 sm:text-5xl">
                 The ground, and the players who&apos;ve graced it.

@@ -3,10 +3,13 @@
 @import "shadcn/tailwind.css";
 
 /* =============================================================================
-   BPCCL — Ballpark Corporate Cricket League design system.
-   Editorial, premium, brand-led. Two-colour brand drawn from the crest:
-   navy (#0b1f4b / #163a8a) + metallic championship gold (#D4AF37 / #A16207).
-   Red (#d62839) is reserved for error / destructive states only.
+   LPL — LiveSport Premier League design system.
+   Editorial, premium, brand-led. TRICOLOUR brand drawn from the crest:
+   navy (#0b1f4b / #163a8a) + metallic championship gold (#D4AF37 / #A16207)
+   + crimson ball-red (#d62839 / #b21e2b).
+   Red is a FIRST-CLASS brand accent here (ribbons, highlights, the live/record
+   motif) — NOT only an error colour. Destructive/error states use their own
+   `--destructive` token (same hue) so a brand-red ribbon never implies an error.
    Light base theme (public sections set their own navy/cream/white rhythm).
    The old VELYXO token NAMES are kept as aliases so the admin/franchise
    portals keep working while they get re-themed.
@@ -39,13 +42,16 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
 
-  /* ---- BPCCL brand scale (use directly: bg-navy-950, text-gold-400, …) ---- */
+  /* ---- LPL brand scale (use directly: bg-navy-950, text-gold-400, …) ---- */
   --color-navy-950: #07142e;
   --color-navy-900: #0b1f4b;
   --color-navy-700: #163a8a;
   --color-gold-400: #D4AF37;
   --color-gold-600: #A16207;
-  --color-ball-red: #d62839; /* reserved for error / destructive states only */
+  /* Crimson ball-red — a first-class brand accent (use bg-ball-red / text-ball-red
+     on ribbons, the live/record dot, score-strip highlights). */
+  --color-ball-red: #d62839;
+  --color-ball-red-600: #b21e2b; /* deeper red — hover / text-on-light */
   --color-cream-100: #f4f0e6;
   --color-ink-900: #0b1220;
   --color-muted-ink: #5b6478; /* muted text on light */
@@ -72,7 +78,7 @@
 :root {
   --radius: 0.75rem;
 
-  /* BPCCL palette */
+  /* LPL palette */
   --navy-950: #07142e;
   --navy-900: #0b1f4b;
   --navy-700: #163a8a;
@@ -80,6 +86,7 @@
   --gold-600: #A16207;
   --gold-soft: #ECD27A;
   --ball-red: #d62839;
+  --ball-red-600: #b21e2b;
   --cream-100: #f4f0e6;
   --ink-900: #0b1220;
 
@@ -91,15 +98,17 @@
   --popover: #ffffff;
   --popover-foreground: #0b1220;
 
-  /* Two-colour brand: navy is the primary (links, primary buttons, focus);
-     gold is the single accent/highlight. Red is kept only for errors. */
+  /* Tricolour brand: navy is the primary (links, primary buttons, focus);
+     gold is the signature highlight; crimson ball-red is the energy accent
+     (ribbons, the live/record motif) — reach for `bg-ball-red` / `text-ball-red`.
+     `--destructive` is the semantic error role (same hue, different meaning). */
   --primary: #163a8a;
   --primary-foreground: #ffffff;
   --secondary: #f4f0e6;
   --secondary-foreground: #0b1220;
   --muted: #f4f0e6;
   --muted-foreground: #5b6478;
-  --accent: #A16207; /* deep gold — single accent; white text passes AA on it */
+  --accent: #A16207; /* deep gold — signature accent; white text passes AA on it */
   --accent-foreground: #ffffff;
   --destructive: #d62839;
 
@@ -107,7 +116,7 @@
   --input: #d9d6ca;
   --ring: #163a8a;
 
-  /* ---- Legacy named aliases → BPCCL values ---- */
+  /* ---- Legacy named aliases → LPL values ---- */
   --navy: #0b1f4b;
   --royal: #163a8a;
   --royal-deep: #07142e;
@@ -253,7 +262,7 @@
 /* =============================================================================
    Marquee (infinite loop, pauses on hover; reduced-motion = static wrap)
    ========================================================================== */
-@keyframes bpccl-marquee {
+@keyframes lpl-marquee {
   from {
     transform: translateX(0);
   }
@@ -268,7 +277,7 @@
 .marquee-track {
   display: inline-flex;
   white-space: nowrap;
-  animation: bpccl-marquee var(--marquee-duration, 40s) linear infinite;
+  animation: lpl-marquee var(--marquee-duration, 40s) linear infinite;
 }
 .marquee-group:hover .marquee-track {
   animation-play-state: paused;
@@ -277,7 +286,7 @@
 .ticker-track {
   display: inline-flex;
   white-space: nowrap;
-  animation: bpccl-marquee 40s linear infinite;
+  animation: lpl-marquee 40s linear infinite;
 }
 
 /* =============================================================================
@@ -327,6 +336,55 @@
   background: linear-gradient(90deg, var(--gold-400), var(--gold-soft));
   border-radius: 2px;
   opacity: 1;
+}
+/* Tricolour brand divider echoing the crest — navy → gold → crimson. */
+.crease-rule-tri {
+  border: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--navy-700) 0%,
+    var(--gold-400) 50%,
+    var(--ball-red) 100%
+  );
+  border-radius: 3px;
+  opacity: 1;
+}
+
+/* =============================================================================
+   Brand-red accents (ribbon + live/record motif from the crest)
+   ========================================================================== */
+/* Crimson ribbon band (e.g. the "LIVESPORT PREMIER LEAGUE" banner treatment). */
+.brand-ribbon {
+  background: linear-gradient(180deg, var(--ball-red) 0%, var(--ball-red-600) 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 20px -8px rgba(214, 40, 57, 0.6);
+}
+/* Pulsing red dot for LIVE / recording / on-air labels. */
+.live-dot {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 9999px;
+  background: var(--ball-red);
+  box-shadow: 0 0 0 0 rgba(214, 40, 57, 0.6);
+  animation: live-pulse 1.6s ease-out infinite;
+}
+@keyframes live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(214, 40, 57, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 0.6em rgba(214, 40, 57, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(214, 40, 57, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
 }
 .segment-cell {
   background: var(--navy-900);

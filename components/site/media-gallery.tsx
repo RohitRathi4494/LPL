@@ -131,7 +131,7 @@ function Lightbox({
 }
 
 /* ---------------------------------------------------------------------------
-   MediaGallery — "feature" (home: 1 tall + 2×2) or "masonry" (/ballpark:
+   MediaGallery — "feature" (home: 1 tall + 2×2) or "masonry" (/venue:
    uniform square-tile grid).
    ------------------------------------------------------------------------ */
 export function MediaGallery({

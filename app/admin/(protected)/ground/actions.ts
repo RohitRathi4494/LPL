@@ -47,7 +47,7 @@ async function ensureAdmin(): Promise<string | null> {
 
 function revalidatePublic() {
   revalidatePath("/");
-  revalidatePath("/ballpark");
+  revalidatePath("/venue");
   revalidatePath("/admin/ground");
 }
 

@@ -82,7 +82,7 @@ export default async function AdminGroundPage() {
         <h1 className="font-heading text-2xl font-bold text-foreground">Venue &amp; Showcase</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Ground photos, player / personality reels and client logos for the home page and
-          /ballpark. Nothing shows publicly until it&apos;s marked visible (and consent /
+          /venue. Nothing shows publicly until it&apos;s marked visible (and consent /
           permission is confirmed).
         </p>
       </div>

@@ -89,19 +89,20 @@ export const STAT_FIELDS = [
 ] as const;
 export type StatKey = (typeof STAT_FIELDS)[number]["key"];
 
-/** Eligibility: open to players aged 30 and above. */
-export const MIN_AGE = 30;
+/** Eligibility: open to players aged 28 and above (LPL Season 1). Fallback only —
+ *  `league_settings.min_age` is the source of truth. */
+export const MIN_AGE = 28;
 /** Upper bound purely to catch typos, not an eligibility rule. */
 export const MAX_AGE = 75;
 
 /**
  * Age brackets used to filter the pool (registrations list + auction console).
- * Two buckets keyed off the `players.age` integer: "30 to below 35" and
+ * Two buckets keyed off the `players.age` integer: "28 to below 35" and
  * "35 & above". `min` is inclusive, `max` exclusive (null = no upper bound).
  * The `key` is the URL/query token and must stay stable.
  */
 export const AGE_BUCKETS = [
-  { key: "u35", label: "30 – below 35", min: MIN_AGE, max: 35 },
+  { key: "u35", label: "28 – below 35", min: MIN_AGE, max: 35 },
   { key: "o35", label: "35 & above", min: 35, max: null },
 ] as const;
 export type AgeBucketKey = (typeof AGE_BUCKETS)[number]["key"];
@@ -127,14 +128,16 @@ export const DEFAULT_REGISTRATION_FEE = 500;
  * league_settings doesn't carry them. The admin-set `upi_id` / `upi_qr_url`
  * in league_settings always override these.
  */
-export const DEFAULT_UPI_ID = "8800553510@pthdfc";
+// TODO: set the real LPL collection UPI ID + QR (admin → league settings
+// override these at runtime via `upi_id` / `upi_qr_url`).
+export const DEFAULT_UPI_ID = "";
 export const DEFAULT_UPI_QR_URL = "/registration-upi-qr.jpeg";
 
 /**
  * Fee (₹) a player pays only if they are picked by a franchise in the auction.
  * This is separate from (and in addition to) the registration fee above.
  */
-export const AUCTION_SELECTION_FEE = 3000;
+export const AUCTION_SELECTION_FEE = 2500;
 
 /** Player photo upload (Supabase Storage). */
 export const PHOTO_BUCKET = "player-photos";
@@ -214,7 +217,7 @@ export function isWorkEmail(email: string): boolean {
 }
 
 /**
- * Human-readable, collision-resistant registration code, e.g. "BCCL1-7Q3K9M".
+ * Human-readable, collision-resistant registration code, e.g. "LPL1-7Q3K9M".
  * The prefix comes from `leagueConfig.registrationCodePrefix`. Crockford base32
  * alphabet (no I/L/O/U) so codes are unambiguous when read aloud or typed.
  * 6 chars → ~1 billion combinations; the action retries on the rare collision
@@ -246,15 +249,15 @@ export function toTitleCase(raw: string | null | undefined): string {
 }
 
 /**
- * BPCCL age-eligibility reference date. Age is assessed **as of 1 January 2027**
- * ("35+ as of 1 January 2027; up to 3 players per team may be aged 30–34"). This
- * is the canonical reference so a player's age (and age bucket) doesn't drift as
+ * LPL age-eligibility reference date. Age is assessed **as of 1 December 2026**
+ * ("35+ as of 1 Dec 2026; up to 3 players per team may be aged 28–34"). This is
+ * the canonical reference so a player's age (and age bucket) doesn't drift as
  * calendar time passes. Mirrors `league_settings.age_as_of`.
  */
-export const AGE_AS_OF = new Date("2027-01-01T00:00:00Z");
+export const AGE_AS_OF = new Date("2026-12-01T00:00:00Z");
 
 /** Whole-year age from an ISO date string (YYYY-MM-DD) as of `ref`
- *  (defaults to the league's eligibility reference date, 1 Jan 2027). */
+ *  (defaults to the league's eligibility reference date, 1 Dec 2026). */
 export function computeAge(dobISO: string, ref: Date = AGE_AS_OF): number {
   const dob = new Date(dobISO);
   let age = ref.getUTCFullYear() - dob.getUTCFullYear();

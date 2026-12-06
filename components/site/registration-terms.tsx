@@ -1,7 +1,7 @@
 /**
- * Full player-registration Terms & Conditions for the Ballpark Corporate
- * Cricket League, Season 1. Source of truth is the signed-off copy in
- * `BPCCL_Player_Registration_Terms_&_Conditions.docx` — keep this in sync when
+ * Full player-registration Terms & Conditions for the LiveSport Premier
+ * League (LPL), Season 1. Source of truth is the signed-off copy in
+ * `LPL_Player_Registration_Terms_&_Conditions.docx` — keep this in sync when
  * that document changes, and bump TERMS_VERSION so the registration gate forces
  * every player to re-accept.
  *
@@ -22,7 +22,7 @@ const TERMS_SECTIONS: Section[] = [
     blocks: [
       {
         type: "p",
-        text: "BPCCL BallPark Corporate Cricket League, Season 1 (“BPCCL” or “the League”) is for working professionals, including salaried employees, business owners, founders and self-employed professionals.",
+        text: "The LiveSport Premier League, Season 1 (“LPL” or “the League”) is for working professionals, including salaried employees, business owners, founders and self-employed professionals.",
       },
       {
         type: "p",
@@ -40,7 +40,7 @@ const TERMS_SECTIONS: Section[] = [
     blocks: [
       {
         type: "p",
-        text: "BPCCL is for non-professional cricketers. You are not eligible if, at any time in the 10 years before your registration date, you have played board, state, zonal, district-level or professional cricket.",
+        text: "LPL is for non-professional cricketers. You are not eligible if, at any time in the 10 years before your registration date, you have played board, state, zonal, district-level or professional cricket.",
       },
       {
         type: "p",
@@ -185,11 +185,11 @@ const TERMS_SECTIONS: Section[] = [
     blocks: [
       {
         type: "p",
-        text: "You must not accept or agree to accept money or any other benefit from a team, owner or anyone acting on their behalf in exchange for playing in BPCCL.",
+        text: "You must not accept or agree to accept money or any other benefit from a team, owner or anyone acting on their behalf in exchange for playing in LPL.",
       },
       {
         type: "p",
-        text: "If the League finds that this declaration is untrue, or that you are being paid to play, you may be barred from further BPCCL matches without a refund. The League will hear your side before making its decision. Your team may also lose the matches concerned.",
+        text: "If the League finds that this declaration is untrue, or that you are being paid to play, you may be barred from further LPL matches without a refund. The League will hear your side before making its decision. Your team may also lose the matches concerned.",
       },
     ],
   },
@@ -240,7 +240,7 @@ const TERMS_SECTIONS: Section[] = [
     blocks: [
       {
         type: "p",
-        text: "You must not bet on a BPCCL match, fix or attempt to fix any part of a match, or share inside information with anyone who bets. You must report any approach of this kind to the League immediately.",
+        text: "You must not bet on a LPL match, fix or attempt to fix any part of a match, or share inside information with anyone who bets. You must report any approach of this kind to the League immediately.",
       },
       {
         type: "p",
@@ -397,9 +397,9 @@ const TERMS_SECTIONS: Section[] = [
       {
         type: "list",
         items: [
-          "Ashish Kapur — 8800553510 — ashish@bpccl.in",
-          "Ayush Soni — 9810595262 — Ayush@bpccl.in",
-          "Website: www.bpccl.in",
+          "Himanshu Bhardwaj — himanshu@livesportpremierleague.in",
+          "Mayank Raghav — mayank@livesportpremierleague.in",
+          "Website: www.livesportpremierleague.in",
         ],
       },
     ],

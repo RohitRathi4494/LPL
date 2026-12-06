@@ -8,7 +8,7 @@
  *   SMTP_PORT      — default 465 (SSL)
  *   SMTP_USER      — the sending Gmail/Workspace address
  *   SMTP_PASSWORD  — a Google App Password (requires 2FA on the account)
- *   EMAIL_FROM     — display sender, e.g. "BCCL <you@yourdomain.com>"
+ *   EMAIL_FROM     — display sender, e.g. "LPL <you@yourdomain.com>"
  *                    (falls back to SMTP_USER if unset)
  *
  * Degrades gracefully: if SMTP_USER/PASSWORD aren't set it logs and returns

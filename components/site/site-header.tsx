@@ -26,11 +26,11 @@ function Lockup({ className }: { className?: string }) {
 
 type NavItem = { label: string; href: string };
 
-/** Public nav. "Venue" leads to the ground page (/ballpark); "Fixtures" only
+/** Public nav. "Venue" leads to the ground page (/venue); "Fixtures" only
  *  appears once the auction has completed (passed in via `showFixtures`). */
 const BASE_NAV: NavItem[] = [
   { label: "Home", href: "/" },
-  { label: "Venue", href: "/ballpark" },
+  { label: "Venue", href: "/venue" },
   // "Sponsors" is hidden for now — restore once the sponsor line-up is ready to
   // show publicly.
   // { label: "Sponsors", href: "/sponsors" },
@@ -39,7 +39,7 @@ const BASE_NAV: NavItem[] = [
   // { label: "Franchises", href: "/franchises" },
 ];
 
-/** "BPCCL" wordmark. */
+/** League short-name wordmark. */
 function Wordmark({ className }: { className?: string }) {
   return (
     <span

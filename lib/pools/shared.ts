@@ -22,7 +22,7 @@ export const EMPTY_POOLS: Pools = {
 /** Supabase Realtime broadcast channel — ephemeral sync, nothing is persisted. */
 export const POOL_CHANNEL = "pool-creation";
 /** Edit-side localStorage key so a refresh restores the arrangement. */
-export const POOL_STORAGE_KEY = "bccl-pools-v1";
+export const POOL_STORAGE_KEY = "lpl-pools-v1";
 
 /**
  * Centre of each shield slot as a percentage of the 16:9 backdrop

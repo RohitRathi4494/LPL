@@ -1,9 +1,9 @@
 /**
  * ============================================================================
- * SINGLE SOURCE OF TRUTH FOR BRAND FACTS — BallPark Corporate Cricket League
+ * SINGLE SOURCE OF TRUTH FOR BRAND FACTS — LiveSport Premier League (LPL)
  * ============================================================================
  *
- * Every hard brand fact (names, season label, tagline, venue, production URL,
+ * Every hard brand fact (names, season label, tagline, production URL,
  * registration-code prefix, contact email, and logo/asset paths) lives HERE so
  * the rest of the codebase never hard-codes them. `lib/site.ts` re-exports from
  * this file, so existing `import { site } from "@/lib/site"` call sites keep
@@ -17,7 +17,7 @@
  * to import from both Server and Client Components.
  *
  * Values wrapped in [brackets] / marked TODO are placeholders to replace once
- * the real BallPark details are confirmed.
+ * the real LPL details (domain, venue, phone numbers, socials) are confirmed.
  * ----------------------------------------------------------------------------
  */
 
@@ -60,9 +60,9 @@ export type LeagueFounder = {
 };
 
 export type LeagueConfig = {
-  /** Full league name, e.g. "BallPark Corporate Cricket League". */
+  /** Full league name, e.g. "LiveSport Premier League". */
   name: string;
-  /** Short name / acronym, e.g. "BCCL". */
+  /** Short name / acronym, e.g. "LPL". */
   shortName: string;
   /** Season label, e.g. "Season 1". */
   season: string;
@@ -82,7 +82,7 @@ export type LeagueConfig = {
    * *.vercel.app URL. Must match the Vercel Production domain.
    */
   prodSiteUrl: string;
-  /** Prefix for generated player registration codes, e.g. "BCCL1" → "BCCL1-7Q3K9M". */
+  /** Prefix for generated player registration codes, e.g. "LPL1" → "LPL1-7Q3K9M". */
   registrationCodePrefix: string;
   /**
    * Public contact / sponsor-enquiry email shown in structured data, llms.txt,
@@ -113,64 +113,69 @@ export type LeagueConfig = {
 };
 
 export const leagueConfig: LeagueConfig = {
-  name: "BallPark Corporate Cricket League",
-  shortName: "BPCCL",
+  name: "LiveSport Premier League",
+  shortName: "LPL",
   season: "Season 1",
   tagline: "One League. One Community. A Legacy in the Making.",
   vision:
-    "BallPark Corporate Cricket League was founded on a simple idea: bring the " +
-    "excitement and structure of professional cricket to working professionals. " +
-    "With a team auction, company-backed franchises and a strong focus on fair " +
-    "play, BPCCL creates a place for colleagues to compete, connect and build a " +
-    "lasting cricket community — one season at a time.",
-  // TODO: replace placeholders with the real founders, roles, messages and
-  // portraits. Drop portrait files into `public/founders/`. Empty array hides
-  // the Founders section entirely.
+    "The LiveSport Premier League was founded on a simple idea: bring the " +
+    "excitement, structure and spectacle of professional cricket to working " +
+    "professionals. With a live player auction, company-backed franchises, " +
+    "DRS, third-umpire reviews, live streaming and a strong focus on fair play, " +
+    "LPL creates a place for corporate cricketers to compete, connect and build " +
+    "a lasting cricket community — one season at a time.",
+  // TODO: refine roles/messages and add portraits for the founders below. Drop
+  // portrait files into `public/founders/` and set each `photo` path (leave ""
+  // to render an initials monogram). An empty array hides the whole section.
   founders: [
     {
-      name: "Ashish Kapur",
-      role: "Co-conceptualizer, BPCCL\nDirector, BallPark Sports India",
+      name: "Himanshu Bhardwaj",
+      role: "Co-Founder & Commissioner, LPL",
       message:
-        "For me, the BallPark Corporate Cricket League is much more than a " +
-        "cricket tournament. It is an opportunity to bring professionals, " +
-        "entrepreneurs and corporate leaders together through the spirit of " +
-        "sport, creating meaningful connections, lasting friendships and a " +
-        "shared sense of achievement.\n\n" +
-        "I look forward to welcoming all the teams to The BallPark and to " +
-        "building a league that grows stronger with every season.",
-      photo: "/founders/aashish-kapur.webp",
+        "For me, the LiveSport Premier League is much more than a cricket " +
+        "tournament. It is an opportunity to bring professionals, entrepreneurs " +
+        "and corporate leaders together through the spirit of sport — creating " +
+        "meaningful connections, lasting friendships and a shared sense of " +
+        "achievement.\n\n" +
+        "I look forward to welcoming every franchise and player to LPL Season 1, " +
+        "and to building a league that grows stronger with every season.",
+      photo: "",
     },
     {
-      name: "Ayush Soni",
-      role: "Co-conceptualizer, BPCCL",
+      name: "Mayank Raghav",
+      role: "Co-Founder, LPL",
       message:
-        "Our vision for BPCCL is to create a competitive yet enjoyable platform " +
+        "Our vision for LPL is to create a competitive yet enjoyable platform " +
         "where every team can build connections, create memories and be part of " +
         "a growing sporting legacy.\n\n" +
-        "I look forward to an exciting first season and to making BPCCL a league " +
-        "that everyone is proud to be part of.",
-      photo: "/founders/ayush-soni.webp",
+        "I look forward to an exciting first season — professionally run, " +
+        "broadcast live, and remembered by everyone who takes part.",
+      photo: "",
     },
   ],
+  // TODO: confirm the real match venue once announced. Values are also stored in
+  // `league_settings.ground_name` and override this at runtime where used.
   venue: {
-    name: "The BallPark",
+    name: "The Arena",
     area: "",
     city: "",
-    full: "The BallPark",
+    full: "The Arena",
   },
-  // Canonical production domain — www is canonical; the apex (bpccl.in) 301s to
-  // it. Keep in sync with the Vercel Production domain + NEXT_PUBLIC_SITE_URL.
-  prodSiteUrl: "https://www.bpccl.in",
-  registrationCodePrefix: "BPCCL1",
-  contactEmail: "ashish@bpccl.in",
+  // TODO (placeholder domain): canonical production domain. Replace with the real
+  // LPL domain and keep in sync with the Vercel Production domain + NEXT_PUBLIC_SITE_URL.
+  prodSiteUrl: "https://www.livesportpremierleague.in",
+  registrationCodePrefix: "LPL1",
+  // TODO: real inbox once the domain is live.
+  contactEmail: "contact@livesportpremierleague.in",
+  // TODO: add real phone numbers for the footer contacts.
   contacts: [
-    { name: "Ashish Kapur", email: "ashish@bpccl.in", phone: "8800553510" },
-    { name: "Ayush Soni", email: "ayush@bpccl.in", phone: "9810595262" },
+    { name: "Himanshu Bhardwaj", email: "himanshu@livesportpremierleague.in", phone: "" },
+    { name: "Mayank Raghav", email: "mayank@livesportpremierleague.in", phone: "" },
   ],
-  operator: "BallPark Corporate Cricket League",
+  operator: "LiveSport Premier League",
   logos: {
-    main: "/brand/bpccl-logo.png",
-    email: "/brand/bpccl-logo.png",
+    main: "/brand/lpl-logo.jpeg",
+    email: "/brand/lpl-logo.jpeg",
     bigScreenBackground: "/auction-bg.png",
     poolsBackground: "/pool-bg.png",
     hero: "/hero-sky.jpg",
@@ -183,8 +188,8 @@ export const leagueConfig: LeagueConfig = {
   // TODO: real venue coordinates once the ground is confirmed.
   venueCoordinates: "",
   companies: [],
-  handbookUrl:
-    "https://drive.google.com/file/d/152hnx4UjldBS9jGKhBn483-zMeUkUnHU/view?usp=sharing",
+  // TODO: link the official LPL handbook once published. Empty = hidden.
+  handbookUrl: "",
 };
 
 export default leagueConfig;

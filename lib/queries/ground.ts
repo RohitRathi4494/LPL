@@ -1,5 +1,5 @@
 /**
- * Public reads for the Ground & Trust content (home sections + /ballpark).
+ * Public reads for the Ground & Trust content (home sections + /venue).
  * SERVER ONLY — resolves stored R2 keys to full URLs via the storage layer so
  * client components receive plain strings and never touch R2 env.
  *

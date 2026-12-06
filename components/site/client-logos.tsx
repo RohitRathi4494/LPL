@@ -52,7 +52,7 @@ export function ClientMarquee({ clients }: { clients: ClientLogo[] }) {
   );
 }
 
-/** Static logo wall (used on /ballpark). */
+/** Static logo wall (used on /venue). */
 export function ClientWall({ clients }: { clients: ClientLogo[] }) {
   if (clients.length === 0) return null;
   return (

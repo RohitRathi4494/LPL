@@ -1,13 +1,13 @@
 /**
  * Automatic player-category assignment from self-reported stats.
  *
- * Rules transcribed from the BPCCL Season 1 "Player Classifications" sheet. To
+ * Rules transcribed from the LPL Season 1 "Player Classifications" sheet. To
  * adjust a threshold, edit it HERE — this is the single source of truth for the
  * logic. The category VALUES themselves live in `league_settings.categories`;
  * the strings returned here must match those exactly: "Marquee" / "Category A" /
  * "Category B".
  *
- * BPCCL classification criteria:
+ * LPL classification criteria:
  *   MARQUEE    — Batting: average 45+ AND strike rate 165+
  *                OR Bowling: economy under 7 AND 450+ wickets
  *   CATEGORY A — Batting: average 35+ AND strike rate 140+

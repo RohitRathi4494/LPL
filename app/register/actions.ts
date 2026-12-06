@@ -27,7 +27,7 @@ import { headers } from "next/headers";
 export type RegistrationState = {
   status: "idle" | "success" | "error" | "duplicate";
   message?: string;
-  /** The assigned registration code, set on success (e.g. "BPCCL1-7Q3K9M"). */
+  /** The assigned registration code, set on success (e.g. "LPL1-7Q3K9M"). */
   code?: string;
   errors?: Record<string, string>;
 };

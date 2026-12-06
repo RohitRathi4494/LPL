@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { AGE_BUCKETS, ageBucketOf } from "@/lib/registration";
 import { site } from "@/lib/site";
 
-/** Brand tokens for workbook metadata + filenames (e.g. "BCCL"). */
+/** Brand tokens for workbook metadata + filenames (e.g. "LPL"). */
 const WB_CREATOR = `${site.name} ${site.season}`;
 const FILE_PREFIX = site.shortName;
 

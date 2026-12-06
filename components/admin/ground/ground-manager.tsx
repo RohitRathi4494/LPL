@@ -243,7 +243,7 @@ function ImageUpload({
 
 // =============================================================================
 // PHOTOS — one gallery (ground shots + legends/stars at the ground). Shown on
-// the home page and /ballpark. No section split: every photo is one gallery.
+// the home page and /venue. No section split: every photo is one gallery.
 // =============================================================================
 function PhotosPanel({ photos }: { photos: PhotoView[] }) {
   const refresh = useRefresh();
@@ -278,7 +278,7 @@ function PhotosPanel({ photos }: { photos: PhotoView[] }) {
   return (
     <Panel
       title="Photos"
-      description="The ground gallery — facilities, match days and the stars who've played here. Drag in JPG/PNG images; they're compressed in your browser and uploaded as hidden drafts. Add alt text, confirm consent, then publish. Shown on the home page and /ballpark."
+      description="The ground gallery — facilities, match days and the stars who've played here. Drag in JPG/PNG images; they're compressed in your browser and uploaded as hidden drafts. Add alt text, confirm consent, then publish. Shown on the home page and /venue."
     >
       <div className="mb-5 flex flex-col gap-3">
         <div
@@ -452,8 +452,8 @@ function PhotoRow({ photo, refresh }: { photo: PhotoView; refresh: () => void })
 }
 
 // =============================================================================
-// REELS — short YouTube clips from people who play at Ballpark. Shown on the
-// home page and /ballpark.
+// REELS — short YouTube clips from people who play at the venue. Shown on the
+// home page and /venue.
 // =============================================================================
 function ReelsPanel({
   reels,
@@ -479,7 +479,7 @@ function ReelsPanel({
     <div className="flex flex-col gap-5">
       <Panel
         title="Reels"
-        description={`Short YouTube clips from the people who play at BallPark. Paste any YouTube link — we verify it's embeddable before saving. Up to ${MAX_VISIBLE_REELS} can be visible (${visibleReels} now).`}
+        description={`Short YouTube clips from the people who play at the venue. Paste any YouTube link — we verify it's embeddable before saving. Up to ${MAX_VISIBLE_REELS} can be visible (${visibleReels} now).`}
         action={
           <ActionButton
             action={async () => recheckReels()}

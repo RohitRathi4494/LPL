@@ -17,11 +17,16 @@ const TAGLINE_LEAD =
   TAGLINE_PARTS.length > 1 ? TAGLINE_PARTS.slice(0, -1).join(" ") : "";
 const TAGLINE_TAIL = TAGLINE_PARTS[TAGLINE_PARTS.length - 1] ?? site.tagline;
 
+// Giant decorative footer wordmark — the brand's distinctive first word (e.g.
+// "LiveSport" → "LIVESPORT"), config-driven so it tracks a rename. Falls back to
+// the short name. Stretched to a fixed width via SVG textLength below.
+const FOOTER_WORDMARK = (site.name.split(/\s+/)[0] || site.shortName).toUpperCase();
+
 function footerLinks(showFixtures: boolean) {
   return [
     { label: "Home", href: "/" },
     { label: "Register", href: "/register" },
-    { label: "Venue", href: "/ballpark" },
+    { label: "Venue", href: "/venue" },
     // "Franchises" is hidden until squad data is available — restore once the
     // auction has run and teams are published.
     // { label: "Franchises", href: "/franchises" },
@@ -212,7 +217,7 @@ export function SiteFooter({
               letterSpacing: "-0.03em",
             }}
           >
-            BALLPARK
+            {FOOTER_WORDMARK}
           </text>
         </svg>
 

@@ -87,7 +87,7 @@ const EMPTY_VALUES: FormValues = {
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DRAFT_KEY = "bpccl-reg-draft";
+const DRAFT_KEY = "lpl-reg-draft";
 
 const STEPS = [
   { n: 1, label: "Personal" },
@@ -577,7 +577,7 @@ export function RegistrationForm({
           <Field label="Full Name" htmlFor="full_name" required error={err("full_name")}>
             <input id="full_name" autoComplete="off" value={values.full_name} onChange={set("full_name")} className={fieldClass} placeholder="Your full name" />
           </Field>
-          <Field label="Date of Birth" htmlFor="dob" required error={err("dob")} hint={`Format dd/mm/yyyy · Open to players aged ${MIN_AGE}+ (as of 1 Jan 2027)`}>
+          <Field label="Date of Birth" htmlFor="dob" required error={err("dob")} hint={`Format dd/mm/yyyy · Open to players aged ${MIN_AGE}+ (as of 1 Dec 2026)`}>
             <DobInput
               id="dob"
               iso={values.dob}
@@ -759,7 +759,7 @@ export function RegistrationForm({
                 </a>
                 <a
                   href={upiQrUrl}
-                  download="BPCCL-payment-qr.jpeg"
+                  download="LPL-payment-qr.jpeg"
                   className="inline-flex items-center gap-1 text-xs font-medium text-navy-700 hover:text-gold-600"
                 >
                   <Download className="size-3" /> Save QR

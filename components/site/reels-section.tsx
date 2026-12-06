@@ -7,6 +7,7 @@ import { Eyebrow } from "@/components/site/primitives";
 import { Reveal } from "@/components/site/reveal";
 import { VideoModal, type ModalVideo } from "@/components/site/video-modal";
 import type { ReelCard } from "@/lib/queries/reels";
+import { site } from "@/lib/site";
 
 const CARD_W = 248;
 const GAP = 20;
@@ -65,15 +66,15 @@ export function ReelsSection({
         >
           <div className="flex flex-col gap-3">
             <Eyebrow variant="script" className="text-gold-400">
-              The BallPark Experience
+              The {site.shortName} Experience
             </Eyebrow>
             <h2 className="editorial-heading max-w-2xl text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[1.04] text-white">
-              Voices of The BallPark
+              Voices of {site.shortName}
             </h2>
             <p className="max-w-xl text-[17px] text-white/70">
-              From cricketers to sports personalities, hear first-hand what makes The
-              BallPark a place worth playing at. Watch their experiences, stories and
-              moments from the ground.
+              From cricketers to sports personalities, hear first-hand what makes
+              {" "}{site.name} a league worth playing in. Watch their experiences,
+              stories and moments from the ground.
             </p>
           </div>
           {canScroll && (
