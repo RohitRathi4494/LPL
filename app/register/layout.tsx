@@ -4,5 +4,9 @@
  * page itself renders the left brand panel + right form.
  */
 export default function RegisterLayout({ children }: LayoutProps<"/register">) {
-  return <div className="min-h-dvh bg-cream-100">{children}</div>;
+  return (
+    <div className="theme-lpl min-h-dvh bg-background text-foreground">
+      {children}
+    </div>
+  );
 }

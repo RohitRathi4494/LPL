@@ -103,13 +103,13 @@ export default async function RegisterPage() {
               <RegistrationForm registrationFee={fee} upiId={settings?.upi_id ?? DEFAULT_UPI_ID} upiQrUrl={settings?.upi_qr_url ?? DEFAULT_UPI_QR_URL} />
             </RegistrationGate>
           ) : (
-            <div className="flex flex-col items-start gap-5 rounded-2xl border border-navy-900/10 bg-white p-8 sm:p-12">
-              <h2 className="editorial-heading text-3xl text-navy-900">Registrations are closed</h2>
+            <div className="flex flex-col items-start gap-5 rounded-2xl border border-navy-900/10 bg-card p-8 sm:p-12">
+              <h2 className="editorial-heading text-3xl text-gold-400">Registrations are closed</h2>
               <p className="text-muted-ink">
                 Registration and the player auction are complete. Head over to the
                 franchises to see every team&apos;s line-up for {site.season}.
               </p>
-              <Link href="/franchises" className="inline-flex items-center gap-1.5 rounded-full bg-navy-950 px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90">
+              <Link href="/franchises" className="inline-flex items-center gap-1.5 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
                 View Teams <ArrowUpRight className="size-4" />
               </Link>
             </div>

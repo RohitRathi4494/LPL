@@ -42,20 +42,11 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
 
-  /* ---- LPL brand scale (use directly: bg-navy-950, text-gold-400, …) ---- */
-  --color-navy-950: #07142e;
-  --color-navy-900: #0b1f4b;
-  --color-navy-700: #163a8a;
-  --color-gold-400: #D4AF37;
-  --color-gold-600: #A16207;
-  /* Crimson ball-red — a first-class brand accent (use bg-ball-red / text-ball-red
-     on ribbons, the live/record dot, score-strip highlights). */
-  --color-ball-red: #d62839;
-  --color-ball-red-600: #b21e2b; /* deeper red — hover / text-on-light */
-  --color-cream-100: #f4f0e6;
-  --color-ink-900: #0b1220;
-  --color-muted-ink: #5b6478; /* muted text on light */
-  --color-muted-dusk: #a9b3c9; /* muted text on dark */
+  /* NOTE: the LPL brand scale (--color-navy-950, --color-gold-400, …) lives in a
+     separate NON-inline `@theme` block below, so the generated utilities
+     (bg-navy-950, text-gold-400, …) resolve via `var(--color-*)` and can be
+     re-mapped for a subtree (e.g. `.theme-lpl` flips the portals to the home
+     page's maroon palette). Default values are unchanged. */
 
   /* ---- Legacy aliases (admin/franchise + any leftover markup) ---- */
   --color-navy: var(--navy);
@@ -73,6 +64,25 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.7);
   --radius-2xl: calc(var(--radius) * 2.4);
+}
+
+/* LPL brand scale — NON-inline on purpose so `bg-navy-950`, `text-gold-400`,
+   `bg-cream-100`, … compile to `var(--color-*)` and can be re-mapped per subtree.
+   These defaults match the original values exactly, so the home/marketing pages
+   render identically; `.theme-lpl` overrides them for the portals. */
+@theme {
+  --color-navy-950: #07142e;
+  --color-navy-900: #0b1f4b;
+  --color-navy-700: #163a8a;
+  --color-gold-400: #d4af37;
+  --color-gold-600: #a16207;
+  /* Crimson ball-red — a first-class brand accent (ribbons, live/record dot). */
+  --color-ball-red: #d62839;
+  --color-ball-red-600: #b21e2b; /* deeper red — hover / text-on-light */
+  --color-cream-100: #f4f0e6;
+  --color-ink-900: #0b1220;
+  --color-muted-ink: #5b6478; /* muted text on light */
+  --color-muted-dusk: #a9b3c9; /* muted text on dark */
 }
 
 :root {
@@ -158,6 +168,71 @@
   --border: rgba(255, 255, 255, 0.12);
   --input: rgba(255, 255, 255, 0.2);
   --ring: var(--ball-red);
+}
+
+/* ---------------------------------------------------------------------------
+   LPL home-page MAROON theme. Scope it to a subtree (the registration form and
+   the admin + franchise portals) to re-skin them to match the landing page:
+   deep maroon surfaces, crimson-red PRIMARY, championship-gold SECONDARY accent,
+   and warm cream text. Palette mirrors public/landing/index.html:
+     bg #17050a · band #2a0a12 · card #3a0f1a · line #64202e
+     ink #fbf3ef · muted #e0b9bf · red #e0202e · gold #f2b705
+   It re-maps BOTH the brand scale (bg-navy-950, text-gold-400, bg-cream-100, …)
+   and the semantic tokens (bg-primary, bg-card, text-foreground, …), so markup
+   using either picks up the maroon palette. Pair with `bg-background
+   text-foreground` on the same element.
+   -------------------------------------------------------------------------- */
+.theme-lpl {
+  color-scheme: dark;
+
+  /* Brand scale → maroon (navy surfaces become maroon; ink text becomes cream;
+     cream surfaces become the maroon base; gold/red become the home values). */
+  --color-navy-950: #17050a;
+  --color-navy-900: #2a0a12;
+  --color-navy-700: #64202e;
+  --color-gold-400: #f2b705;
+  --color-gold-600: #c99405;
+  --color-ball-red: #e0202e;
+  --color-ball-red-600: #b81825;
+  --color-cream-100: #17050a;
+  --color-ink-900: #fbf3ef;
+  --color-muted-ink: #e0b9bf;
+  --color-muted-dusk: #e0b9bf;
+
+  /* :root aliases (used by custom CSS: .crease-rule, .segment-*, glows). */
+  --navy-950: #17050a;
+  --navy-900: #2a0a12;
+  --navy-700: #64202e;
+  --gold-400: #f2b705;
+  --gold-600: #c99405;
+  --gold-soft: #f7cf4a;
+  --ball-red: #e0202e;
+  --ball-red-600: #b81825;
+  --cream-100: #17050a;
+  --ink-900: #fbf3ef;
+  --closed: #e0202e;
+  --gold-glow: #f7cf4a;
+  --pitch-line: #f2b705;
+
+  /* Semantic tokens (admin/franchise + shadcn components). Red-led, gold accent. */
+  --background: #17050a;
+  --foreground: #fbf3ef;
+  --card: #3a0f1a;
+  --card-foreground: #fbf3ef;
+  --popover: #3a0f1a;
+  --popover-foreground: #fbf3ef;
+  --primary: #e0202e;
+  --primary-foreground: #ffffff;
+  --secondary: #2a0a12;
+  --secondary-foreground: #fbf3ef;
+  --muted: #2a0a12;
+  --muted-foreground: #e0b9bf;
+  --accent: #f2b705;
+  --accent-foreground: #17050a;
+  --destructive: #b81825;
+  --border: #64202e;
+  --input: #64202e;
+  --ring: #e0202e;
 }
 
 @layer base {

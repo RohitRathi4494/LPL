@@ -42,7 +42,7 @@ import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
-  "w-full rounded-lg border border-navy-900/15 bg-white px-4 py-3 text-base text-ink-900 placeholder:text-muted-ink/50 outline-none transition-colors focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20";
+  "w-full rounded-lg border border-navy-900/15 bg-card px-4 py-3 text-base text-ink-900 placeholder:text-muted-ink/50 outline-none transition-colors focus:border-navy-700 focus:ring-2 focus:ring-navy-700/20";
 const labelClass =
   "text-[11px] font-semibold tracking-[0.1em] text-muted-ink uppercase";
 
@@ -461,19 +461,19 @@ export function RegistrationForm({
     return (
       <div className="relative">
         <Confetti />
-        <div className="flex flex-col items-center gap-6 rounded-2xl border border-navy-700/30 bg-white p-8 text-center sm:p-12">
+        <div className="flex flex-col items-center gap-6 rounded-2xl border border-navy-700/30 bg-card p-8 text-center sm:p-12">
           <span className="grid size-16 place-items-center rounded-full bg-navy-700/10 text-navy-700">
             <CheckCircle2 className="size-9" />
           </span>
           <div>
-            <h2 className="editorial-heading text-3xl text-navy-900 sm:text-4xl">You&apos;re in!</h2>
+            <h2 className="editorial-heading text-3xl text-gold-400 sm:text-4xl">You&apos;re in!</h2>
             <p className="mt-2 max-w-md text-sm text-muted-ink">{state.message}</p>
           </div>
           {state.code && (
             <div className="w-full max-w-xs">
               <span className={labelClass}>Your registration ID</span>
               <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-navy-900/15 bg-cream-100 px-4 py-3">
-                <span className="font-display text-xl font-extrabold tracking-wider text-navy-900">{state.code}</span>
+                <span className="font-display text-xl font-extrabold tracking-wider text-gold-400">{state.code}</span>
                 <button
                   type="button"
                   onClick={() => copy("code", state.code!)}
@@ -496,7 +496,7 @@ export function RegistrationForm({
                 <li key={t} className="flex gap-3">
                   <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-navy-950 text-xs font-bold text-white">{i + 1}</span>
                   <div>
-                    <p className="text-sm font-semibold text-navy-900">{t}</p>
+                    <p className="text-sm font-semibold text-ink-900">{t}</p>
                     <p className="text-xs text-muted-ink">{d}</p>
                   </div>
                 </li>
@@ -537,7 +537,7 @@ export function RegistrationForm({
               >
                 {step > s.n ? <Check className="size-4" /> : s.n}
               </span>
-              <span className={cn("text-[10px] font-medium tracking-wide uppercase", step === s.n ? "text-navy-900" : "text-muted-ink")}>
+              <span className={cn("text-[10px] font-medium tracking-wide uppercase", step === s.n ? "text-gold-400" : "text-muted-ink")}>
                 {s.label}
               </span>
             </div>
@@ -562,7 +562,7 @@ export function RegistrationForm({
             <button
               type="button" disabled={busy}
               onClick={() => { setConfirmDuplicate(true); submit(docKeys.aadhaar, docKeys.payment, true); }}
-              className="inline-flex w-fit items-center gap-2 rounded-full border border-navy-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-navy-900 hover:bg-navy-950 hover:text-white disabled:opacity-70"
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-navy-700 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-ink-900 hover:bg-navy-950 hover:text-white disabled:opacity-70"
             >
               {busy && <Loader2 className="size-3.5 animate-spin" />} Submit Anyway
             </button>
@@ -572,7 +572,7 @@ export function RegistrationForm({
 
       {/* STEP 1 — Personal */}
       {stepPanel(1, <>
-        <h3 className="editorial-heading text-2xl text-navy-900">Personal details</h3>
+        <h3 className="editorial-heading text-2xl text-gold-400">Personal details</h3>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Full Name" htmlFor="full_name" required error={err("full_name")}>
             <input id="full_name" autoComplete="off" value={values.full_name} onChange={set("full_name")} className={fieldClass} placeholder="Your full name" />
@@ -613,7 +613,7 @@ export function RegistrationForm({
 
       {/* STEP 2 — Cricket */}
       {stepPanel(2, <>
-        <h3 className="editorial-heading text-2xl text-navy-900">Your cricket</h3>
+        <h3 className="editorial-heading text-2xl text-gold-400">Your cricket</h3>
         <Field label="CricHeroes Profile Link" htmlFor="cricheroes_url" required error={err("cricheroes_url")} hint="Selectors open this to assess your profile.">
           <input id="cricheroes_url" value={values.cricheroes_url} onChange={set("cricheroes_url")} className={fieldClass} placeholder="cricheroes.com/player/…" />
         </Field>
@@ -628,7 +628,7 @@ export function RegistrationForm({
                   {group.roles.map((role) => {
                     const checked = values.roles.includes(role);
                     return (
-                      <label key={role} className={cn("flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-sm transition-colors", checked ? "border-navy-700 bg-navy-700/5 text-navy-900" : "border-navy-900/15 text-ink-900 hover:border-navy-700/40")}>
+                      <label key={role} className={cn("flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-sm transition-colors", checked ? "border-navy-700 bg-navy-700/5 text-ink-900" : "border-navy-900/15 text-ink-900 hover:border-navy-700/40")}>
                         <input type="radio" checked={checked} onChange={() => {}} onClick={toggleRoleInGroup(group.roles, role)} className="size-4 shrink-0 accent-navy-700" />
                         {role}
                       </label>
@@ -661,7 +661,7 @@ export function RegistrationForm({
 
       {/* STEP 3 — Kit */}
       {stepPanel(3, <>
-        <h3 className="editorial-heading text-2xl text-navy-900">Jersey Details</h3>
+        <h3 className="editorial-heading text-2xl text-gold-400">Jersey Details</h3>
         <div className="grid gap-8 lg:grid-cols-[1fr_auto]">
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="T-Shirt Size" htmlFor="tshirt_size" required error={err("tshirt_size")}>
@@ -690,7 +690,7 @@ export function RegistrationForm({
                   {SLEEVE_TYPES.map((s) => {
                     const checked = values.sleeve_type === s;
                     return (
-                      <label key={s} className={cn("flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-sm transition-colors", checked ? "border-navy-700 bg-navy-700/5 text-navy-900" : "border-navy-900/15 text-ink-900 hover:border-navy-700/40")}>
+                      <label key={s} className={cn("flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-sm transition-colors", checked ? "border-navy-700 bg-navy-700/5 text-ink-900" : "border-navy-900/15 text-ink-900 hover:border-navy-700/40")}>
                         <input type="radio" name="sleeve_type" checked={checked} onChange={set("sleeve_type")} value={s} className="size-4 shrink-0 accent-navy-700" />
                         {s}
                       </label>
@@ -722,7 +722,7 @@ export function RegistrationForm({
 
       {/* STEP 4 — Documents & Payment */}
       {stepPanel(4, <>
-        <h3 className="editorial-heading text-2xl text-navy-900">Documents &amp; payment</h3>
+        <h3 className="editorial-heading text-2xl text-gold-400">Documents &amp; payment</h3>
         <PhotoUpload value={values.photo_url} error={err("photo_url")} onUploaded={(url) => {
           setValues((v) => ({ ...v, photo_url: url }));
           if (confirmDuplicate) setConfirmDuplicate(false);
@@ -734,7 +734,7 @@ export function RegistrationForm({
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <span className={labelClass}>Registration fee</span>
-              <p className="font-display text-3xl font-extrabold text-navy-900">₹{feeText}</p>
+              <p className="font-display text-3xl font-extrabold text-gold-400">₹{feeText}</p>
               {upiId ? (
                 <div className="mt-2 flex items-center gap-2">
                   <span className="text-sm text-ink-900">Pay via UPI to <span className="font-mono font-semibold">{upiId}</span></span>
@@ -753,7 +753,7 @@ export function RegistrationForm({
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Tap to view the QR full size"
-                  className="block rounded-lg border border-navy-900/10 bg-white p-2 transition-colors hover:border-navy-700"
+                  className="block rounded-lg border border-navy-900/10 bg-card p-2 transition-colors hover:border-navy-700"
                 >
                   <Image src={upiQrUrl} alt="UPI payment QR" width={120} height={120} unoptimized className="size-28 object-contain" />
                 </a>
@@ -776,7 +776,7 @@ export function RegistrationForm({
           <PrivateDocUpload ref={paymentRef} kind="payment" label="Payment Screenshot" help="A screenshot of the successful UPI payment. JPG or PNG." error={err("payment_screenshot_key")} onChange={(h) => setDocSel((d) => ({ ...d, payment: h }))} />
         </div>
 
-        <div className="rounded-xl border border-navy-900/10 bg-white p-4">
+        <div className="rounded-xl border border-navy-900/10 bg-card p-4">
           <label className="flex items-start gap-3 text-sm text-ink-900">
             <input type="checkbox" name="data_consent" checked={values.data_consent} onChange={set("data_consent")} className="mt-0.5 size-4 shrink-0 accent-navy-700" />
             <span>I consent to the league using my Aadhaar and payment proof <span className="font-semibold">only</span> to verify my identity, age and payment. They will be deleted after verification.</span>
@@ -787,7 +787,7 @@ export function RegistrationForm({
 
       {/* STEP 5 — Review */}
       {stepPanel(5, <>
-        <h3 className="editorial-heading text-2xl text-navy-900">Review &amp; submit</h3>
+        <h3 className="editorial-heading text-2xl text-gold-400">Review &amp; submit</h3>
         <ReviewBlock title="Personal" onEdit={() => goEdit(1)} rows={[
           ["Name", values.full_name], ["DOB", isoToDisplay(values.dob) || values.dob], ["Phone", values.phone],
           ["Email", values.email], ["Company", values.company], ["LinkedIn", values.linkedin_url],
@@ -817,7 +817,7 @@ export function RegistrationForm({
           </p>
         </div>
 
-        <div className="rounded-xl border border-navy-900/10 bg-white p-4">
+        <div className="rounded-xl border border-navy-900/10 bg-card p-4">
           <p className="text-sm font-semibold text-ink-900">Terms &amp; Conditions</p>
           <ul className="mt-2 list-disc space-y-2 pl-5 text-xs leading-relaxed text-muted-ink">
             <li>The registration fee is non-refundable.</li>
@@ -827,7 +827,7 @@ export function RegistrationForm({
           </ul>
         </div>
 
-        <div className="rounded-xl border border-navy-900/10 bg-white p-4">
+        <div className="rounded-xl border border-navy-900/10 bg-card p-4">
           <label className="flex items-start gap-3 text-sm text-ink-900">
             <input type="checkbox" name="terms_accepted" checked={values.terms_accepted} onChange={set("terms_accepted")} className="mt-0.5 size-4 shrink-0 accent-navy-700" />
             <span>
@@ -843,7 +843,7 @@ export function RegistrationForm({
       {/* Nav */}
       <div className="flex items-center justify-between gap-3 border-t border-navy-900/10 pt-6">
         {step > 1 ? (
-          <button type="button" onClick={goBack} disabled={busy} className="inline-flex items-center gap-1.5 rounded-full border border-navy-900/20 px-5 py-3 text-sm font-semibold text-navy-900 transition-colors hover:border-navy-900 disabled:opacity-60">
+          <button type="button" onClick={goBack} disabled={busy} className="inline-flex items-center gap-1.5 rounded-full border border-navy-700 px-5 py-3 text-sm font-semibold text-ink-900 transition-colors hover:border-gold-400 disabled:opacity-60">
             <ArrowLeft className="size-4" /> Back
           </button>
         ) : <span />}
@@ -864,7 +864,7 @@ export function RegistrationForm({
 
 function ReviewBlock({ title, rows, onEdit }: { title: string; rows: [string, string][]; onEdit: () => void }) {
   return (
-    <div className="rounded-xl border border-navy-900/10 bg-white p-5">
+    <div className="rounded-xl border border-navy-900/10 bg-card p-5">
       <div className="mb-3 flex items-center justify-between">
         <span className={labelClass}>{title}</span>
         <button type="button" onClick={onEdit} className="inline-flex items-center gap-1 text-xs font-medium text-navy-700 hover:text-gold-600">

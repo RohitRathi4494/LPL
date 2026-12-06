@@ -45,7 +45,7 @@ export default async function AdminLayout({
   const profile = await requireAdmin();
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="theme-lpl flex min-h-dvh flex-col bg-background text-foreground">
       <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
         <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5">
           <div className="flex items-center gap-6">

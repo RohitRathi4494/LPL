@@ -56,6 +56,18 @@ const nextConfig: NextConfig = {
     unoptimized: true,
     remotePatterns,
   },
+  // The public homepage is the standalone Livesport Premier League landing page
+  // (a self-contained HTML document with its own three.js scene, served from
+  // public/landing/). A `beforeFiles` rewrite serves it at "/" while keeping the
+  // URL as "/". Its "Register" buttons link to the real /register form.
+  // Sections will be wired to live data incrementally from here.
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/", destination: "/landing/index.html" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   // NOTE: www <-> non-www and http -> https canonicalization are intentionally
   // NOT handled here. Vercel does this at the edge based on which domain is set
   // as the Production domain in Project → Settings → Domains. A host-based

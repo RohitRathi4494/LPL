@@ -17,7 +17,7 @@ export default async function FranchiseForgotPasswordPage({
       : undefined;
 
   return (
-    <div className="grass-stripes flex min-h-dvh flex-col items-center justify-center px-5">
+    <div className="theme-lpl grass-stripes flex min-h-dvh flex-col items-center justify-center bg-background px-5 text-foreground">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
           <BrandMark showSeason />

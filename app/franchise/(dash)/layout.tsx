@@ -16,7 +16,7 @@ export default async function FranchiseDashLayout({
   const { franchise } = await requireFranchiseOwner();
 
   return (
-    <div className="min-h-dvh">
+    <div className="theme-lpl min-h-dvh bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5">
           <div className="flex items-center gap-4">
