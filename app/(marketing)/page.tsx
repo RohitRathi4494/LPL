@@ -22,6 +22,7 @@ import { CountdownChip } from "@/components/site/countdown-chip";
 import { Accordion } from "@/components/site/accordion";
 import { StatCounter } from "@/components/site/stat-counter";
 import { FoundersSection } from "@/components/site/founders-section";
+import { HeroThree } from "@/components/site/hero-three";
 import {
   Eyebrow,
   DisplayWordmark,
@@ -125,111 +126,102 @@ export default async function HomePage() {
     <>
       <SeasonEventsJsonLd settings={settings} />
 
-      {/* ========================= HERO ========================= */}
-      <section className="relative w-full overflow-hidden bg-navy-950 sm:h-svh sm:min-h-[640px]">
-        {/* Hero image — a contained block on mobile, full-bleed behind the copy on desktop */}
-        <div className="relative h-[40vh] min-h-[240px] w-full sm:absolute sm:inset-0 sm:h-full sm:min-h-0">
-          <Image
-            src={leagueConfig.logos.hero}
-            alt={`${site.name} — ${site.venue.name}`}
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-          {/* Mobile: keep the photo clear; only the bottom sliver fades into the navy content below */}
-          <div
-            className="absolute inset-0 sm:hidden"
-            style={{
-              backgroundImage:
-                "linear-gradient(to top, #07142e 0%, rgba(7,20,46,0.55) 14%, transparent 38%)",
-            }}
-          />
-          {/* Desktop: full-bleed darkening so the overlaid copy stays legible */}
-          <div className="absolute inset-0 hidden bg-gradient-to-t from-navy-950/90 via-navy-950/40 to-transparent sm:block" />
-          <div className="absolute inset-0 hidden bg-gradient-to-tr from-navy-950/90 via-navy-950/40 to-transparent sm:block" />
-        </div>
+      {/* ========================= HERO (three.js) ========================= */}
+      <section className="relative flex min-h-svh w-full items-center justify-center overflow-hidden bg-navy-950">
+        {/* Animated WebGL backdrop: crimson cricket ball + gold spark field */}
+        <HeroThree className="absolute inset-0 z-0" />
+        {/* Radial darkening to keep the copy legible over the animation */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[1]"
+          style={{
+            background:
+              "radial-gradient(85% 70% at 50% 42%, rgba(7,20,46,0.12) 0%, rgba(7,20,46,0.72) 100%)",
+          }}
+        />
+        {/* Bottom fade into the next (navy) section */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-40 bg-gradient-to-t from-navy-950 to-transparent"
+        />
 
-        <div className="relative z-10 mx-auto flex max-w-6xl flex-col px-5 pb-12 pt-6 sm:h-full sm:pt-24 sm:pb-8">
-          {/* top row — registration status + crest (crest hidden on mobile; it's in the header) */}
-          <div className="flex items-start justify-between gap-4">
-            <span
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 backdrop-blur transition-shadow ${
-                open
-                  ? "border-gold-400/70 bg-gold-400/15 shadow-[0_0_28px_rgba(212,175,55,0.55)]"
-                  : "border-white/20 bg-white/10"
-              }`}
-            >
-              <span
-                className={`size-2 rounded-full ${open ? "animate-pulse bg-gold-400 shadow-[0_0_10px_rgba(212,175,55,0.95)]" : "bg-muted-dusk"}`}
-                aria-hidden
-              />
-              <span className={`eyebrow text-sm ${open ? "text-gold-glow" : "text-white/90"}`}>
-                {open ? "Registrations Open" : "Registrations Closed"}
-              </span>
+        <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-5 pt-28 pb-24 text-center sm:pt-32">
+          {/* Registration status pill */}
+          <span
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 backdrop-blur ${
+              open
+                ? "border-ball-red/60 bg-ball-red/15 shadow-[0_0_30px_rgba(214,40,57,0.45)]"
+                : "border-white/20 bg-white/10"
+            }`}
+          >
+            <span className={open ? "live-dot" : "size-2 rounded-full bg-muted-dusk"} aria-hidden />
+            <span className={`eyebrow text-sm ${open ? "text-white" : "text-white/90"}`}>
+              {open ? "Registrations Open" : "Registrations Closed"}
             </span>
-            <Image
-              src={leagueConfig.logos.main}
-              alt={`${site.name} crest`}
-              width={260}
-              height={272}
-              priority
-              className="hidden h-20 w-auto drop-shadow-[0_8px_30px_rgba(0,0,0,0.45)] sm:block sm:h-28"
-            />
-          </div>
+          </span>
 
-          {/* main hero copy — below the image on mobile, anchored lower-left on desktop */}
-          <div className="mt-8 flex flex-col gap-8 sm:mt-auto sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex max-w-3xl flex-col items-start text-left lg:max-w-none">
-              <h1 className="font-heading text-[clamp(2.25rem,4.2vw,3.5rem)] font-semibold leading-[1.05] tracking-tight text-white lg:whitespace-nowrap">
-                {site.name}
-              </h1>
-              <p className="eyebrow mt-5 text-gold-glow">
-                {site.shortName} {site.season}
-              </p>
-              <span aria-hidden className="mt-4 h-1 w-24 rounded-full bg-gold-400" />
-              <p className="mt-4 font-heading text-[clamp(1.05rem,1.85vw,1.4rem)] font-semibold leading-snug text-white text-balance">
-                {taglineLead && (
-                  <>
-                    {taglineLead}
-                    <br />
-                  </>
-                )}
-                {taglineTail}
-              </p>
-              {site.venue.full && (
-                <p className="mt-3 inline-flex items-center gap-2 text-white/75">
-                  <MapPin className="size-4 shrink-0 text-gold-400" aria-hidden />
-                  <span className="text-sm">{site.venue.full}</span>
-                </p>
-              )}
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <RollButton href="/register" variant="gold">
-                  {open ? "Register Now" : "View Teams"}
-                </RollButton>
-                {open && nextDate && (
-                  <CountdownChip target={nextDate.iso} label="Closes in" />
-                )}
-              </div>
-            </div>
+          <p className="eyebrow mt-8 text-gold-400">
+            {site.shortName} · {site.season}
+          </p>
 
-            {heroSocials.length > 0 && (
-              <div className="hidden gap-2.5 sm:flex">
-                {heroSocials.map(({ label, href, Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className="grid size-10 place-items-center rounded-full border border-white/25 text-white transition-colors hover:border-gold-400 hover:text-gold-400"
-                  >
-                    <Icon className="size-4" />
-                  </a>
-                ))}
-              </div>
+          {/* Giant tricolour wordmark — echoes the crest (white · red · gold) */}
+          <h1 className="display-wordmark mt-3 text-[clamp(4.5rem,18vw,12rem)] leading-[0.85] drop-shadow-[0_10px_40px_rgba(0,0,0,0.55)]">
+            <span className="text-white">L</span>
+            <span className="text-ball-red">P</span>
+            <span className="text-gold-400">L</span>
+          </h1>
+          <p className="editorial-heading mt-2 text-[clamp(1.35rem,3.4vw,2.4rem)] text-white">
+            {site.name}
+          </p>
+
+          <span
+            aria-hidden
+            className="mt-6 h-1 w-28 rounded-full bg-gradient-to-r from-ball-red via-gold-400 to-ball-red"
+          />
+
+          <p className="mt-6 max-w-2xl font-heading text-[clamp(1.05rem,1.9vw,1.35rem)] font-medium leading-snug text-white/85 text-balance">
+            {taglineLead && (
+              <>
+                {taglineLead}
+                <br />
+              </>
             )}
+            {taglineTail}
+          </p>
+
+          {site.venue.full && (
+            <p className="mt-3 inline-flex items-center gap-2 text-white/70">
+              <MapPin className="size-4 shrink-0 text-ball-red" aria-hidden />
+              <span className="text-sm">{site.venue.full}</span>
+            </p>
+          )}
+
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <RollButton href="/register" variant="red">
+              {open ? "Register Now" : "View Teams"}
+            </RollButton>
+            <RollButton href="/#format" variant="outline-dark">
+              Explore the League
+            </RollButton>
+            {open && nextDate && <CountdownChip target={nextDate.iso} label="Closes in" />}
           </div>
+
+          {heroSocials.length > 0 && (
+            <div className="mt-8 flex gap-2.5">
+              {heroSocials.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="grid size-10 place-items-center rounded-full border border-white/25 text-white transition-colors hover:border-ball-red hover:text-ball-red"
+                >
+                  <Icon className="size-4" />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

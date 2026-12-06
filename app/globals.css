@@ -98,23 +98,23 @@
   --popover: #ffffff;
   --popover-foreground: #0b1220;
 
-  /* Tricolour brand: navy is the primary (links, primary buttons, focus);
-     gold is the signature highlight; crimson ball-red is the energy accent
-     (ribbons, the live/record motif) — reach for `bg-ball-red` / `text-ball-red`.
-     `--destructive` is the semantic error role (same hue, different meaning). */
-  --primary: #163a8a;
+  /* Tricolour brand, RED-LED: crimson ball-red is the PRIMARY (links, primary
+     buttons, focus, CTAs); championship gold is the SECONDARY accent/highlight;
+     navy is the supporting surface colour. `--destructive` shares red's hue but
+     is the semantic error role — a red primary button is an action, not a warning. */
+  --primary: #d62839;
   --primary-foreground: #ffffff;
   --secondary: #f4f0e6;
   --secondary-foreground: #0b1220;
   --muted: #f4f0e6;
   --muted-foreground: #5b6478;
-  --accent: #A16207; /* deep gold — signature accent; white text passes AA on it */
-  --accent-foreground: #ffffff;
-  --destructive: #d62839;
+  --accent: #D4AF37; /* championship gold — secondary accent; navy text passes AA on it */
+  --accent-foreground: #07142e;
+  --destructive: #b21e2b; /* deeper red so error buttons read distinct from primary */
 
   --border: #e4e1d6; /* warm hairline on cream/white */
   --input: #d9d6ca;
-  --ring: #163a8a;
+  --ring: #d62839;
 
   /* ---- Legacy named aliases → LPL values ---- */
   --navy: #0b1f4b;
@@ -146,8 +146,9 @@
   --card-foreground: #ffffff;
   --popover: var(--navy-900);
   --popover-foreground: #ffffff;
-  --primary: var(--gold-400);
-  --primary-foreground: var(--navy-950);
+  /* Red-led on dark too: primary CTAs/links are crimson, gold is the accent. */
+  --primary: var(--ball-red);
+  --primary-foreground: #ffffff;
   --secondary: var(--navy-900);
   --secondary-foreground: #ffffff;
   --muted: var(--navy-900);
@@ -156,7 +157,7 @@
   --accent-foreground: var(--navy-950);
   --border: rgba(255, 255, 255, 0.12);
   --input: rgba(255, 255, 255, 0.2);
-  --ring: var(--gold-400);
+  --ring: var(--ball-red);
 }
 
 @layer base {
@@ -175,7 +176,7 @@
     letter-spacing: -0.015em;
   }
   :focus-visible {
-    outline: 2px solid var(--gold-400);
+    outline: 2px solid var(--ball-red);
     outline-offset: 2px;
   }
   /* Body prose reads justified across the site. Kept in the base layer so it

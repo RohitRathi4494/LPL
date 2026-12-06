@@ -167,9 +167,11 @@ export function AvatarStack({
    RollButton — pill CTA whose label rolls vertically on hover (two copies).
    Renders a Link when `href` is set, else a <button>.
    ========================================================================== */
-type RollVariant = "gold" | "navy" | "outline" | "outline-dark";
+type RollVariant = "red" | "gold" | "navy" | "outline" | "outline-dark";
 
 const rollVariants: Record<RollVariant, string> = {
+  // Primary brand CTA — crimson with a gold ring halo on hover.
+  red: "bg-ball-red text-white hover:bg-ball-red shadow-[0_10px_30px_-8px_rgba(214,40,57,0.6)] ring-1 ring-inset ring-white/10",
   gold: "bg-gold-400 text-navy-950 hover:bg-gold-400",
   navy: "bg-navy-950 text-white hover:bg-navy-950",
   outline: "border border-navy-900/20 text-navy-900 hover:border-navy-900/40",

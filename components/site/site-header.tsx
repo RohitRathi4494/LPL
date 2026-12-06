@@ -112,7 +112,7 @@ export function SiteHeader({ showFixtures = false }: { showFixtures?: boolean })
           </Link> */}
           <Link
             href="/register"
-            className="roll-btn group inline-flex items-center rounded-full bg-gold-400 px-5 py-2 text-sm font-semibold uppercase tracking-wide text-navy-950"
+            className="roll-btn group inline-flex items-center rounded-full bg-ball-red px-5 py-2 text-sm font-semibold uppercase tracking-wide text-white shadow-[0_8px_24px_-8px_rgba(214,40,57,0.7)]"
           >
             <span className="roll-clip">
               <span className="roll-track">
@@ -169,7 +169,7 @@ export function SiteHeader({ showFixtures = false }: { showFixtures?: boolean })
           <Link
             href="/register"
             onClick={() => setOpen(false)}
-            className="inline-flex items-center justify-center rounded-full bg-gold-400 px-6 py-3.5 text-sm font-semibold uppercase tracking-wide text-navy-950"
+            className="inline-flex items-center justify-center rounded-full bg-ball-red px-6 py-3.5 text-sm font-semibold uppercase tracking-wide text-white"
           >
             Register Now
           </Link>
