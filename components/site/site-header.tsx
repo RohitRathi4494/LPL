@@ -26,11 +26,10 @@ function Lockup({ className }: { className?: string }) {
 
 type NavItem = { label: string; href: string };
 
-/** Public nav. "Venue" leads to the ground page (/venue); "Fixtures" only
- *  appears once the auction has completed (passed in via `showFixtures`). */
+/** Public nav. "Fixtures" only appears once the auction has completed
+ *  (passed in via `showFixtures`). */
 const BASE_NAV: NavItem[] = [
   { label: "Home", href: "/" },
-  { label: "Venue", href: "/venue" },
   // "Sponsors" is hidden for now — restore once the sponsor line-up is ready to
   // show publicly.
   // { label: "Sponsors", href: "/sponsors" },

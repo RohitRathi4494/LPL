@@ -36,7 +36,7 @@ function Coin({ className }: { className?: string }) {
       aria-hidden
       focusable="false"
     >
-      <circle cx="16" cy="16" r="15" fill="#f4b400" stroke="#b9780a" strokeWidth="2" />
+      <circle cx="16" cy="16" r="15" fill="#f5b800" stroke="#c8901a" strokeWidth="2" />
       <circle cx="16" cy="16" r="10.5" fill="none" stroke="#ffe08a" strokeWidth="2" />
     </svg>
   );

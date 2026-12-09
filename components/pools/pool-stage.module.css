@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #05070f;
+  background: #3d060c;
   overflow: hidden;
 }
 
@@ -45,7 +45,7 @@
   position: absolute;
   inset: 4%;
   border-radius: 999px;
-  background: radial-gradient(circle at 50% 40%, #12224a, #060d1f 72%);
+  background: radial-gradient(circle at 50% 40%, #7a0d18, #3d060c 72%);
   box-shadow: 0 0 0 0.35cqh rgba(255, 255, 255, 0.12);
 }
 
@@ -65,7 +65,7 @@
   outline-offset: -0.3cqh;
 }
 .slotOver {
-  outline: 0.5cqh solid #ffcc33;
+  outline: 0.5cqh solid #f5b800;
   outline-offset: -0.3cqh;
   background: rgba(255, 204, 51, 0.18);
 }
@@ -87,7 +87,7 @@
   height: 2.6cqh;
   border-radius: 999px;
   border: none;
-  background: #e11d48;
+  background: #d7192d;
   color: #fff;
   font-size: 1.5cqh;
   line-height: 1;
@@ -98,5 +98,5 @@
   box-shadow: 0 0.2cqh 0.5cqh rgba(0, 0, 0, 0.5);
 }
 .remove:hover {
-  background: #be123c;
+  background: #9e0f1f;
 }

@@ -6,7 +6,8 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(useGSAP);
 
-const COLORS = ["#D4AF37", "#ECD27A", "#163a8a", "#07142e", "#ffffff"];
+// Crimson Royal confetti — gold + crimson + white (see lib/theme.ts).
+const COLORS = ["#F5B800", "#FFD76A", "#D7192D", "#7A0D18", "#FFFFFF"];
 
 /**
  * One-shot confetti burst (fixed, pointer-events-none overlay). Fires once on

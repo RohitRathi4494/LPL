@@ -54,8 +54,8 @@
 }
 
 .bidLabel {
-  background: linear-gradient(90deg, #f6c343, #f3a712);
-  color: #1a1206;
+  background: linear-gradient(90deg, #f5b800, #c8901a);
+  color: #3a2600;
   font-family: var(--font-barlow-condensed), sans-serif;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -67,7 +67,7 @@
 }
 
 .bidValue {
-  color: #d21f3c;
+  color: #d7192d;
   font-family: var(--font-barlow-condensed), sans-serif;
   font-weight: 700;
   font-size: 6.2cqh;
@@ -90,7 +90,7 @@
   font-size: 4.4cqh;
 }
 .bidTeam {
-  color: #0f172a;
+  color: #3d060c;
   font-family: var(--font-barlow-condensed), sans-serif;
   font-weight: 600;
   font-size: 2cqh;
@@ -140,7 +140,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #93a4c7;
+  color: #f0b9bf;
   font-family: var(--font-barlow-condensed), sans-serif;
   font-weight: 700;
   font-size: 4cqh;
@@ -152,7 +152,7 @@
   height: 100%;
   margin-left: -1.2cqw;
   padding: 1cqh 1.6cqw 1cqh 2.4cqw;
-  background: linear-gradient(100deg, #122a55 0%, #1d3e7a 55%, #2a56a8 100%);
+  background: linear-gradient(100deg, #5c0a12 0%, #7a0d18 55%, #9e0f1f 100%);
   border-radius: 0 1.1cqh 1.1cqh 0;
   display: flex;
   flex-direction: column;
@@ -199,7 +199,7 @@
 }
 .baseChip b {
   font-weight: 700;
-  color: #ffd766;
+  color: #ffd76a;
 }
 
 .roleChip {
@@ -216,8 +216,8 @@
 }
 
 .catChip {
-  background: linear-gradient(90deg, #f6c343, #f3a712);
-  color: #1a1206;
+  background: linear-gradient(90deg, #f5b800, #c8901a);
+  color: #3a2600;
 }
 
 /* ---- Team board (right) ---- */
@@ -243,7 +243,7 @@
   font-size: 1.5cqh;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #9cb3dd;
+  color: #f0b9bf;
 }
 .teamHead span:nth-child(2),
 .teamHead span:nth-child(3) {
@@ -268,8 +268,8 @@
 }
 
 .teamRowLead {
-  background: linear-gradient(90deg, rgba(246, 195, 67, 0.22), rgba(246, 195, 67, 0.05));
-  box-shadow: inset 0.3cqw 0 0 #f6c343;
+  background: linear-gradient(90deg, rgba(245, 184, 0, 0.22), rgba(245, 184, 0, 0.05));
+  box-shadow: inset 0.3cqw 0 0 #f5b800;
 }
 
 .teamName {
@@ -296,14 +296,14 @@
   text-align: right;
   font-weight: 600;
   font-size: 2cqh;
-  color: #d9e4ff;
+  color: #fff1f2;
   white-space: nowrap;
 }
 .teamMax {
   text-align: right;
   font-weight: 700;
   font-size: 2cqh;
-  color: #ffd766;
+  color: #ffd76a;
   white-space: nowrap;
 }
 .teamMaxEmpty {
@@ -333,7 +333,7 @@
   align-items: center;
   gap: 1cqw;
   padding: 0 2cqw;
-  background: linear-gradient(100deg, #122a55, #2a56a8);
+  background: linear-gradient(100deg, #5c0a12, #9e0f1f);
   border-radius: 1.1cqh;
   color: #ffffff;
 }

@@ -32,7 +32,6 @@
 
 - Home: /
 - Player registration (public form): /register
-- Venue / ground: /venue
 - Sponsors and sponsorship enquiries: /sponsors
 - Franchises and squads (published after the auction): /franchises
 - Fixtures and points table: /fixtures

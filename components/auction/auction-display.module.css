@@ -7,14 +7,14 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: radial-gradient(120% 120% at 50% 0%, #140a3a, #07041c 70%);
-  --gold: #ffd24a;
+  background: radial-gradient(120% 120% at 50% 0%, #5c0a12, #3d060c 70%);
+  --gold: #f5b800;
   --green: #27e07a;
   --red: #ff4d6d;
-  --ink: #f5f0ff;
-  --muted: #c9b8ff;
-  --glass: linear-gradient(160deg, rgba(26, 14, 74, 0.74), rgba(10, 6, 36, 0.86));
-  --glassLite: linear-gradient(160deg, rgba(40, 22, 104, 0.58), rgba(18, 10, 54, 0.72));
+  --ink: #fff1f2;
+  --muted: #f0b9bf;
+  --glass: linear-gradient(160deg, rgba(158, 15, 31, 0.74), rgba(61, 6, 12, 0.86));
+  --glassLite: linear-gradient(160deg, rgba(122, 13, 24, 0.58), rgba(61, 6, 12, 0.72));
   --line: rgba(255, 255, 255, 0.14);
   --cond: "Barlow Condensed", "Oswald", "Arial Narrow", sans-serif;
   --body: "Barlow", "Inter", system-ui, sans-serif;
@@ -26,7 +26,7 @@
   position: relative;
   width: min(100vw - 32px, calc((100dvh - 32px) * 16 / 9));
   aspect-ratio: 16 / 9;
-  background: #1a0b4d;
+  background: #7a0d18;
   border-radius: 10px;
   overflow: hidden;
   box-shadow: 0 30px 90px -20px rgba(0, 0, 0, 0.8);
@@ -49,8 +49,8 @@
 .title { display: flex; flex-direction: column; align-items: center; gap: 1cqh; }
 .titleMain {
   font-family: var(--cond); font-weight: 800; text-transform: uppercase; font-size: 4.4cqh; letter-spacing: 0.14em;
-  background: linear-gradient(180deg, #fff, #ffd8f4); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 2px 10px rgba(255, 120, 220, 0.4));
+  background: linear-gradient(180deg, #fff, #ffe08a); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(245, 184, 0, 0.4));
 }
 .titleMeta { display: flex; align-items: center; gap: 1.1cqw; }
 .livedot { display: inline-flex; align-items: center; gap: 0.5cqw; font-family: var(--cond); font-weight: 700; font-size: 1.6cqh; letter-spacing: 0.18em; color: #fff; text-transform: uppercase; }
@@ -82,7 +82,7 @@
 .profileName { font-family: var(--cond); font-weight: 800; text-transform: uppercase; font-size: 6.6cqh; line-height: 0.9; letter-spacing: 0.01em; margin-top: -0.4cqh; text-wrap: balance; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.8cqw; }
 .chip { font-family: var(--cond); font-weight: 600; text-transform: uppercase; font-size: 1.6cqh; letter-spacing: 0.08em; color: var(--ink); background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); padding: 0.4cqh 1.1cqw; border-radius: 999px; }
-.chipCat { color: #1a0b3d; background: var(--gold); border-color: transparent; }
+.chipCat { color: #3a2600; background: var(--gold); border-color: transparent; }
 .attrs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8cqh 2cqw; }
 .attr { display: flex; flex-direction: column; gap: 0.2cqh; border-left: 2px solid rgba(255, 210, 74, 0.5); padding-left: 1cqw; }
 .attr span { font-size: 1.3cqh; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
@@ -114,7 +114,7 @@
 .bidbarName { font-family: var(--cond); font-weight: 800; text-transform: uppercase; font-size: 3.4cqh; letter-spacing: 0.02em; color: #fff; }
 .bidbarStatus { font-family: var(--cond); font-weight: 800; text-transform: uppercase; font-size: 4.4cqh; letter-spacing: 0.08em; }
 .statusUnsold { color: var(--red); }
-.rtmTag { font-family: var(--cond); font-weight: 800; font-size: 1.4cqh; letter-spacing: 0.14em; color: #1a0b3d; background: var(--gold); padding: 0.3cqh 0.8cqw; border-radius: 999px; align-self: center; }
+.rtmTag { font-family: var(--cond); font-weight: 800; font-size: 1.4cqh; letter-spacing: 0.14em; color: #3a2600; background: var(--gold); padding: 0.3cqh 0.8cqw; border-radius: 999px; align-self: center; }
 
 /* ---------- Bottom group: sold feed + purse kept tight ---------- */
 .bottom { flex: none; display: flex; flex-direction: column; gap: 0.8cqh; }
@@ -154,7 +154,7 @@
 .sponsorsLbl { flex: none; font-family: var(--cond); font-weight: 700; font-size: 1.5cqh; color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.05; max-width: 9cqw; text-align: right; }
 .sponsorsDiv { width: 1px; height: 5cqh; background: var(--line); }
 .sponsorsRow { display: flex; align-items: center; gap: 1.4cqw; }
-.sponPill { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(160deg, rgba(10, 6, 36, 0.72), rgba(4, 2, 18, 0.82)); border: 1px solid var(--line); border-radius: 1.2cqh; padding: 0.8cqh 1.8cqw; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3); }
+.sponPill { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(160deg, rgba(61, 6, 12, 0.72), rgba(4, 2, 18, 0.82)); border: 1px solid var(--line); border-radius: 1.2cqh; padding: 0.8cqh 1.8cqw; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3); }
 .sponPill img { height: 5cqh; width: auto; max-width: 14cqw; object-fit: contain; }
 .sponPillLight { background: #fff; }
 .sponPillMedia { padding: 0.4cqh 1.2cqw; }

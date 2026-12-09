@@ -73,7 +73,7 @@ export function RegistrationGate({ children }: { children: React.ReactNode }) {
         <span className="inline-flex w-fit items-center gap-2 rounded-full bg-navy-700/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-navy-700 uppercase">
           <ShieldCheck className="size-3.5" /> Step 0 · Terms
         </span>
-        <h2 className="editorial-heading text-3xl text-gold-400 sm:text-4xl">
+        <h2 className="editorial-heading text-3xl text-navy-900 sm:text-4xl">
           Terms &amp; Conditions
         </h2>
         <p className="text-sm text-muted-ink">
@@ -84,7 +84,7 @@ export function RegistrationGate({ children }: { children: React.ReactNode }) {
 
       <div className="overflow-hidden rounded-2xl border border-navy-900/10 bg-card">
         <div className="border-b border-navy-900/10 bg-cream-100 px-5 py-3">
-          <p className="font-display text-sm font-bold text-ink-900">
+          <p className="font-display text-sm font-bold text-navy-900">
             {site.name}, {site.season}
           </p>
           <p className="text-xs text-muted-ink">Player Registration Terms and Conditions</p>

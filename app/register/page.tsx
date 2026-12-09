@@ -35,7 +35,7 @@ export default async function RegisterPage() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[23rem_1fr]">
       {/* ---- Left brand panel ---- */}
-      <aside className="flex flex-col gap-8 bg-navy-950 px-6 py-8 text-white sm:px-8 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto">
+      <aside className="theme-lpl flex flex-col gap-8 bg-navy-950 px-6 py-8 text-white sm:px-8 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto">
         <Link href="/" className="inline-flex w-fit items-center gap-1.5 text-xs font-medium tracking-wide text-white/70 uppercase transition-colors hover:text-gold-400">
           <ArrowUpRight className="size-3.5" /> League site
         </Link>
@@ -96,7 +96,7 @@ export default async function RegisterPage() {
       </aside>
 
       {/* ---- Right form area ---- */}
-      <main className="bg-cream-100 px-5 py-10 sm:px-10 sm:py-14">
+      <main className="bg-white px-5 py-10 sm:px-10 sm:py-14">
         <div className="mx-auto max-w-3xl">
           {registrationOpen ? (
             <RegistrationGate>
@@ -104,7 +104,7 @@ export default async function RegisterPage() {
             </RegistrationGate>
           ) : (
             <div className="flex flex-col items-start gap-5 rounded-2xl border border-navy-900/10 bg-card p-8 sm:p-12">
-              <h2 className="editorial-heading text-3xl text-gold-400">Registrations are closed</h2>
+              <h2 className="editorial-heading text-3xl text-navy-900">Registrations are closed</h2>
               <p className="text-muted-ink">
                 Registration and the player auction are complete. Head over to the
                 franchises to see every team&apos;s line-up for {site.season}.

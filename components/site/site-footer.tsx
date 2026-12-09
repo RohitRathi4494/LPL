@@ -26,7 +26,6 @@ function footerLinks(showFixtures: boolean) {
   return [
     { label: "Home", href: "/" },
     { label: "Register", href: "/register" },
-    { label: "Venue", href: "/venue" },
     // "Franchises" is hidden until squad data is available — restore once the
     // auction has run and teams are published.
     // { label: "Franchises", href: "/franchises" },

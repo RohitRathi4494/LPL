@@ -8,7 +8,8 @@ import { formatMoney, type SaleResult } from "@/lib/auction/snapshot";
 gsap.registerPlugin(useGSAP);
 
 // Festive multi-colour confetti led by the brand neon-green.
-const COLORS = ["#31D678", "#7CF0A8", "#FFD54A", "#FF6B6B", "#4FC3F7", "#FFFFFF"];
+// Crimson Royal celebration burst — gold + crimson + white (see lib/theme.ts).
+const COLORS = ["#F5B800", "#FFD76A", "#D7192D", "#E8414F", "#7A0D18", "#FFFFFF"];
 const PARTICLES = 160;
 
 /**

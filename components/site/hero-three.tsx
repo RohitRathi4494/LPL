@@ -40,8 +40,8 @@ function makeHalo(THREE: typeof THREENS, color: string): THREENS.Sprite {
   const ctx = c.getContext("2d")!;
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
   g.addColorStop(0, color);
-  g.addColorStop(0.5, "rgba(214,40,57,0.25)");
-  g.addColorStop(1, "rgba(214,40,57,0)");
+  g.addColorStop(0.5, "rgba(215,25,45,0.25)");
+  g.addColorStop(1, "rgba(215,25,45,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
   const tex = new THREE.CanvasTexture(c);
@@ -87,14 +87,14 @@ export function HeroThree({ className }: { className?: string }) {
       mount.appendChild(renderer.domElement);
 
       // --- lights -----------------------------------------------------------
-      scene.add(new THREE.AmbientLight(0x1a2744, 1.4));
-      const key = new THREE.DirectionalLight(0xffffff, 2.0);
+      scene.add(new THREE.AmbientLight(0x2a0a10, 1.4));
+      const key = new THREE.DirectionalLight(0xffd9a0, 2.0); // warm key light
       key.position.set(5, 4, 6);
       scene.add(key);
-      const redLight = new THREE.PointLight(0xd62839, 70, 40);
+      const redLight = new THREE.PointLight(0xd7192d, 70, 40);
       redLight.position.set(-5, -2, 4);
       scene.add(redLight);
-      const goldLight = new THREE.PointLight(0xd4af37, 35, 40);
+      const goldLight = new THREE.PointLight(0xf5b800, 35, 40);
       goldLight.position.set(5, 3, 3);
       scene.add(goldLight);
 
@@ -106,8 +106,8 @@ export function HeroThree({ className }: { className?: string }) {
       const ball = new THREE.Mesh(
         new THREE.SphereGeometry(1.75, 64, 64),
         new THREE.MeshStandardMaterial({
-          color: 0xb21e2b,
-          emissive: 0x6e0f17,
+          color: 0xc8102e,
+          emissive: 0x5c0a12,
           emissiveIntensity: 0.55,
           roughness: 0.34,
           metalness: 0.12,
@@ -119,8 +119,8 @@ export function HeroThree({ className }: { className?: string }) {
       const seam = new THREE.Mesh(
         new THREE.TorusGeometry(1.76, 0.05, 20, 160),
         new THREE.MeshStandardMaterial({
-          color: 0xf3e6b4,
-          emissive: 0xd4af37,
+          color: 0xffe08a,
+          emissive: 0xf5b800,
           emissiveIntensity: 0.5,
           roughness: 0.35,
           metalness: 0.4,
@@ -130,7 +130,7 @@ export function HeroThree({ className }: { className?: string }) {
       ballGroup.add(seam);
 
       // Red glow halo behind the ball.
-      const halo = makeHalo(THREE, "rgba(214,40,57,0.75)");
+      const halo = makeHalo(THREE, "rgba(215,25,45,0.75)");
       halo.scale.set(10, 10, 1);
       halo.position.set(0, 0, -1.5);
       scene.add(halo);
@@ -139,8 +139,8 @@ export function HeroThree({ className }: { className?: string }) {
       const count = 1400;
       const positions = new Float32Array(count * 3);
       const colors = new Float32Array(count * 3);
-      const cGold = new THREE.Color(0xd4af37);
-      const cRed = new THREE.Color(0xff3b4e);
+      const cGold = new THREE.Color(0xf5b800);
+      const cRed = new THREE.Color(0xe8414f);
       const cWhite = new THREE.Color(0xffffff);
       for (let i = 0; i < count; i++) {
         const r = 6 + Math.random() * 18;

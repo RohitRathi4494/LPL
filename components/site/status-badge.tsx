@@ -8,9 +8,9 @@ const MAP: Record<
 > = {
   open: {
     label: "Registration Open",
-    dot: "bg-[var(--royal-light)] shadow-[0_0_12px_var(--royal-light)] animate-pulse",
-    text: "text-[var(--royal-light)]",
-    chip: "border-[var(--royal-light)]/60 bg-[var(--royal)]/20 shadow-[0_0_18px_rgba(156,192,255,0.25)]",
+    dot: "bg-[var(--gold-500)] shadow-[0_0_12px_var(--gold-500)] animate-pulse",
+    text: "text-[var(--gold-500)]",
+    chip: "border-[var(--gold-500)]/60 bg-[var(--gold-500)]/15 shadow-[0_0_18px_rgba(245,184,0,0.3)]",
   },
   soon: {
     label: "Registration Opening Soon",

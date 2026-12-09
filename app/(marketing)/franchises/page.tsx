@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: `Meet the franchises of ${site.name} ${site.season} — the teams battling it out at ${site.venue.full}.`,
 };
 
-const GOLD = "#f4b324";
+const GOLD = "#f5b800";
 
 /** Merge a DB franchise with its curated presentation metadata. */
 function metaFor(shortCode: string | null): FranchiseMeta | null {

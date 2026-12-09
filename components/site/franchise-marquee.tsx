@@ -18,7 +18,7 @@ export function FranchiseMarquee({
 
   const items = franchises.map((f, i) => {
     const meta = f.short_code ? FRANCHISE_META[f.short_code.toUpperCase()] : null;
-    const accent = meta?.accent ?? "#f4b324";
+    const accent = meta?.accent ?? "#f5b800";
     const initials = f.short_code || initialsOf(f.name);
     return { key: `${f.id}-${i}`, name: f.name, logo: meta?.logo, accent, initials };
   });

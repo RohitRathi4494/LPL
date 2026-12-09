@@ -3,16 +3,17 @@
 @import "shadcn/tailwind.css";
 
 /* =============================================================================
-   LPL — LiveSport Premier League design system.
-   Editorial, premium, brand-led. TRICOLOUR brand drawn from the crest:
-   navy (#0b1f4b / #163a8a) + metallic championship gold (#D4AF37 / #A16207)
-   + crimson ball-red (#d62839 / #b21e2b).
-   Red is a FIRST-CLASS brand accent here (ribbons, highlights, the live/record
-   motif) — NOT only an error colour. Destructive/error states use their own
-   `--destructive` token (same hue) so a brand-red ribbon never implies an error.
-   Light base theme (public sections set their own navy/cream/white rhythm).
-   The old VELYXO token NAMES are kept as aliases so the admin/franchise
-   portals keep working while they get re-themed.
+   LPL — LiveSport Premier League design system · "CRIMSON ROYAL".
+   RED is the dominant brand colour, GOLD the accent, NAVY the support colour
+   (matching the LPL logo). Single source of truth: the red / gold / navy tokens
+   in :root below, mirrored into Tailwind @theme utilities and lib/theme.ts.
+     · Default (light) theme: white / red-100 surfaces, dark text, RED accents,
+       gold CTAs/numbers, gold focus ring — used for data-heavy / light sections.
+     · .theme-navy / .theme-lpl: deep-red surfaces (red-800/600), white text,
+       GOLD CTAs — used for marketing dark sections + admin/franchise portals.
+   Balance target per screen ≈ 60% deep reds · 25% white/light · 10% gold · 5% navy.
+   The legacy utility NAMES (navy-*, gold-*, ball-red-*, cream-*) are kept and
+   REMAPPED to Crimson Royal so existing markup re-themes without renaming classes.
    ========================================================================== */
 
 @theme inline {
@@ -71,75 +72,139 @@
    These defaults match the original values exactly, so the home/marketing pages
    render identically; `.theme-lpl` overrides them for the portals. */
 @theme {
-  --color-navy-950: #07142e;
-  --color-navy-900: #0b1f4b;
-  --color-navy-700: #163a8a;
-  --color-gold-400: #d4af37;
-  --color-gold-600: #a16207;
-  /* Crimson ball-red — a first-class brand accent (ribbons, live/record dot). */
-  --color-ball-red: #d62839;
-  --color-ball-red-600: #b21e2b; /* deeper red — hover / text-on-light */
-  --color-cream-100: #f4f0e6;
-  --color-ink-900: #0b1220;
-  --color-muted-ink: #5b6478; /* muted text on light */
-  --color-muted-dusk: #a9b3c9; /* muted text on dark */
+  /* ===== CRIMSON ROYAL — red dominant · gold accent · navy support ==========
+     The existing utility NAMES are kept (bg-navy-950, text-gold-400,
+     bg-ball-red, bg-cream-100, …) and REMAPPED to Crimson Royal so the whole
+     app re-themes without renaming hundreds of classes. Their meaning shifts:
+     the old "navy" dark-surface scale now resolves to deep REDS, "cream/ink"
+     light tokens resolve to the light crimson tint + dark ink, and gold shifts
+     to the new brand gold. The clean, spec-named tokens (--color-red-*,
+     --color-gold-500, …) are generated below so new markup can use bg-red-800,
+     text-gold-500, etc. Real navy (support) stays available as `bg-navy`. ==== */
+
+  /* Remapped legacy dark-surface scale → deep reds */
+  --color-navy-950: #3d060c;  /* red-900 — footer / overlays */
+  --color-navy-900: #5c0a12;  /* red-800 — main dark surface */
+  --color-navy-700: #9e0f1f;  /* red-600 — cards / panels */
+  /* Gold accent */
+  --color-gold-400: #f5b800;  /* gold-500 — brand gold */
+  --color-gold-600: #c8901a;  /* gold-700 — gold on light backgrounds */
+  /* Crimson accent (highlights, LIVE dot, ribbon, icons, borders) */
+  --color-ball-red: #d7192d;      /* red-500 */
+  --color-ball-red-600: #7a0d18;  /* red-700 — deeper red */
+  /* Light tint + text */
+  --color-cream-100: #fff1f2;  /* red-100 — light sections / forms */
+  --color-ink-900: #1a1a2e;    /* text-dark — body text on light */
+  --color-muted-ink: #5b6478;  /* muted navy-grey text on light */
+  --color-muted-dusk: #f0b9bf; /* text-muted-on-red */
+
+  /* ---- Crimson Royal, spec-named (utilities: bg-red-800, text-gold-500, …) ---- */
+  --color-red-900: #3d060c;
+  --color-red-800: #5c0a12;
+  --color-red-700: #7a0d18;
+  --color-red-600: #9e0f1f;
+  --color-red-500: #d7192d;
+  --color-red-400: #e8414f;
+  --color-red-100: #fff1f2;
+  --color-gold-500: #f5b800;
+  --color-gold-700: #c8901a;
+  --color-gold-ink: #3a2600;
+  /* Navy — SUPPORT role (navbar, secondary buttons). bg-navy / bg-navy-hi */
+  --color-navy: #0b1f4b;
+  --color-navy-hi: #14306e;
+  /* Text roles */
+  --color-text-on-red: #ffffff;
+  --color-text-muted-on-red: #f0b9bf;
+  --color-text-dark: #1a1a2e;
 }
 
 :root {
   --radius: 0.75rem;
 
-  /* LPL palette */
-  --navy-950: #07142e;
-  --navy-900: #0b1f4b;
-  --navy-700: #163a8a;
-  --gold-400: #D4AF37;
-  --gold-600: #A16207;
-  --gold-soft: #ECD27A;
-  --ball-red: #d62839;
-  --ball-red-600: #b21e2b;
-  --cream-100: #f4f0e6;
-  --ink-900: #0b1220;
+  /* ===== CRIMSON ROYAL design tokens — single source of truth ================
+     Reds dominate; gold accents; navy supports. Consumed by custom CSS below,
+     the Tailwind @theme utilities above, and mirrored in lib/theme.ts for 3D. */
 
-  /* ---- Light base theme (portals + default surface) ---- */
+  /* Reds — dominant */
+  --red-900: #3d060c;  /* deepest — footer / overlays */
+  --red-800: #5c0a12;  /* main page background */
+  --red-700: #7a0d18;  /* alternate section background */
+  --red-600: #9e0f1f;  /* cards, panels, surfaces */
+  --red-500: #d7192d;  /* brand red — highlights, active, icons, borders */
+  --red-400: #e8414f;  /* hover state of brand red */
+  --red-100: #fff1f2;  /* light tint for light sections / forms */
+
+  /* Gold — accent */
+  --gold-500: #f5b800; /* primary CTA, key numbers, badges */
+  --gold-400: #ffd76a; /* hover / shine */
+  --gold-700: #c8901a; /* gold borders, gold on light backgrounds */
+  --gold-ink: #3a2600; /* text on gold buttons */
+
+  /* Navy — support */
+  --navy-900: #0b1f4b; /* navbar / stats strip / secondary buttons */
+  --navy-700: #14306e; /* navy hover */
+
+  /* Neutrals */
+  --white: #ffffff;
+  --text-on-red: #ffffff;
+  --text-muted-on-red: #f0b9bf;
+  --text-dark: #1a1a2e; /* body text on light sections */
+
+  /* Gradients */
+  --grad-hero: radial-gradient(ellipse at 50% 30%, #9e0f1f 0%, #5c0a12 55%, #3d060c 100%);
+  --grad-gold: linear-gradient(135deg, #ffe08a 0%, #f5b800 45%, #c8901a 100%);
+  --grad-red-card: linear-gradient(160deg, #9e0f1f 0%, #7a0d18 100%);
+
+  /* ---- Light base theme (default surface + data-heavy / light sections) ----
+     White/red-100 surfaces, dark text, GOLD primary CTAs, navy secondary, gold
+     focus ring. Scoped dark-red themes (.theme-navy / .theme-lpl) below. */
   --background: #ffffff;
-  --foreground: #0b1220;
+  --foreground: var(--text-dark);
   --card: #ffffff;
-  --card-foreground: #0b1220;
+  --card-foreground: var(--text-dark);
   --popover: #ffffff;
-  --popover-foreground: #0b1220;
+  --popover-foreground: var(--text-dark);
 
-  /* Tricolour brand, RED-LED: crimson ball-red is the PRIMARY (links, primary
-     buttons, focus, CTAs); championship gold is the SECONDARY accent/highlight;
-     navy is the supporting surface colour. `--destructive` shares red's hue but
-     is the semantic error role — a red primary button is an action, not a warning. */
-  --primary: #d62839;
+  /* On LIGHT surfaces: primary/accent-text = brand RED (red is dominant and
+     passes AA on white, unlike gold). Gold is reserved for CTA BUTTONS (via the
+     gold utilities / --accent) and key numbers — gold-700 for gold-on-light text.
+     On the dark-red themes below, primary flips to GOLD so CTAs are gold and a
+     red button never sits on a red background. */
+  --primary: var(--red-500);
   --primary-foreground: #ffffff;
-  --secondary: #f4f0e6;
-  --secondary-foreground: #0b1220;
-  --muted: #f4f0e6;
+  --secondary: var(--navy-900);
+  --secondary-foreground: #ffffff;
+  --muted: var(--red-100);
   --muted-foreground: #5b6478;
-  --accent: #D4AF37; /* championship gold — secondary accent; navy text passes AA on it */
-  --accent-foreground: #07142e;
-  --destructive: #b21e2b; /* deeper red so error buttons read distinct from primary */
+  --accent: var(--gold-500);
+  --accent-foreground: var(--gold-ink);
+  --destructive: var(--red-500);
 
-  --border: #e4e1d6; /* warm hairline on cream/white */
-  --input: #d9d6ca;
-  --ring: #d62839;
+  --border: #ead7d9; /* warm light hairline */
+  --input: #e0cccf;
+  --ring: var(--gold-500); /* gold focus ring */
 
-  /* ---- Legacy named aliases → LPL values ---- */
-  --navy: #0b1f4b;
-  --royal: #163a8a;
-  --royal-deep: #07142e;
-  --gold: #D4AF37;
-  --crimson: #d62839;
-  --cream: #f4f0e6;
+  /* ---- Legacy named aliases → Crimson Royal values ---- */
+  --navy-950: var(--red-900); /* dark-surface alias now deep red */
+  --royal: var(--red-700);
+  --royal-deep: var(--red-900);
+  --ball-red: var(--red-500);
+  --ball-red-600: var(--red-700);
+  --cream-100: var(--red-100);
+  --ink-900: var(--text-dark);
+  --navy: var(--navy-900); /* real navy (support) */
+  --gold: var(--gold-500);
+  --gold-600: var(--gold-700);
+  --gold-soft: var(--gold-400);
+  --crimson: var(--red-500);
+  --cream: var(--red-100);
   --slate: #5b6478;
-  --chalk: #f4f0e6;
-  --closed: #d62839;
-  --gold-glow: #ECD27A;
-  --pitch-line: #D4AF37;
-  --lime: var(--gold);
-  --lime-soft: var(--gold-soft);
+  --chalk: var(--red-100);
+  --closed: var(--red-500);
+  --gold-glow: var(--gold-400);
+  --pitch-line: var(--gold-500);
+  --lime: var(--gold-500);
+  --lime-soft: var(--gold-400);
 }
 
 /* ---------------------------------------------------------------------------
@@ -150,24 +215,27 @@
    gold CTAs). Pair with `bg-navy-950` on the same element.
    -------------------------------------------------------------------------- */
 .theme-navy {
-  --background: var(--navy-950);
-  --foreground: #ffffff;
-  --card: var(--navy-900);
-  --card-foreground: #ffffff;
-  --popover: var(--navy-900);
-  --popover-foreground: #ffffff;
-  /* Red-led on dark too: primary CTAs/links are crimson, gold is the accent. */
-  --primary: var(--ball-red);
-  --primary-foreground: #ffffff;
+  color-scheme: dark;
+  /* Deep-red dark theme — marketing hero / dark sections. */
+  --background: var(--red-800);
+  --foreground: var(--text-on-red);
+  --card: var(--red-600);
+  --card-foreground: var(--text-on-red);
+  --popover: var(--red-600);
+  --popover-foreground: var(--text-on-red);
+  /* CTAs = gold; secondary = navy; accent = gold; error = brand red. */
+  --primary: var(--gold-500);
+  --primary-foreground: var(--gold-ink);
   --secondary: var(--navy-900);
   --secondary-foreground: #ffffff;
-  --muted: var(--navy-900);
-  --muted-foreground: rgba(255, 255, 255, 0.62);
-  --accent: var(--gold-400);
-  --accent-foreground: var(--navy-950);
-  --border: rgba(255, 255, 255, 0.12);
+  --muted: var(--red-700);
+  --muted-foreground: var(--text-muted-on-red);
+  --accent: var(--gold-500);
+  --accent-foreground: var(--gold-ink);
+  --destructive: var(--red-500);
+  --border: rgba(245, 184, 0, 0.25); /* gold 25% hairline on red cards */
   --input: rgba(255, 255, 255, 0.2);
-  --ring: var(--ball-red);
+  --ring: var(--gold-500);
 }
 
 /* ---------------------------------------------------------------------------
@@ -185,54 +253,55 @@
 .theme-lpl {
   color-scheme: dark;
 
-  /* Brand scale → maroon (navy surfaces become maroon; ink text becomes cream;
-     cream surfaces become the maroon base; gold/red become the home values). */
-  --color-navy-950: #17050a;
-  --color-navy-900: #2a0a12;
-  --color-navy-700: #64202e;
-  --color-gold-400: #f2b705;
-  --color-gold-600: #c99405;
-  --color-ball-red: #e0202e;
-  --color-ball-red-600: #b81825;
-  --color-cream-100: #17050a;
-  --color-ink-900: #fbf3ef;
-  --color-muted-ink: #e0b9bf;
-  --color-muted-dusk: #e0b9bf;
+  /* Crimson Royal deep-red theme — portals (admin/franchise) + register left
+     brand panel. Re-maps BOTH the brand scale utilities and the semantic tokens
+     so markup using either renders deep red with gold accents. */
+  --color-navy-950: #3d060c;  /* red-900 */
+  --color-navy-900: #5c0a12;  /* red-800 */
+  --color-navy-700: #9e0f1f;  /* red-600 */
+  --color-gold-400: #f5b800;  /* gold-500 */
+  --color-gold-600: #ffd76a;  /* gold-400 shine (brighter on dark) */
+  --color-ball-red: #d7192d;  /* red-500 */
+  --color-ball-red-600: #7a0d18;
+  --color-cream-100: #3d060c; /* dark surface for "cream" utilities on this theme */
+  --color-ink-900: #fff1f2;   /* light ink on dark */
+  --color-muted-ink: #f0b9bf;
+  --color-muted-dusk: #f0b9bf;
 
   /* :root aliases (used by custom CSS: .crease-rule, .segment-*, glows). */
-  --navy-950: #17050a;
-  --navy-900: #2a0a12;
-  --navy-700: #64202e;
-  --gold-400: #f2b705;
-  --gold-600: #c99405;
-  --gold-soft: #f7cf4a;
-  --ball-red: #e0202e;
-  --ball-red-600: #b81825;
-  --cream-100: #17050a;
-  --ink-900: #fbf3ef;
-  --closed: #e0202e;
-  --gold-glow: #f7cf4a;
-  --pitch-line: #f2b705;
+  --navy-950: #3d060c;
+  --navy-900: #5c0a12;
+  --navy-700: #9e0f1f;
+  --gold-400: #f5b800;
+  --gold-600: #ffd76a;
+  --gold-soft: #ffd76a;
+  --ball-red: #d7192d;
+  --ball-red-600: #7a0d18;
+  --cream-100: #3d060c;
+  --ink-900: #fff1f2;
+  --closed: #d7192d;
+  --gold-glow: #ffd76a;
+  --pitch-line: #f5b800;
 
-  /* Semantic tokens (admin/franchise + shadcn components). Red-led, gold accent. */
-  --background: #17050a;
-  --foreground: #fbf3ef;
-  --card: #3a0f1a;
-  --card-foreground: #fbf3ef;
-  --popover: #3a0f1a;
-  --popover-foreground: #fbf3ef;
-  --primary: #e0202e;
-  --primary-foreground: #ffffff;
-  --secondary: #2a0a12;
-  --secondary-foreground: #fbf3ef;
-  --muted: #2a0a12;
-  --muted-foreground: #e0b9bf;
-  --accent: #f2b705;
-  --accent-foreground: #17050a;
-  --destructive: #b81825;
-  --border: #64202e;
-  --input: #64202e;
-  --ring: #e0202e;
+  /* Semantic tokens. Deep red surfaces, GOLD CTAs, navy secondary. */
+  --background: var(--red-800);
+  --foreground: var(--text-on-red);
+  --card: var(--red-600);
+  --card-foreground: var(--text-on-red);
+  --popover: var(--red-600);
+  --popover-foreground: var(--text-on-red);
+  --primary: var(--gold-500);
+  --primary-foreground: var(--gold-ink);
+  --secondary: var(--navy-900);
+  --secondary-foreground: #ffffff;
+  --muted: var(--red-700);
+  --muted-foreground: var(--text-muted-on-red);
+  --accent: var(--gold-500);
+  --accent-foreground: var(--gold-ink);
+  --destructive: var(--red-500);
+  --border: rgba(245, 184, 0, 0.25);
+  --input: rgba(245, 184, 0, 0.3);
+  --ring: var(--gold-500);
 }
 
 @layer base {
@@ -303,7 +372,7 @@
   letter-spacing: normal; /* cursive must not inherit tracked spacing */
   text-transform: none; /* cursive reads in sentence case, not UPPERCASE */
   padding-bottom: 0.08em; /* room for descenders (p, y, g) */
-  text-shadow: 0 2px 20px rgba(212, 175, 55, 0.22);
+  text-shadow: 0 2px 20px rgba(245, 184, 0, 0.3);
 }
 
 /* Raw cursive utility — used for the founder "signature" overlaid on portraits. */
@@ -324,7 +393,7 @@
 
 /* Glassmorphism caption bar (over photos). */
 .glass {
-  background: rgba(11, 31, 75, 0.55);
+  background: rgba(61, 6, 12, 0.55);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -332,7 +401,7 @@
 
 /* Warm gold halo behind headline words (on dark only). */
 .text-glow-gold {
-  text-shadow: 0 0 22px rgba(212, 175, 55, 0.3);
+  text-shadow: 0 0 22px rgba(245, 184, 0, 0.35);
 }
 
 /* =============================================================================
@@ -403,8 +472,8 @@
 }
 .lamp-glow {
   background:
-    radial-gradient(70% 60% at 50% -12%, rgba(22, 58, 138, 0.12) 0%, transparent 70%),
-    radial-gradient(42% 40% at 50% -6%, rgba(212, 175, 55, 0.1) 0%, transparent 68%);
+    radial-gradient(70% 60% at 50% -12%, rgba(215, 25, 45, 0.16) 0%, transparent 70%),
+    radial-gradient(42% 40% at 50% -6%, rgba(245, 184, 0, 0.12) 0%, transparent 68%);
 }
 .crease-rule {
   border: 0;
@@ -434,7 +503,7 @@
 .brand-ribbon {
   background: linear-gradient(180deg, var(--ball-red) 0%, var(--ball-red-600) 100%);
   color: #ffffff;
-  box-shadow: 0 6px 20px -8px rgba(214, 40, 57, 0.6);
+  box-shadow: 0 6px 20px -8px rgba(215, 25, 45, 0.6);
 }
 /* Pulsing red dot for LIVE / recording / on-air labels. */
 .live-dot {
@@ -443,18 +512,18 @@
   height: 0.55em;
   border-radius: 9999px;
   background: var(--ball-red);
-  box-shadow: 0 0 0 0 rgba(214, 40, 57, 0.6);
+  box-shadow: 0 0 0 0 rgba(215, 25, 45, 0.6);
   animation: live-pulse 1.6s ease-out infinite;
 }
 @keyframes live-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(214, 40, 57, 0.55);
+    box-shadow: 0 0 0 0 rgba(215, 25, 45, 0.55);
   }
   70% {
-    box-shadow: 0 0 0 0.6em rgba(214, 40, 57, 0);
+    box-shadow: 0 0 0 0.6em rgba(215, 25, 45, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(214, 40, 57, 0);
+    box-shadow: 0 0 0 0 rgba(215, 25, 45, 0);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -3,16 +3,18 @@ import { BRAND_LOGO_CID } from "@/lib/email/send";
 
 /**
  * Simple, inline-styled HTML email templates (email clients need inline CSS).
- * Brand: deep royal navy + championship gold accent, matching the site crest.
+ * Brand: Crimson Royal — deep red card + championship gold accent (see
+ * lib/theme.ts / app/globals.css). Values are inline hex because email clients
+ * don't support CSS custom properties.
  */
 
-const NAVY = "#0b1f4b"; // card background (LPL navy-900)
-const NAVY_SOFT = "#0e2a5e"; // insets / callouts
-const GOLD = "#D4AF37"; // accent (LPL gold-400)
-const CREAM = "#f4f0e6"; // body text (warm near-white on navy)
-const SLATE = "#a9b3c9"; // muted text
-const CRIMSON = "#d62839"; // rejection accent (ball red)
-const PAGE_BG = "#f4f0e6"; // outer page background (cream)
+const NAVY = "#5c0a12"; // card background (red-800)
+const NAVY_SOFT = "#7a0d18"; // insets / callouts (red-700)
+const GOLD = "#F5B800"; // accent (gold-500)
+const CREAM = "#fff1f2"; // body text (warm near-white on red)
+const SLATE = "#f0b9bf"; // muted text on red
+const CRIMSON = "#D7192D"; // brand red accent (red-500)
+const PAGE_BG = "#fff1f2"; // outer page background (red-100 light tint)
 
 /** Hidden inbox-preview text (shows next to the subject in most clients). */
 function preheader(text: string): string {
@@ -29,7 +31,7 @@ function shell(
   return `
   ${opts.preview ? preheader(opts.preview) : ""}
   <div style="margin:0;padding:24px;background:${PAGE_BG};font-family:Arial,Helvetica,sans-serif;">
-    <div style="max-width:560px;margin:0 auto;background:${NAVY};border-radius:14px;overflow:hidden;border:1px solid #d7dee8;">
+    <div style="max-width:560px;margin:0 auto;background:${NAVY};border-radius:14px;overflow:hidden;border:1px solid #7a0d18;">
       <!-- Header / brand lockup -->
       <div style="padding:26px 32px;border-bottom:1px solid rgba(255,255,255,0.08);">
         <img src="cid:${BRAND_LOGO_CID}" alt="${site.shortName}" height="40" style="height:40px;width:auto;vertical-align:middle;display:inline-block;" />
@@ -49,7 +51,7 @@ function shell(
         ${site.venue.full}
       </div>
     </div>
-    <div style="max-width:560px;margin:12px auto 0;color:#9aa7b8;font-size:11px;text-align:center;">
+    <div style="max-width:560px;margin:12px auto 0;color:#9e6b70;font-size:11px;text-align:center;">
       This is an automated message about your ${escapeHtml(site.shortName)} registration.
     </div>
   </div>`;

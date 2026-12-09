@@ -133,9 +133,9 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
   const countB = pools.B.filter(Boolean).length;
 
   return (
-    <div className="flex h-dvh flex-col bg-[#05070f]">
+    <div className="flex h-dvh flex-col bg-[#3d060c]">
       {/* Control bar */}
-      <div className="flex flex-wrap items-center gap-3 border-b border-white/10 bg-[#0a1020] px-4 py-2.5 text-white">
+      <div className="flex flex-wrap items-center gap-3 border-b border-white/10 bg-[#5c0a12] px-4 py-2.5 text-white">
         <span className="font-heading text-sm font-bold tracking-wide uppercase">
           Pool Creation
         </span>
@@ -190,7 +190,7 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
           }
         }}
         className={`flex min-h-[112px] items-center gap-3 overflow-x-auto border-t px-4 py-3 transition-colors ${
-          trayOver ? "border-amber-400 bg-amber-400/10" : "border-white/10 bg-[#0a1020]"
+          trayOver ? "border-amber-400 bg-amber-400/10" : "border-white/10 bg-[#5c0a12]"
         }`}
       >
         {tray.length === 0 ? (

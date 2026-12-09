@@ -285,12 +285,12 @@ export function AnnouncementComposer({
               <span className="text-muted-foreground">Subject: </span>
               <span className="text-foreground">{previewSubject || "—"}</span>
             </div>
-            <div className="bg-[#0a1e3d] p-5">
-              <div className="h-[3px] w-full bg-[#f4b324]" />
-              <h3 className="mt-3 mb-3 font-sans text-lg font-bold text-[#eaf1fb]">
+            <div className="bg-[#5c0a12] p-5">
+              <div className="h-[3px] w-full bg-[#f5b800]" />
+              <h3 className="mt-3 mb-3 font-sans text-lg font-bold text-[#fff1f2]">
                 {previewHeading || "—"}
               </h3>
-              <div className="space-y-3 text-sm leading-relaxed whitespace-pre-wrap text-[#eaf1fb]">
+              <div className="space-y-3 text-sm leading-relaxed whitespace-pre-wrap text-[#fff1f2]">
                 {previewBody || "—"}
               </div>
             </div>

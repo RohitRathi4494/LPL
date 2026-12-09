@@ -411,7 +411,7 @@ export function RegistrationTermsBody() {
   return (
     <div className="flex flex-col gap-6">
       <aside className="flex flex-col gap-2.5 rounded-xl border border-gold-500/40 bg-gold-400/10 p-4">
-        <h4 className="font-display text-base font-bold text-gold-400">Important Notice</h4>
+        <h4 className="font-display text-base font-bold text-navy-900">Important Notice</h4>
         <p className="text-sm leading-relaxed text-ink-900">
           Players are required to provide accurate, complete, and authentic information during registration.
         </p>
@@ -430,7 +430,7 @@ export function RegistrationTermsBody() {
       </aside>
       {TERMS_SECTIONS.map((section) => (
         <section key={section.n} className="flex flex-col gap-2.5">
-          <h4 className="font-display text-base font-bold text-gold-400">
+          <h4 className="font-display text-base font-bold text-navy-900">
             {section.n}. {section.title}
           </h4>
           {section.blocks.map((block, i) =>
