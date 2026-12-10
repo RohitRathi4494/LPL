@@ -8,7 +8,7 @@ export default function RegisterLayout({ children }: LayoutProps<"/register">) {
   // white right form area. The theme is scoped to the left panel in page.tsx,
   // so the form keeps its original light look (white bg, dark text).
   return (
-    <div className="min-h-dvh bg-white text-foreground">
+    <div className="theme-lpl min-h-dvh bg-background text-foreground">
       {children}
     </div>
   );

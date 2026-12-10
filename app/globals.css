@@ -251,57 +251,59 @@
    text-foreground` on the same element.
    -------------------------------------------------------------------------- */
 .theme-lpl {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Crimson Royal deep-red theme — portals (admin/franchise) + register left
-     brand panel. Re-maps BOTH the brand scale utilities and the semantic tokens
-     so markup using either renders deep red with gold accents. */
-  --color-navy-950: #3d060c;  /* red-900 */
-  --color-navy-900: #5c0a12;  /* red-800 */
-  --color-navy-700: #9e0f1f;  /* red-600 */
-  --color-gold-400: #f5b800;  /* gold-500 */
-  --color-gold-600: #ffd76a;  /* gold-400 shine (brighter on dark) */
-  --color-ball-red: #d7192d;  /* red-500 */
-  --color-ball-red-600: #7a0d18;
-  --color-cream-100: #3d060c; /* dark surface for "cream" utilities on this theme */
-  --color-ink-900: #fff1f2;   /* light ink on dark */
-  --color-muted-ink: #f0b9bf;
-  --color-muted-dusk: #f0b9bf;
+  /* "Ivory & Crimson" LIGHT theme — matches the redesigned landing page:
+     warm ivory-cream surfaces, deep-RED primary, burgundy accent, dark text,
+     NO gold/navy. Scoped to the admin + franchise portals and the register
+     page. The register left brand panel (bg-navy-950) becomes a deep-red panel
+     with soft-cream accents (gold-400 → soft cream). */
+  --color-navy-950: #a7140c;  /* deep-red brand-panel surface (bg-navy-950) */
+  --color-navy-900: #790b13;  /* burgundy — dark text/borders on light */
+  --color-navy-700: #ab140b;  /* red */
+  --color-gold-400: #ffdca8;  /* soft-cream accent on the red brand panel */
+  --color-gold-600: #ffe8c4;
+  --color-ball-red: #ab140b;  /* primary red */
+  --color-ball-red-600: #790b13;
+  --color-cream-100: #fbf3e7; /* cream surface for "cream" utilities */
+  --color-ink-900: #2a1210;   /* dark ink on light */
+  --color-muted-ink: #8c766d;
+  --color-muted-dusk: #8c766d;
 
   /* :root aliases (used by custom CSS: .crease-rule, .segment-*, glows). */
-  --navy-950: #3d060c;
-  --navy-900: #5c0a12;
-  --navy-700: #9e0f1f;
-  --gold-400: #f5b800;
-  --gold-600: #ffd76a;
-  --gold-soft: #ffd76a;
-  --ball-red: #d7192d;
-  --ball-red-600: #7a0d18;
-  --cream-100: #3d060c;
-  --ink-900: #fff1f2;
-  --closed: #d7192d;
-  --gold-glow: #ffd76a;
-  --pitch-line: #f5b800;
+  --navy-950: #a7140c;
+  --navy-900: #790b13;
+  --navy-700: #ab140b;
+  --gold-400: #ffdca8;
+  --gold-600: #ffe8c4;
+  --gold-soft: #ffe8c4;
+  --ball-red: #ab140b;
+  --ball-red-600: #790b13;
+  --cream-100: #fbf3e7;
+  --ink-900: #2a1210;
+  --closed: #ab140b;
+  --gold-glow: #ffdca8;
+  --pitch-line: #ab140b;
 
-  /* Semantic tokens. Deep red surfaces, GOLD CTAs, navy secondary. */
-  --background: var(--red-800);
-  --foreground: var(--text-on-red);
-  --card: var(--red-600);
-  --card-foreground: var(--text-on-red);
-  --popover: var(--red-600);
-  --popover-foreground: var(--text-on-red);
-  --primary: var(--gold-500);
-  --primary-foreground: var(--gold-ink);
-  --secondary: var(--navy-900);
+  /* Semantic tokens — cream surfaces, RED primary + accent, burgundy secondary. */
+  --background: #fbf3e7;
+  --foreground: #2a1210;
+  --card: #fffcf6;
+  --card-foreground: #2a1210;
+  --popover: #fffcf6;
+  --popover-foreground: #2a1210;
+  --primary: #ab140b;
+  --primary-foreground: #ffffff;
+  --secondary: #790b13;
   --secondary-foreground: #ffffff;
-  --muted: var(--red-700);
-  --muted-foreground: var(--text-muted-on-red);
-  --accent: var(--gold-500);
-  --accent-foreground: var(--gold-ink);
-  --destructive: var(--red-500);
-  --border: rgba(245, 184, 0, 0.25);
-  --input: rgba(245, 184, 0, 0.3);
-  --ring: var(--gold-500);
+  --muted: #f3e7d7;
+  --muted-foreground: #8c766d;
+  --accent: #ab140b;
+  --accent-foreground: #ffffff;
+  --destructive: #c0140a;
+  --border: rgba(122, 15, 22, 0.16);
+  --input: rgba(122, 15, 22, 0.22);
+  --ring: #ab140b;
 }
 
 @layer base {

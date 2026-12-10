@@ -546,7 +546,7 @@ export function RegistrationForm({
           ))}
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-navy-900/10">
-          <div className="h-full rounded-full bg-gold-400 transition-all duration-300" style={{ width: `${((step - 1) / 4) * 100}%` }} />
+          <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${((step - 1) / 4) * 100}%` }} />
         </div>
       </div>
 
@@ -854,7 +854,7 @@ export function RegistrationForm({
             Next <ArrowRight className="size-4" />
           </button>
         ) : (
-          <button type="button" onClick={handleSubmit} disabled={busy || !values.terms_accepted} className="inline-flex items-center gap-2 rounded-full bg-gold-400 px-7 py-3 text-sm font-bold uppercase tracking-wide text-navy-950 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
+          <button type="button" onClick={handleSubmit} disabled={busy || !values.terms_accepted} className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
             {busy && <Loader2 className="size-4 animate-spin" />}
             {uploading ? "Uploading…" : pending ? "Submitting…" : "Submit Registration"}
           </button>
