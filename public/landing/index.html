@@ -597,6 +597,9 @@ nav ul a{color:#4a332c;font-weight:500}nav ul a:hover{color:var(--red)}
 .stage h2 em{font-style:italic;font-weight:500;color:var(--red)}
 
 /* ---- HERO: the one dark island (sits over the floodlit 3D) ---- */
+/* Keep a dark scrim behind ALL hero copy so the light text stays readable
+   (the old fade-to-cream at the bottom washed out the text + buttons). */
+.hero::after{background:linear-gradient(90deg,rgba(15,8,9,.92),rgba(15,8,9,.45) 55%,rgba(15,8,9,.15)),linear-gradient(0deg,rgba(15,8,9,.96),rgba(15,8,9,.6) 30%,transparent 56%)}
 .hero h1{color:#fdf4ea}
 .hero h1 span{font-style:italic;font-weight:500;color:#ef6f66;-webkit-text-stroke:0}
 .lead{color:#ecdccf}
