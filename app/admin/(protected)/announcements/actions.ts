@@ -57,7 +57,7 @@ export async function sendAnnouncement(
   if (!user) return { error: "Your session expired — please sign in again." };
 
   const settings = await getLeagueSettings();
-  const fee = settings?.registration_fee ?? 3000;
+  const fee = settings?.registration_fee ?? 500;
 
   const recipients = await getSquadRecipients(ids);
   if (recipients.length === 0) {

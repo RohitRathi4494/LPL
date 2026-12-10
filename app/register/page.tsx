@@ -7,7 +7,7 @@ import { RegistrationGate } from "@/components/site/registration-gate";
 import { CountdownChip } from "@/components/site/countdown-chip";
 import { WhatsAppIcon } from "@/components/site/social-icons";
 import { getLeagueSettings } from "@/lib/queries/settings";
-import { MIN_AGE, DEFAULT_REGISTRATION_FEE, DEFAULT_UPI_ID, DEFAULT_UPI_QR_URL } from "@/lib/registration";
+import { MIN_AGE, DEFAULT_REGISTRATION_FEE, DEFAULT_UPI_ID, DEFAULT_UPI_QR_URL, AUCTION_SELECTION_FEE } from "@/lib/registration";
 import { site } from "@/lib/site";
 import { leagueConfig } from "@/lib/league.config";
 
@@ -29,6 +29,7 @@ export default async function RegisterPage() {
   const settings = await getLeagueSettings();
   const fee = settings?.registration_fee ?? DEFAULT_REGISTRATION_FEE;
   const feeText = new Intl.NumberFormat("en-IN").format(fee);
+  const selectionFeeText = new Intl.NumberFormat("en-IN").format(AUCTION_SELECTION_FEE);
   const registrationOpen = settings?.registration_open !== false;
   const closesAt = settings?.registration_closes_at ?? null;
 
@@ -67,7 +68,7 @@ export default async function RegisterPage() {
           <p className="rounded-xl border border-gold-400/25 bg-gold-400/10 p-4 text-[13px] leading-relaxed text-white/80">
             <span className="font-semibold text-gold-400">Note:</span> If you are picked
             by a franchise in the auction, a further selection fee of{" "}
-            <span className="font-semibold text-white">₹3,000</span> is payable.
+            <span className="font-semibold text-white">₹{selectionFeeText}</span> is payable.
           </p>
           {registrationOpen && closesAt && (
             <CountdownChip target={closesAt} label="Closes in" className="self-start" />

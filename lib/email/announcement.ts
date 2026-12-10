@@ -50,7 +50,7 @@ export const ANNOUNCEMENT_PLACEHOLDERS: Placeholder[] = [
     token: "{{registration_fee}}",
     key: "registration_fee",
     label: "Registration fee (₹)",
-    example: "3,000",
+    example: "500",
   },
   {
     token: "{{registration_code}}",

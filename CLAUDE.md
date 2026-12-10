@@ -50,27 +50,38 @@ Per the "nothing hardcoded" rule, franchise count, purse, squad sizes, categorie
 live in the single-row **`league_settings`** table and are admin-editable. Current Ballpark placeholders
 (set in the baseline migration + admin portal; change before going live):
 
-- **Franchises:** `[N]` — placeholder **8** (`Team 1`…`Team N`, short codes `T1`…`TN`).
-- **Registration fee:** `[amount]` — placeholder **0** (set the real fee).
+Current **LPL Season 1** live values (set by migrations `20261205000000_lpl_rebrand.sql` and
+`20261210000000_lpl_auction_economy.sql`):
+
+- **Franchises:** **12** (`Team 1…12`, short codes `T1…T12`), 3 pools of 4.
+- **Registration fee:** **₹500** (`registration_fee`) to be listed in the auction. Separate **₹2,500**
+  auction selection fee if picked — a code constant (`AUCTION_SELECTION_FEE` in `lib/registration.ts`),
+  NOT a settings column.
 - **Season label:** Season 1. **Season dates:** NULL until announced.
 - **Auction currency:** mock/virtual purse only — no real money in the auction.
-- **Registered squad size:** min **17**, max **20** (`squad_min` / `squad_max`); no category cap on the
+- **Registered squad size:** min **16**, max **20** (`squad_min` / `squad_max`); no category cap on the
   registered squad.
-- **Player categories:** **Marquee / Category A / Category B** (`categories`), with per-category base /
-  owner / retention / step prices. Auto-classification thresholds in `lib/categorization.ts`: Marquee =
-  bat avg 45+ & SR 165+ OR bowl econ <7 & 450+ wkts; Category A = bat avg 35+ & SR 140+ OR bowl econ <8 &
-  350+ wkts; Category B = otherwise.
+- **Player categories:** **Superstar / Category A / Category B** (`categories`). Base prices Superstar
+  **20,000** / A **12,000** / B **8,000** (`base_price`); bid steps **4,000 / 3,000 / 2,000**
+  (`step_price`). Auto-classification thresholds in `lib/categorization.ts` (highest category any one
+  discipline earns; Superstar + A both require 250+ matches): Superstar = bat avg >40 & 20,000+ runs OR
+  bowl 600+ wkts & econ <7; Category A = bat avg 35+ OR bowl 300+ wkts & econ ≤7.5; Category B = otherwise.
+  The public landing page's **Category checker** (`public/landing/index.html`) mirrors this logic — keep
+  the two in sync.
+- **Bidding:** per-player ceiling **75,000** — past it the player is allotted by a toss/chit and the
+  auctioneer records the winning team + final price manually (a process rule, NOT schema-enforced). A
+  team may buy max **4 Superstar + 4 Category A** players (also manual).
 - **Owners & retentions (Core 5):** 3 owners + 2 retentions per team; Core-5 composition cap
-  max 1 Marquee / 2 A / 2 B (`core_category_cap`).
-- **Age eligibility:** 35+ **as of 1 Jan 2027** (`age_as_of`); up to **3** players aged 30–34 per team
-  (`young_player_cap`). `MIN_AGE` = 30 (registration accepts 30+); `computeAge` assesses age as of
-  `AGE_AS_OF` (1 Jan 2027).
-- **Matchday:** up to **13** players (`matchday_size`); matchday-13 category cap max 1 Marquee / 6 A / 6 B
-  (`matchday_category_cap`). Specialist roles: 1 batting-only + 1 bowling-only within the 13.
-- **Default purse / top-ups:** `default_purse`, `topup_1`, `topup_2` in `league_settings`.
-- **NOT yet auto-enforced (manual for now):** the Core-5 composition cap, the matchday-13 category cap,
-  the 30–34 per-team cap, and the specialist-role rules are stored as settings but not enforced by the
-  auction console / a matchday module yet.
+  max 1 Superstar / 2 A / 2 B (`core_category_cap`).
+- **Age eligibility:** 28+ **as of 1 December 2026** (`age_as_of` = `2026-12-01`, `min_age` = 28); up to
+  **4** players aged 28–35 in the playing 12 (`young_player_cap`), the rest above 35 (`senior_age` = 35).
+- **Matchday / playing 12:** **12** players (`matchday_size`); category cap max **3 Superstar / 3 A / 6 B**
+  (`matchday_category_cap`).
+- **Default purse / top-ups:** `default_purse` **200,000** per team; a single **50,000** top-up
+  (`topup_1`); the second top-up is disabled (`topup_2` = 0).
+- **NOT yet auto-enforced (manual for now):** the per-player 75,000 ceiling + chit allocation, the
+  per-team 4-Superstar/4-A buy cap, the Core-5 composition cap, the playing-12 category cap, and the
+  28–35 per-team cap are stored as settings/rules but not enforced by the auction console yet.
 
 See `SETUP.md` for standing up a fresh environment and `DATA_MODEL.md` for the schema.
 

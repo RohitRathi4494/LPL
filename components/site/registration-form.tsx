@@ -28,6 +28,7 @@ import {
   STAT_FIELDS,
   computeAge,
   isValidIndianMobile,
+  AUCTION_SELECTION_FEE,
   type StatKey,
 } from "@/lib/registration";
 import { PhotoUpload } from "@/components/site/photo-upload";
@@ -451,6 +452,7 @@ export function RegistrationForm({
   }
 
   const feeText = new Intl.NumberFormat("en-IN").format(registrationFee);
+  const selectionFeeText = new Intl.NumberFormat("en-IN").format(AUCTION_SELECTION_FEE);
   const err = (k: string) => clientErrors[k] ?? state.errors?.[k];
   const busy = pending || uploading;
 
@@ -813,7 +815,7 @@ export function RegistrationForm({
           <p className="text-sm text-ink-900">
             <span className="font-semibold">Please note:</span> the ₹{feeText} paid now is
             your registration fee. If you are picked by a franchise in the auction, a
-            further selection fee of <span className="font-semibold">₹3,000</span> is payable.
+            further selection fee of <span className="font-semibold">₹{selectionFeeText}</span> is payable.
           </p>
         </div>
 
@@ -821,7 +823,7 @@ export function RegistrationForm({
           <p className="text-sm font-semibold text-ink-900">Terms &amp; Conditions</p>
           <ul className="mt-2 list-disc space-y-2 pl-5 text-xs leading-relaxed text-muted-ink">
             <li>The registration fee is non-refundable.</li>
-            <li>If I am selected in the auction, I agree to pay the ₹3,000 selection fee.</li>
+            <li>If I am selected in the auction, I agree to pay the ₹{selectionFeeText} selection fee.</li>
             <li>I confirm the information I have provided is accurate, complete and authentic. Any false, misleading or manipulated information may lead to disciplinary action, rejection or disqualification, or revision of my category. Fair play, honesty and transparency are mandatory.</li>
             <li>I agree to abide by the league&apos;s rules and code of conduct.</li>
           </ul>

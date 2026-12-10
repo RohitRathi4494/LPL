@@ -159,7 +159,7 @@ const TERMS_SECTIONS: Section[] = [
       },
       {
         type: "p",
-        text: "Auction fee: ₹3,000. If a team buys you at auction, you must pay this additional fee by the deadline set by the League. It covers your kit and match-day costs and is non-refundable. No refund will be given if you withdraw, are injured or unwell, are not selected in a playing XIII, play few or no matches, are suspended or removed, your team withdraws, or matches are shortened, moved or abandoned.",
+        text: "Auction fee: ₹2,500. If a team buys you at auction, you must pay this additional fee by the deadline set by the League. It covers your kit and match-day costs and is non-refundable. No refund will be given if you withdraw, are injured or unwell, are not selected in a playing XIII, play few or no matches, are suspended or removed, your team withdraws, or matches are shortened, moved or abandoned.",
       },
       {
         type: "p",

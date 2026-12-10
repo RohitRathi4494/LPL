@@ -1,25 +1,26 @@
 /**
  * Automatic player-category assignment from self-reported stats.
  *
- * Rules transcribed from the LPL Season 1 "Player Classifications" sheet. To
- * adjust a threshold, edit it HERE — this is the single source of truth for the
- * logic. The category VALUES themselves live in `league_settings.categories`;
- * the strings returned here must match those exactly: "Marquee" / "Category A" /
- * "Category B".
+ * Rules transcribed from the LPL Season 1 category definitions. To adjust a
+ * threshold, edit it HERE — this is the single source of truth for the logic.
+ * The category VALUES themselves live in `league_settings.categories`; the
+ * strings returned here must match those exactly: "Superstar" / "Category A" /
+ * "Category B". The public landing page's "Category checker" mirrors this logic.
  *
- * LPL classification criteria:
- *   MARQUEE    — Batting: average 45+ AND strike rate 165+
- *                OR Bowling: economy under 7 AND 450+ wickets
- *   CATEGORY A — Batting: average 35+ AND strike rate 140+
- *                OR Bowling: economy under 8 AND 350+ wickets
- *   CATEGORY B — everyone who meets neither Marquee nor Category A.
+ * LPL classification criteria (a player is placed in the HIGHEST category any one
+ * discipline earns; Superstar and Category A both require 250+ matches):
+ *   SUPERSTAR  — Batting: average above 40 AND 20,000+ career runs
+ *                OR Bowling: 600+ wickets AND economy under 7
+ *   CATEGORY A — Batting: average 35+
+ *                OR Bowling: 300+ wickets AND economy 7.5 or better
+ *   CATEGORY B — everyone who meets neither Superstar nor Category A.
  *
- * A player is evaluated against both disciplines and gets the HIGHEST category
- * any one of them earns. A non-bowler simply fails the bowling checks (0/NA
- * wickets, NA economy → the comparisons are false), so this is safe.
+ * A non-bowler simply fails the bowling checks (0/NA wickets, NA economy → the
+ * comparisons are false), and a non-batter fails the batting checks, so a player
+ * is only ever lifted by a discipline they actually have numbers for.
  */
 
-export type ComputedCategory = "Marquee" | "Category A" | "Category B";
+export type ComputedCategory = "Superstar" | "Category A" | "Category B";
 
 /** Stats the categoriser reads (all stored as free text, may be "NA"/blank). */
 export type CategoryStats = {
@@ -40,21 +41,30 @@ function num(v: string | null | undefined): number {
 }
 
 export function computeCategory(p: CategoryStats): ComputedCategory {
+  const matches = num(p.matches_played);
   const avg = num(p.batting_average);
-  const sr = num(p.batting_strike_rate);
+  const runs = num(p.runs_scored);
   const wkts = num(p.wickets_taken);
   const eco = num(p.economy);
 
-  // --- Marquee -------------------------------------------------------------
-  const battingMarquee = avg >= 45 && sr >= 165;
-  const bowlingMarquee = eco < 7 && wkts >= 450;
-  if (battingMarquee || bowlingMarquee) return "Marquee";
+  // Superstar and Category A both require a substantial career (250+ matches).
+  // A missing matches count (NaN) fails this, dropping the player to Category B.
+  const experienced = matches >= 250;
+
+  // --- Superstar -----------------------------------------------------------
+  //   Batting: average above 40 AND 20,000+ career runs
+  //   Bowling: 600+ wickets AND economy under 7
+  const battingSuperstar = avg > 40 && runs >= 20000;
+  const bowlingSuperstar = wkts >= 600 && eco < 7;
+  if (experienced && (battingSuperstar || bowlingSuperstar)) return "Superstar";
 
   // --- Category A ----------------------------------------------------------
-  const battingA = avg >= 35 && sr >= 140;
-  const bowlingA = eco < 8 && wkts >= 350;
-  if (battingA || bowlingA) return "Category A";
+  //   Batting: average 35+
+  //   Bowling: 300+ wickets AND economy 7.5 or better
+  const battingA = avg >= 35;
+  const bowlingA = wkts >= 300 && eco <= 7.5;
+  if (experienced && (battingA || bowlingA)) return "Category A";
 
-  // --- Category B (does not meet Marquee or Category A) --------------------
+  // --- Category B (does not meet Superstar or Category A) ------------------
   return "Category B";
 }

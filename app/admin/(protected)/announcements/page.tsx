@@ -22,7 +22,7 @@ export default async function AdminAnnouncementsPage() {
     getSquadRecipients(),
   ]);
 
-  const fee = settings?.registration_fee ?? 3000;
+  const fee = settings?.registration_fee ?? 500;
   const smtpConfigured = Boolean(
     process.env.SMTP_USER && process.env.SMTP_PASSWORD,
   );
