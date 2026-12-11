@@ -833,14 +833,13 @@ init();
 </div>
 <script>
 /* Popup content is admin-managed (site_popups table). Fetch the live popup and
-   show it after a short delay; remember dismissal per popup id so it won't nag
-   on every visit. Fails silently when the API isn't served (static preview). */
+   show it after a short delay on EVERY homepage visit (no dismissal memory — it
+   reappears on every refresh / device). Fails silently when the API isn't
+   served (static preview). */
 (function(){
-  var KEY='lplPopupDismissed', currentId=null;
   var el=document.getElementById('lplPop');
   if(!el) return;
   function close(){
-    if(currentId){try{localStorage.setItem(KEY,currentId);}catch(e){}}
     el.classList.remove('show');
     setTimeout(function(){el.hidden=true;},350);
   }
@@ -855,8 +854,6 @@ init();
 
   fetch('/api/popup').then(function(r){return r.ok?r.json():null;}).then(function(d){
     if(!d||!d.id||!d.title) return;
-    currentId=d.id;
-    try{ if(localStorage.getItem(KEY)===d.id) return; }catch(e){}
     if(d.badge){var b=document.getElementById('lplPopBadge');document.getElementById('lplPopBadgeText').textContent=d.badge;b.hidden=false;}
     document.getElementById('lplPopTitle').textContent=d.title;
     if(d.body){var bd=document.getElementById('lplPopBody');bd.textContent=d.body;bd.hidden=false;}
@@ -873,7 +870,6 @@ init();
     var cta=document.getElementById('lplPopCta');
     document.getElementById('lplPopCtaText').textContent=d.cta_label||'Register now';
     cta.setAttribute('href',safeHref(d.cta_href));
-    cta.addEventListener('click',function(){try{localStorage.setItem(KEY,d.id);}catch(e){}});
     if(d.footnote){var f=document.getElementById('lplPopFoot');f.textContent=d.footnote;f.hidden=false;}
     setTimeout(open,1200);
   }).catch(function(){});
