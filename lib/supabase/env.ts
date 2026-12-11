@@ -6,8 +6,12 @@
  * clear, actionable error instead of letting the SDK construct a client against
  * `undefined` (which fails later with an opaque message).
  *
- * NEXT_PUBLIC_* vars are inlined into the browser bundle at build time, so this
- * check works in both server and client code.
+ * SERVER-ONLY. This reads `process.env[name]` *dynamically*, which Next.js
+ * cannot inline into the browser bundle — in the browser it resolves to
+ * `undefined` and throws. Server code (Server Components, Route Handlers, Server
+ * Actions) reads the live runtime env, so it works there. For client/browser
+ * code, access `process.env.NEXT_PUBLIC_*` STATICALLY instead (see
+ * lib/supabase/client.ts) so the compiler bakes the value into the bundle.
  */
 export function requireEnv(name: string): string {
   const v = process.env[name];
