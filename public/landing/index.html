@@ -794,5 +794,90 @@ requestAnimationFrame(frame);
 init();
 }
 </script>
+
+<!-- ===== Site popup — admin-managed at /admin/popup, fetched from /api/popup ===== -->
+<style>
+#lplPop{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(42,18,16,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .35s ease}
+#lplPop.show{display:flex;opacity:1}
+#lplPop .pop{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--card,#fffcf6);border-radius:26px;padding:clamp(28px,4.5vw,46px);box-shadow:0 30px 80px rgba(42,18,16,.38);transform:translateY(16px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#lplPop.show .pop{transform:none}
+#lplPop .x{position:absolute;top:16px;right:16px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(122,15,22,.08);color:var(--soft,#5c4840);font-size:19px;line-height:1;cursor:pointer;transition:background .2s}
+#lplPop .x:hover{background:rgba(122,15,22,.18)}
+#lplPop .wrap{text-align:center}
+#lplPop .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:rgba(171,20,11,.08);color:var(--red,#ab140b);font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+#lplPop .badge svg{width:14px;height:14px}
+#lplPop h3{font-family:"Fraunces",Georgia,serif;font-weight:600;color:var(--ink,#2a1210);font-size:clamp(28px,5vw,42px);line-height:1.05;margin:18px 0 0;text-transform:uppercase;letter-spacing:-.01em}
+#lplPop .body{color:var(--soft,#5c4840);font-size:15.5px;line-height:1.5;margin:14px auto 0;max-width:42ch}
+#lplPop .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+#lplPop .tile{border:1px solid var(--line,rgba(122,15,22,.14));border-radius:14px;padding:16px 8px;background:#fff8ea}
+#lplPop .tile b{display:block;font-family:"Fraunces",Georgia,serif;color:var(--red,#ab140b);font-size:22px;line-height:1}
+#lplPop .tile span{display:block;margin-top:6px;font-family:"Space Mono",monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut,#8c766d)}
+#lplPop .cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:18px;border-radius:16px;background:var(--red,#ab140b);color:#fff;font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:19px;text-transform:uppercase;letter-spacing:.02em;text-decoration:none;box-shadow:0 12px 30px rgba(171,20,11,.35);transition:transform .2s,box-shadow .2s}
+#lplPop .cta:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(171,20,11,.45)}
+#lplPop .foot{margin:16px auto 0;color:var(--mut,#8c766d);font-size:12.5px;line-height:1.45;max-width:46ch}
+@media (max-width:460px){#lplPop .tiles{grid-template-columns:1fr;gap:8px}#lplPop .tile{display:flex;align-items:baseline;gap:10px;justify-content:center}#lplPop .tile b,#lplPop .tile span{margin:0}}
+@media (prefers-reduced-motion:reduce){#lplPop,#lplPop .pop{transition:none}}
+</style>
+<div id="lplPop" role="dialog" aria-modal="true" aria-labelledby="lplPopTitle" hidden>
+  <div class="pop">
+    <button class="x" type="button" aria-label="Close">&times;</button>
+    <div class="wrap">
+      <span class="badge" id="lplPopBadge" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l7 3v6c0 4.5-3 8.2-7 9-4-0.8-7-4.5-7-9V5z"/><path d="M9 12l2 2 4-4"/></svg><span id="lplPopBadgeText"></span></span>
+      <h3 id="lplPopTitle"></h3>
+      <p class="body" id="lplPopBody" hidden></p>
+      <div class="tiles" id="lplPopTiles" hidden></div>
+      <a class="cta" id="lplPopCta" href="/register"><span id="lplPopCtaText">Register now</span><span aria-hidden="true">&rarr;</span></a>
+      <p class="foot" id="lplPopFoot" hidden></p>
+    </div>
+  </div>
+</div>
+<script>
+/* Popup content is admin-managed (site_popups table). Fetch the live popup and
+   show it after a short delay; remember dismissal per popup id so it won't nag
+   on every visit. Fails silently when the API isn't served (static preview). */
+(function(){
+  var KEY='lplPopupDismissed', currentId=null;
+  var el=document.getElementById('lplPop');
+  if(!el) return;
+  function close(){
+    if(currentId){try{localStorage.setItem(KEY,currentId);}catch(e){}}
+    el.classList.remove('show');
+    setTimeout(function(){el.hidden=true;},350);
+  }
+  function open(){
+    el.hidden=false;
+    requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('show');});});
+  }
+  function safeHref(h){return (typeof h==='string' && /^(https?:\/\/|\/)/.test(h)) ? h : '/register';}
+  el.querySelector('.x').addEventListener('click',close);
+  el.addEventListener('click',function(e){if(e.target===el)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&el.classList.contains('show'))close();});
+
+  fetch('/api/popup').then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(!d||!d.id||!d.title) return;
+    currentId=d.id;
+    try{ if(localStorage.getItem(KEY)===d.id) return; }catch(e){}
+    if(d.badge){var b=document.getElementById('lplPopBadge');document.getElementById('lplPopBadgeText').textContent=d.badge;b.hidden=false;}
+    document.getElementById('lplPopTitle').textContent=d.title;
+    if(d.body){var bd=document.getElementById('lplPopBody');bd.textContent=d.body;bd.hidden=false;}
+    var stats=(d.stats||[]).filter(function(s){return s&&(s.value||s.label);});
+    if(stats.length){
+      var t=document.getElementById('lplPopTiles');
+      t.innerHTML=stats.map(function(){return '<div class="tile"><b></b><span></span></div>';}).join('');
+      t.querySelectorAll('.tile').forEach(function(tile,i){
+        tile.querySelector('b').textContent=stats[i].value||'';
+        tile.querySelector('span').textContent=stats[i].label||'';
+      });
+      t.hidden=false;
+    }
+    var cta=document.getElementById('lplPopCta');
+    document.getElementById('lplPopCtaText').textContent=d.cta_label||'Register now';
+    cta.setAttribute('href',safeHref(d.cta_href));
+    cta.addEventListener('click',function(){try{localStorage.setItem(KEY,d.id);}catch(e){}});
+    if(d.footnote){var f=document.getElementById('lplPopFoot');f.textContent=d.footnote;f.hidden=false;}
+    setTimeout(open,1200);
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>

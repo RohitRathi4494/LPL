@@ -35,6 +35,7 @@ const adminNav: AdminNavGroup[] = [
       { label: "Fixtures", href: "/admin/fixtures" },
       { label: "Scoring", href: "/admin/scoring", soon: true },
       { label: "Social Links", href: "/admin/settings" },
+      { label: "Website Popup", href: "/admin/popup" },
     ],
   },
 ];

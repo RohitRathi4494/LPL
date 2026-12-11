@@ -761,6 +761,54 @@ export type Database = {
         }
         Relationships: []
       }
+      site_popups: {
+        Row: {
+          id: string
+          title: string
+          badge: string | null
+          body: string | null
+          stats: Json
+          cta_label: string
+          cta_href: string
+          footnote: string | null
+          enabled: boolean
+          starts_at: string | null
+          ends_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          title: string
+          badge?: string | null
+          body?: string | null
+          stats?: Json
+          cta_label?: string
+          cta_href?: string
+          footnote?: string | null
+          enabled?: boolean
+          starts_at?: string | null
+          ends_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          title?: string
+          badge?: string | null
+          body?: string | null
+          stats?: Json
+          cta_label?: string
+          cta_href?: string
+          footnote?: string | null
+          enabled?: boolean
+          starts_at?: string | null
+          ends_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       matches: {
         Row: {
           franchise_a_id: string
