@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { Check, Loader2, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import type { Database } from "@/lib/database.types";
+import { POPUP_TOKENS } from "@/lib/popup/tokens";
 import {
   savePopup,
   togglePopup,
@@ -172,6 +173,23 @@ export function PopupManager({ popups }: { popups: Popup[] }) {
             className={field}
           />
         </div>
+
+        <details className="rounded-sm border border-dashed border-border bg-background/50 px-3 py-2">
+          <summary className="cursor-pointer text-xs text-muted-foreground">
+            Live placeholders — type these anywhere (tiles, body, footnote) to
+            show current numbers from league settings
+          </summary>
+          <ul className="mt-2 flex flex-col gap-1">
+            {POPUP_TOKENS.map((t) => (
+              <li key={t.token} className="text-xs text-muted-foreground">
+                <code className="rounded bg-muted px-1 py-0.5 text-foreground">
+                  {t.token}
+                </code>{" "}
+                — {t.description}
+              </li>
+            ))}
+          </ul>
+        </details>
 
         <div className="flex flex-col gap-2">
           <span className={label}>Stat tiles (up to 3 — leave blank to hide)</span>

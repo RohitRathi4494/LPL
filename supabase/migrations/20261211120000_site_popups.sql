@@ -74,10 +74,10 @@ insert into public.site_popups (title, badge, body, stats, cta_label, cta_href, 
 select
   'Register for the player auction',
   'Season 1 · Registration live',
-  'LiveSport Premier League — a franchise corporate cricket league. Players aged 28+ register for the live player auction. 12 teams, 3 pools, playing-12 format.',
-  '[{"value":"₹500","label":"To register"},{"value":"₹2,500","label":"Only if selected"},{"value":"28+","label":"Eligibility age"}]'::jsonb,
+  'LiveSport Premier League — a franchise corporate cricket league. Players aged {{min_age}}+ register for the live player auction. 12 teams, 3 pools, playing-12 format.',
+  '[{"value":"{{registration_fee}}","label":"To register"},{"value":"{{selection_fee}}","label":"Only if selected"},{"value":"{{min_age_plus}}","label":"Eligibility age"}]'::jsonb,
   'Register now',
   '/register',
-  'Open to working professionals aged 28+ (as on 1 Dec 2026). A CricHeroes profile link is required at registration.',
+  'Open to working professionals aged {{min_age}}+ (as on {{age_as_of}}). A CricHeroes profile link is required at registration.',
   true
 where not exists (select 1 from public.site_popups);
