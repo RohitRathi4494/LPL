@@ -49,11 +49,16 @@ nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap
 .logo img{width:46px;height:auto;display:block}
 nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0}
 nav ul a{text-decoration:none;font-weight:500;color:#f6e6e8}nav ul a:hover{color:var(--gold)}
+.navlive{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;font:700 11px "Space Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:#ab140b;background:rgba(171,20,11,.08);box-shadow:inset 0 0 0 1px rgba(171,20,11,.35);animation:navglow 1.8s ease-in-out infinite;white-space:nowrap}
+.navlive i{width:7px;height:7px;border-radius:50%;background:#e0202e;box-shadow:0 0 8px #e0202e;animation:pulse 1.2s infinite}
+@keyframes navglow{0%,100%{box-shadow:inset 0 0 0 1px rgba(171,20,11,.35),0 0 0 rgba(224,32,46,0)}50%{box-shadow:inset 0 0 0 1px rgba(224,32,46,.6),0 0 14px rgba(224,32,46,.45);color:#ff2d1e}}
 @media(max-width:860px){nav ul{display:none}nav .btn{margin-left:auto;min-height:44px;padding:0 16px}}
+@media(max-width:480px){.navlive{font-size:10px;padding:3px 9px}}
 </style>
 <nav>
   <a class="logo" href="#top"><img src="/landing/logo.png" alt="">LPL</a>
-  <ul><li><a href="#format">Format</a></li><li><a href="#players">Players</a></li><li><a href="#auction">Rules</a></li><li><a href="#franchises">Franchises</a></li><li><a href="#founders">Founders</a></li><li><a href="#awards">Prizes</a></li></ul>
+  <span class="navlive"><i></i>Registration Live</span>
+  <ul><li><a href="#roadmap">Roadmap</a></li><li><a href="#awards">Awards</a></li><li><a href="#whoregister">Eligibility</a></li><li><a href="#players">Auction</a></li><li><a href="#sponsors">Sponsors</a></li><li><a href="#franchises">Franchises</a></li></ul>
   <a class="btn p" href="/register">Register</a>
 </nav>
 
@@ -84,12 +89,6 @@ header,section,footer{position:relative;z-index:1}
 </style>
 <header class="hero" id="top">
   <div id="six" aria-hidden="true">SIX!</div>
-  <aside class="hud">
-    <div class="live"><i></i>Ball tracking</div>
-    <div class="l" id="hl">Delivery speed</div>
-    <div class="v" id="hv">138.6 km/h</div>
-    <button id="replay" type="button">Replay the shot</button>
-  </aside>
   <div class="hcopy">
     <img class="crest" src="/landing/logo.png" alt="Livesport Premier League Season 1 crest">
     <p class="kick">Season 1 · Corporate cricket for players 28+</p>
@@ -107,52 +106,37 @@ header,section,footer{position:relative;z-index:1}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="stats" aria-label="Season 1 at a glance">
-  <div><b>12</b><span>teams in 3 pools</span></div>
-  <div><b>400+</b><span>corporate players in the auction</span></div>
-  <div><b class="gd">₹1,00,000</b><span>winner's cash prize</span></div>
-  <div><b>2</b><span>months, start to final</span></div>
+  <div><b class="gd price">₹1,50,000</b><span>total prize pool</span></div>
+  <div><b class="sw">Newspaper</b><span>coverage in the dailies</span></div>
+  <div><b class="sw">Live on YouTube</b><span>every match broadcast</span></div>
+  <div><b class="sw">Social media</b><span>coverage across platforms</span></div>
 </section>
 
 <style>
-.flow{display:grid;grid-template-columns:minmax(0,2.2fr) auto minmax(0,1fr);gap:20px;align-items:center}
-.pools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.pool{padding:18px}.pool h3{font-size:22px;color:var(--gold);margin-bottom:10px}
-.slot{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-top:8px;border-radius:10px;background:rgba(255,255,255,.05);font-weight:500}
-.slot i{width:10px;height:10px;border-radius:50%;background:var(--mut)}
-.slot.q i{background:var(--gold)}.slot.t i{background:none;box-shadow:inset 0 0 0 2px var(--gold)}
-.arrow{font:800 40px "Barlow Condensed",sans-serif;color:var(--gold)}
-.ko{display:grid;gap:10px}
-.ko div{padding:14px 18px;border-radius:14px;background:linear-gradient(90deg,var(--card),#5c1424)}
-.ko b{display:block;font:800 26px "Barlow Condensed",sans-serif}.ko span{color:var(--mut);font-size:15px}
-.ko .f{background:linear-gradient(90deg,#3a2c05,#6b4f00);box-shadow:inset 0 0 0 1px var(--gold)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;color:var(--mut);font-size:15px}
-.legend span{display:flex;align-items:center;gap:8px}
-.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
-.rules .card{padding:22px}.rules b{display:block;font:800 40px/1 "Barlow Condensed",sans-serif;color:var(--gold);margin-bottom:6px}
-.rules p{margin:0;color:#f3dde0}
-@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);justify-self:center}.rules{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.pools{grid-template-columns:minmax(0,1fr)}}
+.rmap{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:44px}
+.rmap::before{content:"";position:absolute;top:11px;left:0;right:0;height:2px;background:var(--line)}
+.rm-step{position:relative;padding-top:34px}
+.rm-step .dot{position:absolute;top:1px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line)}
+.rm-step.on .dot{background:var(--red);box-shadow:inset 0 0 0 2px var(--red),0 0 0 5px rgba(171,20,11,.15)}
+.rm-step .ph{font:700 11px "Space Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--mut);margin-bottom:8px}
+.rm-step.on .ph{color:var(--red)}
+.rm-step h3{font-size:23px;margin-bottom:8px}
+.rm-step p{margin:0;color:var(--soft);font-size:15px}
+.rm-step .go{display:inline-block;margin-top:12px;font-weight:600;color:var(--red);text-decoration:none}
+.rm-step .go:hover{text-decoration:underline}
+@media(max-width:820px){.rmap{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:28px}.rmap::before{left:10px;right:auto;top:6px;bottom:6px;width:2px;height:auto}.rm-step{padding-top:0;padding-left:42px}.rm-step .dot{left:0;top:1px}}
 </style>
 <section class="stage" id="ground" aria-label="The ground">
   <div class="wrap"><h2>12 teams.<br><em>3 pools.</em><br>1 ground.</h2><p>Every franchise plays 3 league matches in its pool. The best eight fight on to the quarter-finals.</p></div>
 </section>
-<section class="band" id="format">
+<section class="band" id="roadmap">
   <div class="wrap">
-    <div class="head"><h2>Tournament format</h2><p>Every team plays 3 league matches in its pool. Eight teams go through to the quarter-finals.</p></div>
-    <div class="flow">
-      <div class="pools" id="pools"></div>
-      <div class="arrow" aria-hidden="true">→</div>
-      <div class="ko">
-        <div><b>Quarter-finals</b><span>8 teams</span></div>
-        <div><b>Semi-finals</b><span>4 teams</span></div>
-        <div class="f"><b>Final</b><span>Winner and runner-up trophies</span></div>
-      </div>
-    </div>
-    <div class="legend"><span><i class="dot" style="width:10px;height:10px;border-radius:50%;background:var(--gold)"></i>Top 2 in each pool qualify</span><span><i style="width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--gold)"></i>2 best third-placed teams also qualify</span></div>
-    <div class="rules">
-      <div class="card"><b>28+</b><p>Players must be at least 28 years old as on 1 December 2026 to register.</p></div>
-      <div class="card"><b>4 of 12</b><p>A maximum of 4 players aged 28 to 35 are allowed in a squad's playing 12.</p></div>
-      <div class="card"><b>35+</b><p>Every other player in the playing 12 must be above 35.</p></div>
+    <div class="head"><h2>Season roadmap</h2><p>From registration to the first ball — here's how Season 1 comes together.</p></div>
+    <div class="rmap">
+      <div class="rm-step on"><div class="dot"></div><div class="ph">Live now</div><h3>Player registration</h3><p>Register to enter the Season 1 player pool and get listed in the live auction.</p><a class="go" href="/register">Register →</a></div>
+      <div class="rm-step"><div class="dot"></div><div class="ph">Next up</div><h3>Auction</h3><p>All 12 franchises gather for the live player auction to pick their squads.</p></div>
+      <div class="rm-step"><div class="dot"></div><div class="ph">Then</div><h3>Bidding &amp; selection</h3><p>Franchises bid within their purse and squad rules to finalise every team.</p></div>
+      <div class="rm-step"><div class="dot"></div><div class="ph">Finale</div><h3>Tournament kickoff</h3><p>Season 1 begins — league matches across the pools, knockouts and the final.</p></div>
     </div>
   </div>
 </section>
@@ -191,146 +175,45 @@ header,section,footer{position:relative;z-index:1}
 </section>
 
 <style>
-#auction{background:radial-gradient(90% 120% at 85% 0%,rgba(42,34,6,.55),transparent 55%),rgba(42,10,18,.8)}
-#auction h3{color:var(--gold);font-size:22px}
-#auction .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:4px}
-#auction .cat{padding:24px}
-#auction .cat .tier{font:800 24px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px}
-#auction .cat.ss .tier{color:var(--gold)}
-#auction .cat .amt{font:800 clamp(34px,4vw,48px)/1 "Barlow Condensed",sans-serif;margin:12px 0 4px}
-#auction .cat .amt small{font:500 15px/1 Barlow,sans-serif;color:var(--mut)}
-#auction .cat .step{color:var(--mut);font-size:15px}
-#auction .ceil{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:16px 22px;border-radius:14px;background:rgba(242,183,5,.1);box-shadow:inset 0 0 0 1px rgba(242,183,5,.4)}
-#auction .ceil b{font:800 30px "Barlow Condensed",sans-serif;color:var(--gold)}
-#auction .ceil span{color:#f3dde0}
-#auction .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
-#auction .cols .card{padding:24px}
-#auction .cols h3{margin-bottom:14px}
-#auction .playing{display:grid;gap:0;list-style:none;margin:0;padding:0}
-#auction .playing li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-weight:500}
-#auction .playing li:last-child{border-bottom:0}
-#auction .playing li span{color:var(--gold);font-weight:700;white-space:nowrap}
-#auction .elig{margin-top:16px;padding:24px}
-#auction .elig h3{margin-bottom:16px}
-#auction .elig .ticks{margin:0}
-#auction .clsf{overflow-x:auto;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-#auction table{width:100%;border-collapse:collapse;min-width:560px}
-#auction th,#auction td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
-#auction tbody tr:last-child td{border-bottom:0}
-#auction thead th{font:600 12px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);background:rgba(255,255,255,.04)}
-#auction tbody td{color:#f3dde0;font-size:15px}
-#auction tbody td:first-child{font:800 19px "Barlow Condensed",sans-serif;color:var(--ink);white-space:nowrap}
-#auction tbody td.ss{color:var(--gold)}
-#auction .chk{margin-top:16px;padding:24px}
-#auction .chk-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
-#auction .chk-grid label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
-#auction .chk-grid input{min-height:46px;padding:0 12px;border-radius:10px;border:0;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:var(--ink);font:500 15px Barlow,sans-serif}
-#auction .chk-grid input::placeholder{color:rgba(240,185,191,.5)}
-#auction .chk-grid input:focus{outline:2px solid var(--gold);outline-offset:1px}
-#auction .chk-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
-#auction .chk-out{font-size:15px;color:var(--mut)}
-#auction .chk-out.show{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-#auction .chk-out.show b{font:800 20px "Barlow Condensed",sans-serif;padding:5px 16px;border-radius:999px}
-#auction .chk-out.ss b{background:var(--gold);color:#1a1300}
-#auction .chk-out.a b{background:rgba(255,255,255,.14);color:var(--ink);box-shadow:inset 0 0 0 1px var(--gold)}
-#auction .chk-out.b b{background:rgba(255,255,255,.1);color:var(--ink)}
-#auction .chk-out span{color:#f3dde0}
-@media(max-width:900px){#auction .cats{grid-template-columns:minmax(0,1fr)}#auction .cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){#auction .chk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#whoregister .head{flex-direction:column;align-items:flex-start;gap:10px}
+#whoregister .head p{max-width:60ch}
+#whoregister .card{padding:clamp(24px,3vw,34px);max-width:880px;margin:0 auto}
+.sp-tier{margin-top:30px}.sp-tier:first-of-type{margin-top:8px}
+.sp-tier .lbl{font:700 12px "Space Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:#ffdca8;margin-bottom:14px}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.sp-card{padding:22px 24px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.sp-card b{font:600 23px "Fraunces","Georgia",serif;color:var(--ink);line-height:1.1}
+.sp-card span{font:600 11px "Space Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
 </style>
-<section class="band" id="auction">
+<section class="band" id="whoregister">
   <div class="wrap">
-    <div class="head"><h2>Auction rules</h2><p>How the live player auction works — categories, the playing 12, and the bidding limits every franchise plays by.</p></div>
-    <h3>Player categories</h3>
-    <p class="note" style="margin:6px 0 16px">Every player is placed in a category based on their CricHeroes stats — the highest they qualify for in either batting or bowling. Superstar and Category A need 250+ matches played.</p>
-    <div class="cats">
-      <article class="cat card ss">
-        <div class="tier">Superstar</div>
-        <ul class="crit">
-          <li><b>Batting</b>Average above 40 with 20,000+ career runs</li>
-          <li><b>Bowling</b>600+ wickets with economy under 7</li>
-        </ul>
-      </article>
-      <article class="cat card">
-        <div class="tier">Category A</div>
-        <ul class="crit">
-          <li><b>Batting</b>Average 35 or above</li>
-          <li><b>Bowling</b>300+ wickets with economy 7.5 or better</li>
-        </ul>
-      </article>
-      <article class="cat card">
-        <div class="tier">Category B</div>
-        <ul class="crit">
-          <li><b>Batting</b>Average below 35</li>
-          <li><b>Bowling</b>Does not meet Superstar or Category A</li>
-        </ul>
-      </article>
-    </div>
-    <div class="chk card">
-      <h3>Category checker</h3>
-      <p class="note" style="margin:6px 0 16px">Enter your CricHeroes career numbers for a quick guide to your likely category. The organisers confirm the final category from your profile.</p>
-      <div class="chk-grid">
-        <label>Matches played<input id="ck-m" type="number" min="0" inputmode="numeric" placeholder="e.g. 300"></label>
-        <label>Batting average<input id="ck-avg" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 42.5"></label>
-        <label>Career runs<input id="ck-runs" type="number" min="0" inputmode="numeric" placeholder="e.g. 21000"></label>
-        <label>Wickets taken<input id="ck-wkts" type="number" min="0" inputmode="numeric" placeholder="e.g. 320"></label>
-        <label>Economy<input id="ck-eco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 7.2"></label>
-      </div>
-      <div class="chk-actions"><button type="button" id="ck-go" class="btn y">Check my category</button><div id="ck-out" class="chk-out">Enter your stats and check.</div></div>
-    </div>
-    <div class="cols">
-      <article class="card">
-        <h3>The playing 12</h3>
-        <ul class="playing">
-          <li>Superstar players<span>3 max</span></li>
-          <li>Category A players<span>3 max</span></li>
-          <li>Category B players<span>6</span></li>
-          <li>Players aged 28 to 35<span>4 max</span></li>
-          <li>Every other player<span>Above 35</span></li>
-        </ul>
-      </article>
-      <article class="card">
-        <h3>Bidding limits</h3>
-        <ul class="ticks">
-          <li>A team can buy a maximum of 4 Superstar players and 4 Category A players.</li>
-          <li>Each franchise has a 2,00,000 purse, with a 50,000 top-up available if required.</li>
-          <li>A squad of at least 16 players is mandatory; a team can pick up to 20.</li>
-          <li>The auction runs on virtual purse currency — no real money changes hands in the bidding.</li>
-        </ul>
-      </article>
-    </div>
-    <article class="card elig">
-      <h3>Player eligibility</h3>
+    <div class="head"><h2>Who can register</h2><p>LPL is for corporate cricketers. Make sure you meet every point below before you register.</p></div>
+    <article class="card">
       <ul class="ticks">
         <li>Open to players aged 28 or above as on 1 December 2026.</li>
         <li>A LinkedIn profile is mandatory for every player.</li>
         <li>₹500 non-refundable registration fee on the portal; ₹2,500 payable to the organisers if you're picked in the auction.</li>
         <li class="x">No professional players, non-working professionals, or shopkeepers are allowed.</li>
+        <li class="x">Any player who has played a BCCI-affiliated tournament is not allowed.</li>
+        <li class="x">The 10-year rule applies — you must not have played competitive or affiliated cricket within the last 10 years.</li>
         <li class="x">Any false details found during scrutiny mean the player cannot take part in the tournament.</li>
       </ul>
     </article>
   </div>
 </section>
-<script>
-// Category checker — mirrors lib/categorization.ts (keep the two in sync).
-(function(){
- var $=function(id){return document.getElementById(id)},btn=$('ck-go');
- if(!btn)return;
- var val=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:NaN};
- btn.addEventListener('click',function(){
-  var m=val('ck-m'),avg=val('ck-avg'),runs=val('ck-runs'),wkts=val('ck-wkts'),eco=val('ck-eco'),out=$('ck-out');
-  if([m,avg,runs,wkts,eco].every(isNaN)){out.className='chk-out';out.textContent='Enter at least one stat above, then check.';return}
-  var exp=m>=250,cat,why,cls;
-  var batSS=avg>40&&runs>=20000,bowlSS=wkts>=600&&eco<7;
-  var batA=avg>=35,bowlA=wkts>=300&&eco<=7.5;
-  if(exp&&(batSS||bowlSS)){cat='Superstar';cls='ss';why=batSS?'You meet the batting criteria — average above 40 with 20,000+ runs.':'You meet the bowling criteria — 600+ wickets with economy under 7.'}
-  else if(exp&&(batA||bowlA)){cat='Category A';cls='a';why=batA?'You meet the batting criteria — average 35 or above.':'You meet the bowling criteria — 300+ wickets with economy 7.5 or better.'}
-  else{cat='Category B';cls='b';why=exp?'You don\'t yet meet the Superstar or Category A thresholds.':'Superstar and Category A need 250+ matches played.'}
-  out.className='chk-out show '+cls;
-  out.innerHTML='<b>'+cat+'</b><span>'+why+'</span>';
- });
-})();
-</script>
+<section class="band" id="sponsors">
+  <div class="wrap">
+    <div class="head"><h2>Our sponsors</h2><p>Season 1 partners — to be announced soon.</p></div>
+    <div class="sp-grid">
+      <article class="card sp-card"><b>Sponsor 1</b><span>Coming soon</span></article>
+      <article class="card sp-card"><b>Sponsor 2</b><span>Coming soon</span></article>
+      <article class="card sp-card"><b>Sponsor 3</b><span>Coming soon</span></article>
+      <article class="card sp-card"><b>Sponsor 4</b><span>Coming soon</span></article>
+      <article class="card sp-card"><b>Sponsor 5</b><span>Coming soon</span></article>
+      <article class="card sp-card"><b>Sponsor 6</b><span>Coming soon</span></article>
+    </div>
+  </div>
+</section>
 
 <style>
 .frs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.2vw,16px);perspective:1000px}
@@ -371,10 +254,10 @@ header,section,footer{position:relative;z-index:1}
     <div class="head"><h2>The people behind LPL</h2><p>The LiveSport Premier League was founded to bring the excitement, structure and spectacle of professional cricket to working professionals — a place for corporate cricketers to compete, connect and build a lasting community.</p></div>
     <div class="founders">
       <article class="fcard card">
-        <!-- Drop a portrait into public/founders/ and replace the monogram below with: <div class="ph"><img src="/founders/himanshu.jpg" alt="Himanshu Bhardwaj"></div> -->
-        <div class="ph"><b>HB</b></div>
+        <!-- Drop a portrait into public/founders/ and replace the monogram below with: <div class="ph"><img src="/founders/rajiv.jpg" alt="Rajiv Bose"></div> -->
+        <div class="ph"><b>RB</b></div>
         <div>
-          <h3>Himanshu Bhardwaj</h3>
+          <h3>Rajiv Bose</h3>
           <div class="role">Co-Founder &amp; Commissioner, LPL</div>
           <p>For me, the LiveSport Premier League is much more than a cricket tournament. It is an opportunity to bring professionals, entrepreneurs and corporate leaders together through the spirit of sport — creating meaningful connections, lasting friendships and a shared sense of achievement.</p>
           <p>I look forward to welcoming every franchise and player to LPL Season 1, and to building a league that grows stronger with every season.</p>
@@ -424,12 +307,9 @@ header,section,footer{position:relative;z-index:1}
 @media(max-width:820px){.aw{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.ind li{grid-template-columns:minmax(0,1fr);gap:2px}.ind li span{text-align:left}}
 </style>
-<section class="stage" id="trophy" aria-label="The trophy">
-  <div class="wrap"><h2>One trophy.<br><em>₹1,00,000</em><br>for the champions.</h2><p>The runners-up take home ₹50,000. Every match has its own awards for the best performers.</p></div>
-</section>
 <section class="band" id="awards">
   <div class="wrap">
-    <div class="head"><h2>Prizes and awards</h2><p>Trophies and prizes go to the best performers in every match, plus these season honours.</p></div>
+    <div class="head"><h2>Awards &amp; recognitions</h2><p>Trophies and prizes go to the best performers in every match, plus these season honours.</p></div>
     <div class="aw">
       <div class="purse">
         <div class="card" style="box-shadow:inset 0 0 0 1px var(--gold)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="#f2b705"/><path d="M18 12H9v4a10 10 0 0 0 10 10M46 12h9v4a10 10 0 0 1-10 10" fill="none" stroke="#f2b705" stroke-width="3"/><rect x="28" y="36" width="8" height="10" fill="#d9a000"/><rect x="20" y="46" width="24" height="8" rx="2" fill="#f2b705"/></svg><div><b class="price">₹1,00,000</b><span>Winners: cash prize and trophy</span></div></div>
@@ -460,18 +340,46 @@ header,section,footer{position:relative;z-index:1}
 </section>
 
 <style>
-footer{padding:36px max(5vw,16px);border-top:1px solid var(--line);color:var(--mut);background:rgba(23,5,10,.95)}
-footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
-footer .logo{color:var(--ink)}footer .logo img{width:56px}
-footer a{text-decoration:none}footer a:hover{color:var(--gold)}
+footer a{text-decoration:none}
+.ft-main{max-width:1180px;margin:0 auto;padding:clamp(44px,6vw,76px) max(6vw,20px) 32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:22px}
+.ft-main .logo{font:600 25px "Fraunces","Georgia",serif;gap:12px}
+.ft-main .logo img{width:52px;height:auto}
+.ft-tag{margin:0;color:#e9bdb6;font-size:15px;max-width:44ch}
+.ft-social{display:flex;gap:14px}
+.ft-social .soc{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:background .2s,transform .2s,box-shadow .2s}
+.ft-social .soc:hover{background:#e0202e;transform:translateY(-2px);box-shadow:inset 0 0 0 1px #e0202e}
+.ft-social .soc svg{width:20px;height:20px}
+.ft-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;font:600 12.5px "Inter",sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.ft-links a{color:#f0cfc9}.ft-links a:hover{color:#fff}
+.ft-bar{border-top:1px solid rgba(255,255,255,.12);padding:18px max(6vw,20px);text-align:center;font:600 11px "Space Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.09em;color:#d49a93}
+.ft-bar .pby{color:#fff;text-decoration:underline;text-underline-offset:3px}.ft-bar .pby:hover{color:#ffdca8}
 </style>
 <footer>
-  <div class="wrap">
+  <div class="ft-main">
     <a class="logo" href="#top"><img src="/landing/logo.png" alt="">Livesport Premier League</a>
-    <div style="display:flex;flex-wrap:wrap;gap:18px"><a href="#format">Format</a><a href="#players">Players</a><a href="#auction">Rules</a><a href="#franchises">Franchises</a><a href="#founders">Founders</a><a href="#awards">Prizes</a><a href="/register">Register</a></div>
-    <span>© 2026 Livesport Premier League · Season 1</span>
+    <p class="ft-tag">Corporate cricket, run like the big leagues — register, get picked in the auction, and play Season 1.</p>
+    <div class="ft-social" id="ftSocial">
+      <a class="soc" data-soc="instagram" href="#" target="_blank" rel="noopener noreferrer" aria-label="LPL on Instagram" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a>
+      <a class="soc" data-soc="youtube" href="#" target="_blank" rel="noopener noreferrer" aria-label="LPL on YouTube" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg></a>
+    </div>
+    <nav class="ft-links"><a href="#roadmap">Roadmap</a><a href="#awards">Awards</a><a href="#whoregister">Eligibility</a><a href="#players">Auction</a><a href="#sponsors">Sponsors</a><a href="#franchises">Franchises</a><a href="#founders">Team</a><a href="/register">Register</a></nav>
   </div>
+  <div class="ft-bar">© 2026 Livesport Premier League · Presented by <span class="pby" id="ftPresent">Urban Sports Studio</span></div>
 </footer>
+<script>
+/* Social links are admin-configurable (league_settings). Fetch them and reveal
+   only the icons that have a URL set. Fails silently when the API isn't served
+   (e.g. static preview), leaving the icons hidden. */
+(function(){
+  fetch('/api/social').then(r=>r.ok?r.json():null).then(d=>{
+    if(!d)return;
+    document.querySelectorAll('#ftSocial .soc').forEach(a=>{
+      const u=d[a.dataset.soc];
+      if(u){a.href=u;a.hidden=false;}
+    });
+  }).catch(()=>{});
+})();
+</script>
 
 <style>
 /* ===================================================================
@@ -527,6 +435,7 @@ h1,h2,h3{font-family:"Fraunces","Georgia",serif;font-weight:600;letter-spacing:-
 .stats{background:var(--line);border-block:1px solid var(--line)}
 .stats div{background:#fffaf0;padding:30px max(3vw,18px);overflow:hidden}
 .stats b{font-size:clamp(26px,3.4vw,42px)}
+.stats b.sw{white-space:normal;font-size:clamp(22px,2.7vw,34px);line-height:1.08}
 .stage{min-height:auto;display:block;background:var(--bg);padding:clamp(64px,9vw,120px) max(6vw,20px)}
 .stage::before{display:none}
 .stage h2{color:var(--red-deep);text-shadow:none}.stage p{color:var(--soft);text-shadow:none}
@@ -536,13 +445,17 @@ h1,h2,h3{font-family:"Fraunces","Georgia",serif;font-weight:600;letter-spacing:-
 #awards{background:radial-gradient(90% 120% at 15% 0%,rgba(171,20,11,.06),transparent 55%),#fff8ea}
 
 /* ---- alternating DEEP-RED sections (light text; cream cards sit on top) ---- */
-#ground,#players,#franchises,#trophy,#register{background:#a7140c}
-#ground h2,#trophy h2,#players h2,#franchises h2,#register h2{color:#fff!important}
-#ground h2 em,#trophy h2 em,#register h2 span{color:#ffdca8!important}
-#ground p,#trophy p,#players .head p,#franchises .head p,#register p{color:rgba(255,239,233,.92)!important}
+#ground,#whoregister,#sponsors,#franchises,#register{background:#a7140c}
+#ground h2,#whoregister h2,#sponsors h2,#franchises h2,#register h2{color:#fff!important}
+#ground h2 em,#register h2 span{color:#ffdca8!important}
+#ground p,#whoregister .head p,#sponsors .head p,#franchises .head p,#register p{color:rgba(255,239,233,.92)!important}
 #register .btn.p{background:#fff;color:var(--red)}#register .btn.p:hover{background:#ffe9e4}
-footer{background:#fff6e6;border-top:1px solid var(--line);color:var(--mut)}
-footer .logo{color:var(--red-deep)}
+
+/* ---- section re-ordering (DOM stays put; CSS order drives the layout) ---- */
+body{display:flex;flex-direction:column}
+#top{order:1}.stats{order:2}#ground{order:3}#roadmap{order:4}#awards{order:6}#whoregister{order:7}#players{order:8}#sponsors{order:9}#why{order:10}#franchises{order:11}#founders{order:12}#register{order:13}footer{order:14}
+footer{background:linear-gradient(180deg,#5c0a12,#3d060c);border-top:0;color:#f0cfc9;padding:0}
+footer .logo{color:#fff}
 
 /* nav: light, clean */
 nav{background:rgba(251,243,231,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -613,12 +526,11 @@ nav ul a{color:#4a332c;font-weight:500}nav ul a:hover{color:var(--red)}
 
 <script>
 {
-document.getElementById('pools').innerHTML=['A','B','C'].map(p=>`<div class="pool card"><h3>Pool ${p}</h3>${[1,2,3,4].map(n=>`<div class="slot ${n<3?'q':n==3?'t':''}"><i></i>Team ${p}${n}</div>`).join('')}</div>`).join('');
 const ic={home:'M3 11l9-7 9 7v9h-6v-6H9v6H3z',mic:'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',flag:'M5 21V4M5 4h11l-2 4 2 4H5',cam:'M3 7h4l2-3h6l2 3h4v12H3zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',food:'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 0-3 3-3 6s1 4 3 4v8',play:'M8 5v14l11-7z',share:'M18 8a3 3 0 1 0-2.8-4M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',news:'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5',trophy:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',music:'M9 18V5l10-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3zM19 16a3 3 0 1 1-3-3 3 3 0 0 1 3 3z'};
 const why=[['home','No home team','No home team enters the tournament, so every franchise starts equal.'],['star','Cheerleaders','At every match.'],['mic','Live commentary and music','Ball-by-ball commentary with music at the ground.'],['eye','2 DRS per innings','For each team, every innings.'],['flag','Third umpire','Close calls checked on video.'],['cam','Live streaming','Every match streamed and recorded.'],['play','Post-match highlights','Highlights of all matches.'],['share','Social media coverage','Across all major social platforms.'],['news','Newspaper coverage','In all the dailies.'],['food','Food and beverages','Served during matches.'],['trophy','Match awards','Trophies and prizes for the best performers in every match.'],['clock','Done in two months','The whole tournament ends within two months.']];
 const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 document.getElementById('whyGrid').innerHTML=why.map(w=>`<div class="card">${svg(ic[w[0]])}<div><b>${w[1]}</b><span>${w[2]}</span></div></div>`).join('');
-document.getElementById('indAwards').innerHTML=[['Player of the tournament','Complete kit'],['Batter of the tournament','English willow bat'],['Bowler of the tournament','Bowling spikes'],['Fielder of the tournament','Goodies'],['Wicketkeeper of the tournament','Keeping pads and gloves']].map(a=>`<li><b>${a[0]}</b><span>${a[1]}</span></li>`).join('');
+document.getElementById('indAwards').innerHTML=[['Player of the tournament','Complete kit'],['Batter of the tournament','English willow bat'],['Bowler of the tournament','Bowling spikes'],['Fielder of the tournament','Goodies'],['Wicketkeeper of the tournament','Keeping pads and gloves'],['Top performers, every match','Goodies & trophies in all matches']].map(a=>`<li><b>${a[0]}</b><span>${a[1]}</span></li>`).join('');
 document.getElementById('corp').innerHTML=['TCS','Accenture','Google','KEI Wires & Cables','Infosys','Genpact','HDFC Bank','ICICI Bank','IndusInd Bank'].map(c=>`<span>${c}</span>`).join('');
 const fine=matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
 // franchises: replace name and logo when they're announced (logo: an image file path, e.g. "logos/team1.png")
@@ -629,7 +541,7 @@ document.getElementById('frGrid').innerHTML=FRANCHISES.map((f,k)=>`<article clas
 void fine; // franchise-card 3D pointer-tilt removed for a calmer, premium feel (hover lift stays via CSS)
 // 3D section transitions: cards rise and tilt in; sections tip back into the page as they leave
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
- const sel='.stats div,.head,.pool,.ko div,.legend,.rules .card,.offer .card,#auction .cat,#auction .cols .card,#auction .elig,#auction .clsf,#auction .chk,.frc,.fcard,.why .card,.purse .card,.ind li,.corp,#register .wrap,.stage .wrap';
+ const sel='.stats div,.head,.rm-step,.offer .card,#whoregister .card,.sp-card,.frc,.fcard,.why .card,.purse .card,.ind li,.corp,#register .wrap,.stage .wrap';
  const els=[...document.querySelectorAll(sel)];
  els.forEach(el=>{const sib=[...el.parentElement.children].filter(c=>c.matches(sel));el.style.transitionDelay=Math.min(sib.indexOf(el),8)*70+'ms';el.classList.add('rv')});
  const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{rootMargin:'0px 0px -8% 0px',threshold:.12});
@@ -797,7 +709,7 @@ const st=s=>s<5.4?ease(sg2(s,1.7,2.15)):1-ease(sg2(s,5.4,6.6));
 const CP=pose(.2,1).clone(),BN=V(.02,.04,-4.3),VEL=V(-5,14,-27),TT=7.2;
 const K0=V(5.4,1.8,4.6),L0=V(-.4,1.0,-5),KC=V(2.5,1.3,1.3),K1=V(6.5,3.6,5.6);
 const animPos=K0.clone(),scPos=K0.clone(),scLook=L0.clone(),tP=V(0,0,0),tL=V(0,0,0);let heroW=1,offNow=-1;
-const WP=[['top',null],['ground',[V(0,88,24),V(0,0,-13)]],['format',[V(-34,46,14),V(0,0,-16)]],['players',[V(14,4.5,2),V(60,13,-36)]],['franchises',[V(-12,6,2),V(-62,15,-34)]],['why',[V(6,20,10),V(68,44,59)]],['trophy',[V(6.4,2.9,-2.4),V(-1.9,1.45,-7.4)]],['awards',[V(-5.2,2.9,-1.8),V(1.3,1.7,-7.9)]],['register',[V(-34,28,28),V(0,0,-9)]]].map(([id,p])=>({el:document.getElementById(id),p})).filter(w=>w.el);
+const WP=[['top',null],['ground',[V(0,88,24),V(0,0,-13)]],['awards',[V(-5.2,2.9,-1.8),V(1.3,1.7,-7.9)]],['players',[V(14,4.5,2),V(60,13,-36)]],['why',[V(6,20,10),V(68,44,59)]],['franchises',[V(-12,6,2),V(-62,15,-34)]],['register',[V(-34,28,28),V(0,0,-9)]]].map(([id,p])=>({el:document.getElementById(id),p})).filter(w=>w.el);
 let A=[];const anch=()=>{A=WP.map((w,i)=>i?w.el.offsetTop+w.el.offsetHeight/2-innerHeight/2:0)};anch();addEventListener('load',anch);new ResizeObserver(anch).observe(document.body);
 const wOf=id=>{const k=WP.findIndex(w=>w.el.id===id);return k<0?0:Math.max(0,1-Math.abs(segPos-k))};let segPos=0;
 // Camera scroll-follow smoothing. The camera eases toward the scroll-driven
@@ -819,7 +731,7 @@ function cine(rdt){
 }
 const camPos=K0.clone(),lk=L0.clone(),hl=document.getElementById('hl'),hv=document.getElementById('hv'),six=document.getElementById('six');
 let s=0,hit=false,sixOn=false,px=0,py=0,flashT=0,lastBp=CP.clone(),txt='';
-const setH=(a,b)=>{if(a+b!==txt){txt=a+b;hl.textContent=a;hv.textContent=b}};
+const setH=(a,b)=>{if(!hl||!hv)return;if(a+b!==txt){txt=a+b;hl.textContent=a;hv.textContent=b}};
 function step(rdt){
  const dt=rdt*(s>2.12&&s<2.5?.18:1);s+=dt;
  if(s>TT){s=0;hit=false;sixOn=false;hist.length=0;six.classList.remove('on')}
@@ -873,7 +785,7 @@ function fit(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);if(
 fit();new ResizeObserver(()=>{fit();if(reduce)draw()}).observe(cv);
 let vis=true;
 addEventListener('pointermove',e=>{px=e.clientX/innerWidth*2-1;py=-(e.clientY/innerHeight*2-1)});
-document.getElementById('replay').addEventListener('click',()=>{s=0;hit=false;sixOn=false;hist.length=0;six.classList.remove('on');if(reduce)play=true});
+{const _rb=document.getElementById('replay');if(_rb)_rb.addEventListener('click',()=>{s=0;hit=false;sixOn=false;hist.length=0;six.classList.remove('on');if(reduce)play=true});}
 let last=performance.now(),play=!reduce;
 if(reduce){s=2.5;pose(th(2.6),1);camPos.copy(K0);for(let i=0;i<60;i++)step(0);draw();addEventListener('scroll',()=>{step(0);draw()},{passive:true})}
 function frame(now){requestAnimationFrame(frame);const rdt=Math.min(.05,(now-last)/1000);last=now;if(!vis||!play)return;step(rdt);draw();if(reduce&&s>TT-.1)play=false}

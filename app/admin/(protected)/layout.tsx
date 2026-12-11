@@ -34,6 +34,7 @@ const adminNav: AdminNavGroup[] = [
     children: [
       { label: "Fixtures", href: "/admin/fixtures" },
       { label: "Scoring", href: "/admin/scoring", soon: true },
+      { label: "Social Links", href: "/admin/settings" },
     ],
   },
 ];

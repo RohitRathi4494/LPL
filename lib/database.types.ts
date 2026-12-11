@@ -382,6 +382,7 @@ export type Database = {
           ground_lng: number | null
           ground_whatsapp: string | null
           youtube_channel_url: string | null
+          instagram_url: string | null
           hero_video_r2_key: string | null
           hero_poster_r2_key: string | null
           stat_clients: number | null
@@ -435,6 +436,7 @@ export type Database = {
           ground_lng?: number | null
           ground_whatsapp?: string | null
           youtube_channel_url?: string | null
+          instagram_url?: string | null
           hero_video_r2_key?: string | null
           hero_poster_r2_key?: string | null
           stat_clients?: number | null
@@ -488,6 +490,7 @@ export type Database = {
           ground_lng?: number | null
           ground_whatsapp?: string | null
           youtube_channel_url?: string | null
+          instagram_url?: string | null
           hero_video_r2_key?: string | null
           hero_poster_r2_key?: string | null
           stat_clients?: number | null
