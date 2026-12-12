@@ -16,6 +16,7 @@ import {
   computeAge,
   generateRegistrationCode,
   toTitleCase,
+  extractUrl,
 } from "@/lib/registration";
 import type { TablesInsert } from "@/lib/types";
 import { sendEmail } from "@/lib/email/send";
@@ -164,11 +165,12 @@ export async function submitRegistration(
 
   if (!photo_url) errors.photo_url = "Please upload a player photo.";
 
-  const cricheroes_url = normalizeUrl(cricheroesRaw);
+  // Players often paste a whole share message; pull the link out before validating.
+  const cricheroes_url = normalizeUrl(extractUrl(cricheroesRaw, "cricheroes"));
   if (!cricheroesRaw) errors.cricheroes_url = "A CricHeroes profile link is required.";
   else if (!cricheroes_url) errors.cricheroes_url = "Enter a valid link.";
 
-  const linkedin_url = normalizeUrl(linkedinRaw);
+  const linkedin_url = normalizeUrl(extractUrl(linkedinRaw, "linkedin"));
   if (!linkedinRaw) errors.linkedin_url = "A LinkedIn profile link is required.";
   else if (!linkedin_url) errors.linkedin_url = "Enter a valid LinkedIn URL.";
 

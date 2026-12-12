@@ -31,6 +31,7 @@ import {
   isValidIndianMobile,
   AUCTION_SELECTION_FEE,
   BANK_TRANSFER_DETAILS,
+  extractUrl,
   type StatKey,
 } from "@/lib/registration";
 import { PhotoUpload } from "@/components/site/photo-upload";
@@ -333,6 +334,31 @@ export function RegistrationForm({
       }
     };
 
+  // Profile-link fields: players often paste a whole share message. On paste,
+  // pull the link out and insert just that; also tidy up on blur as a fallback.
+  const pasteLink =
+    (key: "cricheroes_url" | "linkedin_url", host: string) =>
+    (e: React.ClipboardEvent<HTMLInputElement>) => {
+      const text = e.clipboardData.getData("text");
+      if (!text) return;
+      const url = extractUrl(text, host);
+      if (url && url !== text.trim()) {
+        e.preventDefault();
+        setValues((v) => ({ ...v, [key]: url }));
+        if (clientErrors[key]) {
+          setClientErrors((c) => { const n = { ...c }; delete n[key]; return n; });
+        }
+      }
+    };
+  const cleanLink =
+    (key: "cricheroes_url" | "linkedin_url", host: string) => () => {
+      setValues((v) => {
+        const cur = v[key];
+        const url = extractUrl(cur, host);
+        return url && url !== cur ? { ...v, [key]: url } : v;
+      });
+    };
+
   const toggleRoleInGroup = (groupRoles: readonly string[], role: string) => () => {
     setValues((v) => {
       const already = v.roles.includes(role);
@@ -608,8 +634,8 @@ export function RegistrationForm({
             <input id="work_email" type="email" inputMode="email" autoComplete="off" value={values.work_email} onChange={set("work_email")} className={fieldClass} placeholder="you@company.com" />
           </Field>
           <div className="sm:col-span-2">
-            <Field label="LinkedIn Profile Link" htmlFor="linkedin_url" required error={err("linkedin_url")}>
-              <input id="linkedin_url" autoComplete="off" value={values.linkedin_url} onChange={set("linkedin_url")} className={fieldClass} placeholder="linkedin.com/in/…" />
+            <Field label="LinkedIn Profile Link" htmlFor="linkedin_url" required error={err("linkedin_url")} hint="Paste the link or the whole share message — we'll pull out the link.">
+              <input id="linkedin_url" autoComplete="off" value={values.linkedin_url} onChange={set("linkedin_url")} onPaste={pasteLink("linkedin_url", "linkedin")} onBlur={cleanLink("linkedin_url", "linkedin")} className={fieldClass} placeholder="linkedin.com/in/…" />
             </Field>
           </div>
         </div>
@@ -618,8 +644,8 @@ export function RegistrationForm({
       {/* STEP 2 — Cricket */}
       {stepPanel(2, <>
         <h3 className="editorial-heading text-2xl text-navy-900">Your cricket</h3>
-        <Field label="CricHeroes Profile Link" htmlFor="cricheroes_url" required error={err("cricheroes_url")} hint="Selectors open this to assess your profile.">
-          <input id="cricheroes_url" value={values.cricheroes_url} onChange={set("cricheroes_url")} className={fieldClass} placeholder="cricheroes.com/player/…" />
+        <Field label="CricHeroes Profile Link" htmlFor="cricheroes_url" required error={err("cricheroes_url")} hint="Paste the link or the whole share message — we'll pull out the link. Selectors open this to assess your profile.">
+          <input id="cricheroes_url" value={values.cricheroes_url} onChange={set("cricheroes_url")} onPaste={pasteLink("cricheroes_url", "cricheroes")} onBlur={cleanLink("cricheroes_url", "cricheroes")} className={fieldClass} placeholder="cricheroes.com/player/…" />
         </Field>
         <div className="flex flex-col gap-3">
           <span className={labelClass}>Playing Role <span className="text-ball-red">*</span></span>

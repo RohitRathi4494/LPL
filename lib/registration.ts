@@ -155,6 +155,36 @@ export const BANK_TRANSFER_DETAILS = {
 } as const;
 
 /**
+ * Pull a single profile URL out of pasted text. Players often paste the whole
+ * share message (e.g. "Check out my profile https://cricheroes.com/… 🏏") rather
+ * than just the link; this extracts the link. When `host` is given (e.g.
+ * "cricheroes", "linkedin") a URL containing it is preferred over any other link
+ * in the message. Returns the trimmed original text when no URL is found, so the
+ * caller's own validation still runs.
+ */
+export function extractUrl(text: string, host?: string): string {
+  if (!text) return text;
+  const trimmed = text.trim();
+  // Candidate tokens: explicit http(s) links or bare domains, stopped at whitespace.
+  const matches = trimmed.match(
+    /(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s<>"']*)?/gi,
+  );
+  if (!matches) return trimmed;
+  // Strip trailing punctuation/emoji commonly stuck to the end of a pasted link.
+  const urls = matches
+    .map((u) => u.replace(/[)\]}>.,;:!?'"]+$/g, ""))
+    .filter((u) => /\.[a-z]{2,}/i.test(u));
+  if (urls.length === 0) return trimmed;
+  if (host) {
+    const h = host.toLowerCase();
+    const preferred = urls.find((u) => u.toLowerCase().includes(h));
+    if (preferred) return preferred;
+  }
+  // Otherwise prefer a link that carries a protocol, else the first candidate.
+  return urls.find((u) => /^https?:\/\//i.test(u)) ?? urls[0];
+}
+
+/**
  * Fee (₹) a player pays only if they are picked by a franchise in the auction.
  * This is separate from (and in addition to) the registration fee above.
  */
