@@ -128,10 +128,20 @@ export const DEFAULT_REGISTRATION_FEE = 500;
  * league_settings doesn't carry them. The admin-set `upi_id` / `upi_qr_url`
  * in league_settings always override these.
  */
-// TODO: set the real LPL collection UPI ID + QR (admin → league settings
-// override these at runtime via `upi_id` / `upi_qr_url`).
-export const DEFAULT_UPI_ID = "";
+export const DEFAULT_UPI_ID = "Pos.11444610@indus";
 export const DEFAULT_UPI_QR_URL = "/registration-upi-qr.jpeg";
+
+/**
+ * Bank account details for the LPL collection account (IndusInd Bank). Shown on
+ * the registration form as an alternative to UPI for players paying by NEFT/IMPS
+ * or bank transfer.
+ */
+export const BANK_TRANSFER_DETAILS = {
+  accountName: "Cricketers Gurukul",
+  accountNumber: "201035322312",
+  ifsc: "INDB0002017",
+  bank: "IndusInd Bank",
+} as const;
 
 /**
  * Fee (₹) a player pays only if they are picked by a franchise in the auction.

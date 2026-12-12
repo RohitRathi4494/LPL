@@ -29,6 +29,7 @@ import {
   computeAge,
   isValidIndianMobile,
   AUCTION_SELECTION_FEE,
+  BANK_TRANSFER_DETAILS,
   type StatKey,
 } from "@/lib/registration";
 import { PhotoUpload } from "@/components/site/photo-upload";
@@ -247,7 +248,7 @@ export function RegistrationForm({
   const [docSel, setDocSel] = useState({ aadhaar: false, payment: false });
   const [uploading, setUploading] = useState(false);
   const [confirmDuplicate, setConfirmDuplicate] = useState(false);
-  const [copied, setCopied] = useState<"upi" | "code" | null>(null);
+  const [copied, setCopied] = useState<"upi" | "code" | "account" | null>(null);
   const [draftLoaded, setDraftLoaded] = useState(false);
   // Client-side submit error (e.g. the on-submit private-doc upload failing),
   // surfaced so a failed submit is never a silent dead-end on the Review step.
@@ -443,7 +444,7 @@ export function RegistrationForm({
     submit(aKey, pKey, confirmDuplicate);
   }
 
-  async function copy(kind: "upi" | "code", text: string) {
+  async function copy(kind: "upi" | "code" | "account", text: string) {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(kind);
@@ -768,6 +769,38 @@ export function RegistrationForm({
                 </a>
               </div>
             )}
+          </div>
+
+          <div className="mt-4 border-t border-navy-900/10 pt-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className={labelClass}>Or pay by bank transfer (NEFT / IMPS)</span>
+              <button
+                type="button"
+                onClick={() => copy("account", BANK_TRANSFER_DETAILS.accountNumber)}
+                className="inline-flex items-center gap-1 rounded-md border border-navy-900/15 px-2 py-1 text-xs font-medium text-navy-700 hover:border-navy-700"
+              >
+                {copied === "account" ? <Check className="size-3" /> : <Copy className="size-3" />} {copied === "account" ? "Copied" : "Copy A/c no."}
+              </button>
+            </div>
+            <dl className="mt-2 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
+              <div className="flex justify-between gap-3 sm:block">
+                <dt className="text-muted-ink">Account name</dt>
+                <dd className="font-medium text-ink-900">{BANK_TRANSFER_DETAILS.accountName}</dd>
+              </div>
+              <div className="flex justify-between gap-3 sm:block">
+                <dt className="text-muted-ink">Account number</dt>
+                <dd className="font-mono font-medium text-ink-900">{BANK_TRANSFER_DETAILS.accountNumber}</dd>
+              </div>
+              <div className="flex justify-between gap-3 sm:block">
+                <dt className="text-muted-ink">IFSC</dt>
+                <dd className="font-mono font-medium text-ink-900">{BANK_TRANSFER_DETAILS.ifsc}</dd>
+              </div>
+              <div className="flex justify-between gap-3 sm:block">
+                <dt className="text-muted-ink">Bank</dt>
+                <dd className="font-medium text-ink-900">{BANK_TRANSFER_DETAILS.bank}</dd>
+              </div>
+            </dl>
+            <p className="mt-2 text-xs text-muted-ink">After paying by bank transfer, enter the transaction reference below as your UTR.</p>
           </div>
         </div>
 

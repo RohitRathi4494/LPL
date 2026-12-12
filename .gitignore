@@ -63,3 +63,6 @@ next-env.d.ts
 
 # Local MCP server config (agent tooling, not part of the app)
 .mcp.json
+
+# Raw payment QR source (served copy lives in public/registration-upi-qr.jpeg)
+/LPL QR.jpeg
