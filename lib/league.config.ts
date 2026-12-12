@@ -161,9 +161,9 @@ export const leagueConfig: LeagueConfig = {
     city: "",
     full: "The Arena",
   },
-  // TODO (placeholder domain): canonical production domain. Replace with the real
-  // LPL domain and keep in sync with the Vercel Production domain + NEXT_PUBLIC_SITE_URL.
-  prodSiteUrl: "https://www.livesportpremierleague.in",
+  // Canonical production domain (apex, no www). Keep in sync with the Vercel
+  // Production primary domain + the NEXT_PUBLIC_SITE_URL env var.
+  prodSiteUrl: "https://livesportpremierleague.com",
   registrationCodePrefix: "LPL1",
   contactEmail: "livesportpremierleague@gmail.com",
   contacts: [

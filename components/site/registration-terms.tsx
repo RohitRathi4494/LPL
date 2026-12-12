@@ -400,7 +400,7 @@ const TERMS_SECTIONS: Section[] = [
           "Email — livesportpremierleague@gmail.com",
           "Rajiv Bose — +91 99112 30365",
           "Mayank Raghav — +91 99902 45804",
-          "Website: www.livesportpremierleague.in",
+          "Website: livesportpremierleague.com",
         ],
       },
     ],
