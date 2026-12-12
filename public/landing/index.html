@@ -184,6 +184,8 @@ header,section,footer{position:relative;z-index:1}
 .sp-card{padding:22px 24px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .sp-card b{font:600 23px "Fraunces","Georgia",serif;color:var(--ink);line-height:1.1}
 .sp-card span{font:600 11px "Space Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.sp-card .sp-logo{align-self:stretch;height:92px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:8px;box-shadow:inset 0 0 0 1px rgba(122,15,22,.08)}
+.sp-card .sp-logo img{max-width:100%;max-height:68px;object-fit:contain}
 </style>
 <section class="band" id="whoregister">
   <div class="wrap">
@@ -203,12 +205,12 @@ header,section,footer{position:relative;z-index:1}
 </section>
 <section class="band" id="sponsors">
   <div class="wrap">
-    <div class="head"><h2>Our sponsors</h2><p>Season 1 partners — to be announced soon.</p></div>
+    <div class="head"><h2>Our sponsors</h2><p>The partners powering LPL Season 1 — with more to be announced soon.</p></div>
     <div class="sp-grid">
-      <article class="card sp-card"><b>Sponsor 1</b><span>Coming soon</span></article>
-      <article class="card sp-card"><b>Sponsor 2</b><span>Coming soon</span></article>
-      <article class="card sp-card"><b>Sponsor 3</b><span>Coming soon</span></article>
-      <article class="card sp-card"><b>Sponsor 4</b><span>Coming soon</span></article>
+      <article class="card sp-card"><div class="sp-logo"><img src="/landing/sponsors/title-sponsor.webp" alt="Title Sponsor"></div><span>Title Sponsor</span></article>
+      <article class="card sp-card"><div class="sp-logo"><img src="/landing/sponsors/award-partner.webp" alt="Award Partner"></div><span>Award Partner</span></article>
+      <article class="card sp-card"><div class="sp-logo"><img src="/landing/sponsors/prize-partner.webp" alt="Prize Partner"></div><span>Prize Partner</span></article>
+      <article class="card sp-card"><div class="sp-logo"><img src="/landing/sponsors/skincare-partner.webp" alt="Skincare Partner"></div><span>Skincare Partner</span></article>
       <article class="card sp-card"><b>Sponsor 5</b><span>Coming soon</span></article>
       <article class="card sp-card"><b>Sponsor 6</b><span>Coming soon</span></article>
     </div>
@@ -220,7 +222,7 @@ header,section,footer{position:relative;z-index:1}
 .frc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:clamp(18px,2vw,26px) clamp(8px,1.2vw,16px) clamp(14px,1.6vw,22px);border-radius:20px;background:linear-gradient(160deg,rgba(242,183,5,.12),var(--card) 45%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transform-style:preserve-3d;transition:transform .3s ease,box-shadow .3s}
 .frc:hover{box-shadow:inset 0 0 0 1px rgba(242,183,5,.6),0 20px 40px rgba(0,0,0,.35)}
 .frc .lg{width:clamp(64px,7.5vw,112px);aspect-ratio:1;display:grid;place-items:center;transform:translateZ(40px)}
-.frc .lg img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.frc .lg img{max-width:100%;max-height:100%;object-fit:contain;border-radius:16px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
 .frc .lg svg{width:86%;height:100%}
 .frc b{font:800 clamp(17px,1.5vw,22px)/1.1 "Barlow Condensed",sans-serif;transform:translateZ(24px);overflow-wrap:anywhere}
 @media(max-width:1100px){.frc{padding:20px 10px 16px;gap:10px}}
@@ -231,7 +233,7 @@ header,section,footer{position:relative;z-index:1}
 </style>
 <section class="band" id="franchises">
   <div class="wrap">
-    <div class="head"><h2>The 12 franchises</h2><p>Logos and team names will be revealed soon.</p></div>
+    <div class="head"><h2>The 12 franchises</h2><p>Meet the teams joining LPL Season 1 — more to be revealed soon.</p></div>
     <div class="frs" id="frGrid"></div>
   </div>
 </section>
@@ -533,11 +535,24 @@ document.getElementById('whyGrid').innerHTML=why.map(w=>`<div class="card">${svg
 document.getElementById('indAwards').innerHTML=[['Player of the tournament','Complete kit'],['Batter of the tournament','English willow bat'],['Bowler of the tournament','Bowling spikes'],['Fielder of the tournament','Goodies'],['Wicketkeeper of the tournament','Keeping pads and gloves'],['Top performers, every match','Goodies & trophies in all matches']].map(a=>`<li><b>${a[0]}</b><span>${a[1]}</span></li>`).join('');
 document.getElementById('corp').innerHTML=['TCS','Accenture','Google','KEI Wires & Cables','Infosys','Genpact','HDFC Bank','ICICI Bank','IndusInd Bank'].map(c=>`<span>${c}</span>`).join('');
 const fine=matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
-// franchises: replace name and logo when they're announced (logo: an image file path, e.g. "logos/team1.png")
-const FRANCHISES=Array.from({length:12},(_,k)=>({name:'Franchise '+(k+1),logo:''}));
+// franchises: announced teams carry a logo (baked onto a plate in /landing/logos/); the rest stay "coming soon".
+const FRANCHISES=[
+ {name:'Entertainers 11',logo:'/landing/logos/entertainers-11.webp'},
+ {name:'Friends XI',logo:'/landing/logos/friends-xi.webp'},
+ {name:'Hindustan Tiles',logo:'/landing/logos/hindustan-tiles.webp'},
+ {name:'Lawyers United',logo:'/landing/logos/lawyers-united.webp'},
+ {name:'Prags Advisors',logo:'/landing/logos/prags-advisors.webp'},
+ {name:'The Vault Poker Room',logo:'/landing/logos/the-vault-poker-room.webp'},
+ {name:'Urban Sports',logo:'/landing/logos/urban-sports.webp'},
+ {name:'Franchise 8',logo:''},
+ {name:'Franchise 9',logo:''},
+ {name:'Franchise 10',logo:''},
+ {name:'Franchise 11',logo:''},
+ {name:'Franchise 12',logo:''},
+];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shield=n=>`<svg viewBox="0 0 96 112" aria-hidden="true"><path d="M48 3 90 15v38c0 28-19 45-42 56C25 98 6 81 6 53V15z" fill="rgba(255,255,255,.04)" stroke="#f2b705" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="6 5"/><text x="48" y="66" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="34" fill="#f2b705" fill-opacity=".75">${n}</text></svg>`;
-document.getElementById('frGrid').innerHTML=FRANCHISES.map((f,k)=>`<article class="frc"><div class="lg">${f.logo?`<img src="${esc(f.logo)}" alt="${esc(f.name)} logo">`:shield(k+1)}</div><b>${esc(f.name)}</b><span>${f.logo?'Season 1':'Logo coming soon'}</span></article>`).join('');
+document.getElementById('frGrid').innerHTML=FRANCHISES.map((f,k)=>`<article class="frc"><div class="lg">${f.logo?`<img src="${esc(f.logo)}" alt="${esc(f.name)} logo">`:shield(k+1)}</div><b>${esc(f.name)}</b>${f.logo?'':'<span>Logo coming soon</span>'}</article>`).join('');
 void fine; // franchise-card 3D pointer-tilt removed for a calmer, premium feel (hover lift stays via CSS)
 // 3D section transitions: cards rise and tilt in; sections tip back into the page as they leave
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){

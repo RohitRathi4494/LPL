@@ -66,3 +66,7 @@ next-env.d.ts
 
 # Raw payment QR source (served copy lives in public/registration-upi-qr.jpeg)
 /LPL QR.jpeg
+
+# Raw franchise/sponsor logo sources (processed copies live in public/landing/logos & /sponsors)
+/TEAMS/
+/Sponsors/
