@@ -129,7 +129,7 @@ export const leagueConfig: LeagueConfig = {
   // to render an initials monogram). An empty array hides the whole section.
   founders: [
     {
-      name: "Himanshu Bhardwaj",
+      name: "Rajiv Bose",
       role: "Co-Founder & Commissioner, LPL",
       message:
         "For me, the LiveSport Premier League is much more than a cricket " +
