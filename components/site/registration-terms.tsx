@@ -397,8 +397,9 @@ const TERMS_SECTIONS: Section[] = [
       {
         type: "list",
         items: [
-          "Himanshu Bhardwaj — himanshu@livesportpremierleague.in",
-          "Mayank Raghav — mayank@livesportpremierleague.in",
+          "Email — livesportpremierleague@gmail.com",
+          "Rajiv Bose — +91 99112 30365",
+          "Mayank Raghav — +91 99902 45804",
           "Website: www.livesportpremierleague.in",
         ],
       },

@@ -138,14 +138,16 @@ export function SiteFooter({
             {contacts.length > 0 && (
               <div className="mt-2 flex flex-col gap-4 md:items-center">
                 {contacts.map((c) => (
-                  <div key={c.email} className="flex flex-col gap-0.5 md:items-center">
+                  <div key={c.name} className="flex flex-col gap-0.5 md:items-center">
                     <span className="text-sm font-semibold text-white/85">{c.name}</span>
-                    <a
-                      href={`mailto:${c.email}`}
-                      className="text-sm text-white/70 hover:text-gold-400"
-                    >
-                      {c.email}
-                    </a>
+                    {c.email && (
+                      <a
+                        href={`mailto:${c.email}`}
+                        className="text-sm text-white/70 hover:text-gold-400"
+                      >
+                        {c.email}
+                      </a>
+                    )}
                     {c.phone && (
                       <a
                         href={`tel:${c.phone.replace(/\s/g, "")}`}

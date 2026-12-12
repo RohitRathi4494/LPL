@@ -165,12 +165,10 @@ export const leagueConfig: LeagueConfig = {
   // LPL domain and keep in sync with the Vercel Production domain + NEXT_PUBLIC_SITE_URL.
   prodSiteUrl: "https://www.livesportpremierleague.in",
   registrationCodePrefix: "LPL1",
-  // TODO: real inbox once the domain is live.
-  contactEmail: "contact@livesportpremierleague.in",
-  // TODO: add real phone numbers for the footer contacts.
+  contactEmail: "livesportpremierleague@gmail.com",
   contacts: [
-    { name: "Himanshu Bhardwaj", email: "himanshu@livesportpremierleague.in", phone: "" },
-    { name: "Mayank Raghav", email: "mayank@livesportpremierleague.in", phone: "" },
+    { name: "Rajiv Bose", email: "", phone: "+91 99112 30365" },
+    { name: "Mayank Raghav", email: "", phone: "+91 99902 45804" },
   ],
   operator: "LiveSport Premier League",
   logos: {
@@ -185,7 +183,7 @@ export const leagueConfig: LeagueConfig = {
   },
   // TODO: fill these in. Empty strings/arrays are hidden in the UI.
   socials: { instagram: "", linkedin: "", whatsapp: "" },
-  contactPhone: "",
+  contactPhone: "+91 93191 20505",
   supportWhatsApp: "",
   // TODO: real venue coordinates once the ground is confirmed.
   venueCoordinates: "",
