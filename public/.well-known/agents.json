@@ -2,10 +2,10 @@
   "schema_version": "1.0",
   "name": "LiveSport Premier League (LPL)",
   "description": "Official site of the LiveSport Premier League — a franchise corporate cricket league. Sponsor showcase, public player registration, franchise squads, fixtures, and live scoring.",
-  "url": "https://livesportpremierleague.com",
+  "url": "https://www.livesportpremierleague.in",
   "provider": {
     "name": "LiveSport Premier League",
-    "url": "https://livesportpremierleague.com"
+    "url": "https://www.livesportpremierleague.in"
   },
   "capabilities": [
     "player-registration",
@@ -18,12 +18,12 @@
     {
       "name": "Player registration",
       "description": "Public form for players to register for the league (age 28+).",
-      "url": "https://livesportpremierleague.com/register"
+      "url": "https://www.livesportpremierleague.in/register"
     },
     {
       "name": "Sponsors",
       "description": "Sponsorship tiers and enquiry form.",
-      "url": "https://livesportpremierleague.com/sponsors"
+      "url": "https://www.livesportpremierleague.in/sponsors"
     }
   ]
 }
