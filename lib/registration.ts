@@ -114,7 +114,18 @@ export function ageBucketOf(age: number | null | undefined): AgeBucketKey | null
 }
 
 /** Kit sizing (even sizes). "Other" reveals a free-text field on the form. */
-export const TSHIRT_SIZES = ["36", "38", "40", "42", "44", "46"] as const;
+export const TSHIRT_SIZES = ["36", "38", "40", "42", "44", "46", "48", "50"] as const;
+/** Letter size shown alongside each chest measurement on the T-shirt size chart. */
+export const TSHIRT_SIZE_LABELS: Record<string, string> = {
+  "36": "S",
+  "38": "M",
+  "40": "L",
+  "42": "XL",
+  "44": "2XL",
+  "46": "3XL",
+  "48": "4XL",
+  "50": "5XL",
+};
 export const LOWER_SIZES = ["30", "32", "34", "36", "38"] as const;
 export const OTHER_SIZE = "Other";
 /** Jersey sleeve preference. */

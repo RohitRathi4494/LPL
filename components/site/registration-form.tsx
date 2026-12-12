@@ -19,6 +19,7 @@ import {
 } from "@/app/register/actions";
 import {
   TSHIRT_SIZES,
+  TSHIRT_SIZE_LABELS,
   LOWER_SIZES,
   OTHER_SIZE,
   SLEEVE_TYPES,
@@ -671,7 +672,7 @@ export function RegistrationForm({
               <div className="flex flex-col gap-2">
                 <select id="tshirt_size" value={values.tshirt_size} onChange={set("tshirt_size")} className={cn(fieldClass, "appearance-none")}>
                   <option value="" disabled>Select size…</option>
-                  {TSHIRT_SIZES.map((s) => (<option key={s} value={s}>{s}</option>))}
+                  {TSHIRT_SIZES.map((s) => (<option key={s} value={s}>{TSHIRT_SIZE_LABELS[s] ? `${s} / ${TSHIRT_SIZE_LABELS[s]}` : s}</option>))}
                   <option value={OTHER_SIZE}>Other</option>
                 </select>
                 {values.tshirt_size === OTHER_SIZE && (<input value={values.tshirt_size_other} onChange={set("tshirt_size_other")} className={fieldClass} placeholder="Enter your size" />)}
@@ -833,7 +834,7 @@ export function RegistrationForm({
           ["Medical history", values.medical_history],
         ]} />
         <ReviewBlock title="Jersey Details" onEdit={() => goEdit(3)} rows={[
-          ["T-Shirt", values.tshirt_size === OTHER_SIZE ? values.tshirt_size_other : values.tshirt_size],
+          ["T-Shirt", values.tshirt_size === OTHER_SIZE ? values.tshirt_size_other : (TSHIRT_SIZE_LABELS[values.tshirt_size] ? `${values.tshirt_size} / ${TSHIRT_SIZE_LABELS[values.tshirt_size]}` : values.tshirt_size)],
           ["Lower", values.lower_size === OTHER_SIZE ? values.lower_size_other : values.lower_size],
           ["Sleeves", values.sleeve_type],
           ["Jersey", `${values.jersey_name} · ${values.jersey_number}`],
