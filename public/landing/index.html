@@ -184,8 +184,8 @@ header,section,footer{position:relative;z-index:1}
 .sp-card{padding:22px 24px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .sp-card b{font:600 23px "Fraunces","Georgia",serif;color:var(--ink);line-height:1.1}
 .sp-card span{font:600 11px "Space Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
-.sp-card .sp-logo{align-self:stretch;height:92px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:8px;box-shadow:inset 0 0 0 1px rgba(122,15,22,.08)}
-.sp-card .sp-logo img{max-width:100%;max-height:68px;object-fit:contain}
+.sp-card .sp-logo{align-self:stretch;height:108px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:8px;box-shadow:inset 0 0 0 1px rgba(122,15,22,.08)}
+.sp-card .sp-logo img{max-width:100%;max-height:84px;object-fit:contain}
 </style>
 <section class="band" id="whoregister">
   <div class="wrap">
@@ -218,16 +218,17 @@ header,section,footer{position:relative;z-index:1}
 </section>
 
 <style>
-.frs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.2vw,16px);perspective:1000px}
-.frc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:clamp(18px,2vw,26px) clamp(8px,1.2vw,16px) clamp(14px,1.6vw,22px);border-radius:20px;background:linear-gradient(160deg,rgba(242,183,5,.12),var(--card) 45%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transform-style:preserve-3d;transition:transform .3s ease,box-shadow .3s}
+.frs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.2vw,16px);align-items:stretch}
+.frc{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:clamp(18px,2vw,26px) clamp(8px,1.2vw,16px) clamp(14px,1.6vw,22px);border-radius:20px;background:linear-gradient(160deg,rgba(242,183,5,.12),var(--card) 45%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .3s ease,box-shadow .3s}
 .frc:hover{box-shadow:inset 0 0 0 1px rgba(242,183,5,.6),0 20px 40px rgba(0,0,0,.35)}
-.frc .lg{width:clamp(64px,7.5vw,112px);aspect-ratio:1;display:grid;place-items:center;transform:translateZ(40px)}
-.frc .lg img{max-width:100%;max-height:100%;object-fit:contain;border-radius:16px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.frc .lg{width:clamp(60px,6.8vw,100px);aspect-ratio:1;display:grid;place-items:center}
+.frc.big .lg{width:clamp(70px,7.8vw,114px)}
+.frc .lg img{max-width:92%;max-height:92%;object-fit:contain;border-radius:16px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.28))}
 .frc .lg svg{width:86%;height:100%}
-.frc b{font:800 clamp(17px,1.5vw,22px)/1.1 "Barlow Condensed",sans-serif;transform:translateZ(24px);overflow-wrap:anywhere}
+.frc b{font:800 clamp(17px,1.5vw,22px)/1.1 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
 @media(max-width:1100px){.frc{padding:20px 10px 16px;gap:10px}}
 @media(max-width:820px){.frs{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){.frs{grid-template-columns:repeat(3,minmax(0,1fr))}.frc .lg{width:64px}.frc b{font-size:16px}.frc span{font-size:12px}}
+@media(max-width:600px){.frs{grid-template-columns:repeat(3,minmax(0,1fr))}.frc .lg{width:64px}.frc.big .lg{width:74px}.frc b{font-size:16px}.frc span{font-size:12px}}
 @media(max-width:380px){.frs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .frc span{font-size:13px;color:var(--mut)}
 </style>
@@ -541,9 +542,9 @@ const FRANCHISES=[
  {name:'Friends XI',logo:'/landing/logos/friends-xi.webp'},
  {name:'Hindustan Tiles',logo:'/landing/logos/hindustan-tiles.webp'},
  {name:'Lawyers United',logo:'/landing/logos/lawyers-united.webp'},
- {name:'Prags Advisors',logo:'/landing/logos/prags-advisors.webp'},
+ {name:'Prags Advisors',logo:'/landing/logos/prags-advisors.webp',big:true},
  {name:'The Vault Poker Room',logo:'/landing/logos/the-vault-poker-room.webp'},
- {name:'Urban Sports',logo:'/landing/logos/urban-sports.webp'},
+ {name:'Urban Sports',logo:'/landing/logos/urban-sports.webp',big:true},
  {name:'Franchise 8',logo:''},
  {name:'Franchise 9',logo:''},
  {name:'Franchise 10',logo:''},
@@ -552,7 +553,7 @@ const FRANCHISES=[
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shield=n=>`<svg viewBox="0 0 96 112" aria-hidden="true"><path d="M48 3 90 15v38c0 28-19 45-42 56C25 98 6 81 6 53V15z" fill="rgba(255,255,255,.04)" stroke="#f2b705" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="6 5"/><text x="48" y="66" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="34" fill="#f2b705" fill-opacity=".75">${n}</text></svg>`;
-document.getElementById('frGrid').innerHTML=FRANCHISES.map((f,k)=>`<article class="frc"><div class="lg">${f.logo?`<img src="${esc(f.logo)}" alt="${esc(f.name)} logo">`:shield(k+1)}</div><b>${esc(f.name)}</b>${f.logo?'':'<span>Logo coming soon</span>'}</article>`).join('');
+document.getElementById('frGrid').innerHTML=FRANCHISES.map((f,k)=>`<article class="frc${f.big?' big':''}"><div class="lg">${f.logo?`<img src="${esc(f.logo)}" alt="${esc(f.name)} logo">`:shield(k+1)}</div><b>${esc(f.name)}</b>${f.logo?'':'<span>Logo coming soon</span>'}</article>`).join('');
 void fine; // franchise-card 3D pointer-tilt removed for a calmer, premium feel (hover lift stays via CSS)
 // 3D section transitions: cards rise and tilt in; sections tip back into the page as they leave
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
