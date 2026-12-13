@@ -112,9 +112,9 @@ export async function submitRegistration(
   const jersey_number = get("jersey_number");
   const jersey_name = get("jersey_name");
   // Private document R2 object keys (uploaded by the browser before submit).
-  const aadhaar_doc_key = get("aadhaar_doc_key");
+  const aadhaar_doc_key = get("aadhaar_doc_key"); // Aadhaar FRONT (required)
+  const aadhaar_back_doc_key = get("aadhaar_back_doc_key"); // Aadhaar BACK (optional)
   const payment_screenshot_key = get("payment_screenshot_key");
-  const payment_utr = get("payment_utr");
   // Optional free-text history fields (capped to a sane length; null when blank).
   const professional_cricket_history =
     get("professional_cricket_history").slice(0, 2000) || null;
@@ -210,14 +210,9 @@ export async function submitRegistration(
   }
 
   // Private documents (stored as R2 object keys, uploaded before submit).
-  if (!aadhaar_doc_key) errors.aadhaar_doc_key = "Please upload your masked Aadhaar.";
+  if (!aadhaar_doc_key) errors.aadhaar_doc_key = "Please upload a photo of the front of your Aadhaar.";
   if (!payment_screenshot_key)
     errors.payment_screenshot_key = "Please upload your payment screenshot.";
-
-  // UPI transaction id / UTR — exactly 12 digits.
-  if (!payment_utr) errors.payment_utr = "Enter your UPI transaction ID (UTR).";
-  else if (!/^\d{12}$/.test(payment_utr))
-    errors.payment_utr = "The UTR must be exactly 12 digits.";
 
   if (!data_consent)
     errors.data_consent =
@@ -288,8 +283,9 @@ export async function submitRegistration(
     professional_cricket_history,
     medical_history,
     aadhaar_doc_key,
+    // Only sent when a back photo was uploaded.
+    ...(aadhaar_back_doc_key ? { aadhaar_back_doc_key } : {}),
     payment_screenshot_key,
-    payment_utr,
     payment_amount,
     consent_at: new Date().toISOString(),
     registration_fee_agreed: true,
@@ -312,28 +308,6 @@ export async function submitRegistration(
     }
     insertError = error;
     if (error.code !== "23505") break; // not a unique collision — real failure
-    // A 23505 on the UTR index means a reused payment reference — surface it
-    // clearly instead of retrying (retrying only re-rolls the registration code).
-    const blob = `${error.message} ${error.details ?? ""}`.toLowerCase();
-    if (blob.includes("payment_utr") || blob.includes("players_payment_utr_key")) {
-      await logRegistration({
-        correlationId,
-        step: "submit",
-        detail: "registration",
-        success: false,
-        errorCode: "duplicate_utr",
-        errorMessage: "UPI transaction ID already used.",
-        context: { ua },
-      });
-      return {
-        status: "error",
-        message: "Please fix the highlighted fields.",
-        errors: {
-          payment_utr:
-            "This UPI transaction ID has already been used. Enter the correct UTR.",
-        },
-      };
-    }
     // Otherwise it's a registration-code collision — loop to regenerate.
   }
 

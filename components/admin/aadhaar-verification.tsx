@@ -19,11 +19,13 @@ export function AadhaarVerification({
   verified,
   last4,
   aadhaarDocKey,
+  aadhaarBackDocKey,
 }: {
   playerId: string;
   verified: boolean;
   last4: string | null;
   aadhaarDocKey: string | null;
+  aadhaarBackDocKey?: string | null;
 }) {
   const [state, formAction, pending] = useActionState<AadhaarVerifyState, FormData>(
     setAadhaarVerification,
@@ -36,14 +38,14 @@ export function AadhaarVerification({
       onSubmit={(e) => {
         // If an image is on file and the admin is marking verified, warn that
         // saving permanently deletes the stored Aadhaar image.
-        if (!aadhaarDocKey) return;
+        if (!aadhaarDocKey && !aadhaarBackDocKey) return;
         const checked = (
           e.currentTarget.elements.namedItem("aadhaar_verified") as HTMLInputElement | null
         )?.checked;
         if (
           checked &&
           !window.confirm(
-            "Marking this player verified will permanently delete the uploaded Aadhaar image. Continue?",
+            "Marking this player verified will permanently delete the uploaded Aadhaar photos. Continue?",
           )
         ) {
           e.preventDefault();
@@ -60,8 +62,17 @@ export function AadhaarVerification({
         </span>
       </div>
 
-      {aadhaarDocKey ? (
-        <PrivateDocViewer playerId={playerId} kind="aadhaar" label="View Aadhaar" />
+      {aadhaarDocKey || aadhaarBackDocKey ? (
+        <div className="flex flex-wrap gap-3">
+          {aadhaarDocKey && (
+            <PrivateDocViewer playerId={playerId} kind="aadhaar" label="View Aadhaar front" />
+          )}
+          {aadhaarBackDocKey ? (
+            <PrivateDocViewer playerId={playerId} kind="aadhaar_back" label="View Aadhaar back" />
+          ) : (
+            <span className="self-center text-xs text-muted-foreground">No back photo uploaded.</span>
+          )}
+        </div>
       ) : (
         <span className="text-xs text-muted-foreground">
           {verified

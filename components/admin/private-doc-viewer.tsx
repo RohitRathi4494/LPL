@@ -20,7 +20,7 @@ export function PrivateDocViewer({
   label,
 }: {
   playerId: string;
-  kind: DocKind;
+  kind: DocKind | "aadhaar_back";
   label: string;
 }) {
   const [busy, setBusy] = useState(false);

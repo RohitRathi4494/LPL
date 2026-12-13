@@ -892,6 +892,7 @@ export type Database = {
       players: {
         Row: {
           aadhaar_doc_key: string | null
+          aadhaar_back_doc_key: string | null
           aadhaar_last4: string | null
           aadhaar_path: string | null
           aadhaar_reminded_at: string | null
@@ -950,6 +951,7 @@ export type Database = {
           aadhaar_last4?: string | null
           aadhaar_path?: string | null
           aadhaar_doc_key?: string | null
+          aadhaar_back_doc_key?: string | null
           aadhaar_reminded_at?: string | null
           aadhaar_verified?: boolean
           achievements?: string | null
@@ -1006,6 +1008,7 @@ export type Database = {
           aadhaar_last4?: string | null
           aadhaar_path?: string | null
           aadhaar_doc_key?: string | null
+          aadhaar_back_doc_key?: string | null
           aadhaar_reminded_at?: string | null
           aadhaar_verified?: boolean
           achievements?: string | null

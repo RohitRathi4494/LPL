@@ -708,13 +708,15 @@ Work Email, Player Photo, Aadhaar, and 7 Career Stats are all present and requir
   ~120 KB via `lib/images/compress.ts`) then calls the `uploadPhoto` server action, which stores it
   via `lib/storage` on **Cloudflare R2** (Supabase fallback). The returned public URL goes into a
   hidden field. Full-res originals are never uploaded.
-- **Masked Aadhaar** `aadhaar_doc_key` * (BallPark) — uploaded to the **private** R2 bucket; only the
-  object **key** is stored. The admin views it via a short-lived presigned URL and deletes it once
-  verified. (Players mask all but the last 4 digits.) See §14.
+- **Aadhaar Front** `aadhaar_doc_key` * and **Aadhaar Back** `aadhaar_back_doc_key` (optional; LPL,
+  Dec 2026) — photos uploaded to the **private** R2 bucket; only the object **keys** are stored. The
+  admin views each via a short-lived presigned URL; both are deleted once Aadhaar is marked verified.
+  (The old "masked Aadhaar" instruction was dropped.) See §14.
 - **UPI payment** (BallPark) — the form shows the league's **UPI id + QR** (`league_settings.upi_id` /
   `upi_qr_url`, with `DEFAULT_UPI_ID` / `DEFAULT_UPI_QR_URL` fallbacks). The player pays the ₹fee and
-  submits the **UPI transaction id (UTR)** `payment_utr` * (UNIQUE), the **amount** `payment_amount`,
-  and a **payment screenshot** `payment_screenshot_key` * (private R2, key-only).
+  uploads a **payment screenshot** `payment_screenshot_key` * (private R2, key-only); the **amount**
+  `payment_amount` is stamped server-side. The UTR (`payment_utr`) is **no longer collected** (LPL,
+  Dec 2026) — the column stays for older registrations and the admin panel shows it only when present.
 
 *Playing Profile:*
 - **Playing Role** `roles` (multi) * — from `ROLE_GROUPS` (Batting / Bowling / All Rounder /

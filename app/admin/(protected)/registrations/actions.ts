@@ -526,14 +526,16 @@ export async function setAadhaarVerification(
 
   // Marking verified means we no longer need the image: delete the private R2
   // object and clear its key. Fetch the key first so we can delete it after.
-  let keyToDelete: string | null = null;
+  let keysToDelete: string[] = [];
   if (verified) {
     const { data } = await supabase
       .from("players")
-      .select("aadhaar_doc_key")
+      .select("aadhaar_doc_key, aadhaar_back_doc_key")
       .eq("id", playerId)
       .maybeSingle();
-    keyToDelete = data?.aadhaar_doc_key ?? null;
+    keysToDelete = [data?.aadhaar_doc_key, data?.aadhaar_back_doc_key].filter(
+      (k): k is string => !!k,
+    );
   }
 
   const { error } = await supabase
@@ -541,7 +543,7 @@ export async function setAadhaarVerification(
     .update({
       aadhaar_verified: verified,
       aadhaar_last4,
-      ...(verified ? { aadhaar_doc_key: null } : {}),
+      ...(verified ? { aadhaar_doc_key: null, aadhaar_back_doc_key: null } : {}),
     })
     .eq("id", playerId);
   if (error) {
@@ -549,10 +551,11 @@ export async function setAadhaarVerification(
     return { error: "Could not save the verification. Please try again." };
   }
 
-  // Best-effort delete of the stored Aadhaar image — never fail the save on it.
-  if (keyToDelete) {
+  // Best-effort delete of the stored Aadhaar images (front + back) — never
+  // fail the save on it.
+  for (const key of keysToDelete) {
     try {
-      await deletePrivateObject(keyToDelete);
+      await deletePrivateObject(key);
     } catch (e) {
       console.error("delete aadhaar object:", e);
     }
@@ -573,7 +576,9 @@ export async function viewPrivateDoc(
   kind: string,
 ): Promise<ViewDocState> {
   if (!UUID_RE.test(playerId)) return { error: "Invalid player." };
-  if (!isValidDocKind(kind)) return { error: "Invalid document type." };
+  // "aadhaar_back" is a view-only kind (uploads of the back use kind "aadhaar").
+  if (!isValidDocKind(kind) && kind !== "aadhaar_back")
+    return { error: "Invalid document type." };
 
   const admin = await ensureAdmin();
   if (!admin.ok) return { error: admin.error };
@@ -581,11 +586,15 @@ export async function viewPrivateDoc(
   const supabase = await createClient();
   const { data } = await supabase
     .from("players")
-    .select("aadhaar_doc_key, payment_screenshot_key")
+    .select("aadhaar_doc_key, aadhaar_back_doc_key, payment_screenshot_key")
     .eq("id", playerId)
     .maybeSingle();
   const key =
-    kind === "aadhaar" ? data?.aadhaar_doc_key : data?.payment_screenshot_key;
+    kind === "aadhaar"
+      ? data?.aadhaar_doc_key
+      : kind === "aadhaar_back"
+        ? data?.aadhaar_back_doc_key
+        : data?.payment_screenshot_key;
   if (!key) return { error: "No document on file." };
 
   try {

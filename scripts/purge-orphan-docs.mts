@@ -8,7 +8,7 @@
  *
  * This deletes private objects that are BOTH:
  *   - older than 24h (LastModified), so an in-flight registration is never hit, and
- *   - not referenced by any players.aadhaar_doc_key / players.payment_screenshot_key.
+ *   - not referenced by any players.aadhaar_doc_key / aadhaar_back_doc_key / payment_screenshot_key.
  *
  * DRY RUN by default; pass --go to delete.
  *   npx tsx scripts/purge-orphan-docs.mts        # dry run
@@ -70,12 +70,13 @@ const referenced = new Set<string>();
 for (let from = 0; ; from += 1000) {
   const { data, error } = await supabase
     .from("players")
-    .select("aadhaar_doc_key, payment_screenshot_key")
+    .select("aadhaar_doc_key, aadhaar_back_doc_key, payment_screenshot_key")
     .range(from, from + 999);
   if (error) throw new Error(error.message);
   if (!data || !data.length) break;
   for (const r of data) {
     if (r.aadhaar_doc_key) referenced.add(r.aadhaar_doc_key as string);
+    if (r.aadhaar_back_doc_key) referenced.add(r.aadhaar_back_doc_key as string);
     if (r.payment_screenshot_key) referenced.add(r.payment_screenshot_key as string);
   }
   if (data.length < 1000) break;

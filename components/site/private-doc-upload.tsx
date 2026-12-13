@@ -42,12 +42,14 @@ export const PrivateDocUpload = forwardRef<
   {
     kind: DocKind;
     label: string;
+    /** Optional document: no required asterisk. */
+    optional?: boolean;
     help?: string;
     error?: string;
     /** Fired when a file becomes selected (true) or cleared (false). */
     onChange?: (hasFile: boolean) => void;
   }
->(function PrivateDocUpload({ kind, label, help, error, onChange }, ref) {
+>(function PrivateDocUpload({ kind, label, optional, help, error, onChange }, ref) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -180,7 +182,7 @@ export const PrivateDocUpload = forwardRef<
   return (
     <div className="flex flex-col gap-2">
       <span className={labelClass}>
-        {label} <span className="text-primary">*</span>
+        {label} {optional ? <span className="normal-case tracking-normal">(optional)</span> : <span className="text-primary">*</span>}
       </span>
       {help && <p className="text-xs text-muted-foreground">{help}</p>}
 

@@ -47,12 +47,15 @@ export function PaymentVerification({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <span className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground uppercase">
-            UPI Transaction ID (UTR)
-          </span>
-          <span className="font-mono text-sm text-foreground">{utr || "—"}</span>
-        </div>
+        {/* UTR is no longer collected; shown only for older registrations. */}
+        {utr && (
+          <div className="flex flex-col gap-1">
+            <span className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground uppercase">
+              UPI Transaction ID (UTR)
+            </span>
+            <span className="font-mono text-sm text-foreground">{utr}</span>
+          </div>
+        )}
         <div className="flex flex-col gap-1">
           <span className="font-mono text-[10px] tracking-[0.16em] text-muted-foreground uppercase">
             Amount Paid
@@ -84,7 +87,7 @@ export function PaymentVerification({
             defaultChecked={verified}
             className="mt-0.5 size-4 shrink-0 accent-[var(--gold)]"
           />
-          <span>Payment verified — I confirmed the UTR against the screenshot.</span>
+          <span>Payment verified — I checked the payment screenshot.</span>
         </label>
         <div className="flex items-center gap-3">
           <button
