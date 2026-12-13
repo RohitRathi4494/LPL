@@ -266,6 +266,9 @@ header,section,footer{position:relative;z-index:1}
 .fcard h3{font-size:25px}
 .fcard .role{color:var(--gold);font-weight:600;margin:3px 0 12px}
 .fcard p{margin:0;color:#f3dde0}.fcard p+p{margin-top:10px}
+.fcard .creds{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:7px}
+.fcard .creds li{position:relative;padding-left:22px;font-weight:600;line-height:1.35}
+.fcard .creds li::before{content:"";position:absolute;left:2px;top:.42em;width:9px;height:9px;border-radius:50%;background:var(--red,#d62839);box-shadow:0 0 0 3px rgba(214,40,57,.18)}
 @media(max-width:820px){.founders{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.fcard{flex-direction:column}.fcard .ph{width:88px;height:88px}}
 </style>
@@ -274,11 +277,16 @@ header,section,footer{position:relative;z-index:1}
     <div class="head"><h2>The people behind LPL</h2><p>The LiveSport Premier League was founded to bring the excitement, structure and spectacle of professional cricket to working professionals — a place for corporate cricketers to compete, connect and build a lasting community.</p></div>
     <div class="founders">
       <article class="fcard card">
-        <!-- Drop a portrait into public/founders/ and replace the monogram below with: <div class="ph"><img src="/founders/rajiv.jpg" alt="Rajiv Bose"></div> -->
-        <div class="ph"><b>RB</b></div>
+        <div class="ph"><img src="/founders/rajiv.jpg" alt="Rajiv Bose, Co-Founder, LPL" width="480" height="480" loading="lazy" decoding="async"></div>
         <div>
           <h3>Rajiv Bose</h3>
-          <div class="role">Co-Founder &amp; Commissioner, LPL</div>
+          <div class="role">Co-Founder, LPL</div>
+          <ul class="creds">
+            <li>Ex U-19 DDCA State Player</li>
+            <li>Ex Syed Mushtaq Ali Trophy Probable</li>
+            <li>National Champion, SGFI (U-14, U-16 &amp; U-19)</li>
+            <li>Personal Cricket Coach &amp; Mentor</li>
+          </ul>
           <p>For me, the LiveSport Premier League is much more than a cricket tournament. It is an opportunity to bring professionals, entrepreneurs and corporate leaders together through the spirit of sport — creating meaningful connections, lasting friendships and a shared sense of achievement.</p>
           <p>I look forward to welcoming every franchise and player to LPL Season 1, and to building a league that grows stronger with every season.</p>
         </div>
@@ -288,7 +296,7 @@ header,section,footer{position:relative;z-index:1}
         <div class="ph"><b>MR</b></div>
         <div>
           <h3>Mayank Raghav</h3>
-          <div class="role">Co-Founder, LPL</div>
+          <div class="role">Co-Founder &amp; Commissioner, LPL</div>
           <p>Our vision for LPL is to create a competitive yet enjoyable platform where every team can build connections, create memories and be part of a growing sporting legacy.</p>
           <p>I look forward to an exciting first season — professionally run, broadcast live, and remembered by everyone who takes part.</p>
         </div>
@@ -529,6 +537,7 @@ nav ul a{color:#4a332c;font-weight:500}nav ul a:hover{color:var(--red)}
 .slot{background:rgba(122,15,22,.05)}.slot i{background:var(--mut)}
 .slot.q i{background:var(--red)}.slot.t i{box-shadow:inset 0 0 0 2px var(--red)}
 .fcard .ph{background:linear-gradient(150deg,#f3cfca,var(--red-deep))!important}.fcard .ph b{color:#fff}
+.fcard .creds li{color:var(--ink)}.fcard .creds li::before{background:var(--red);box-shadow:0 0 0 3px rgba(171,20,11,.15)}
 .why svg{background:rgba(171,20,11,.1);color:var(--red)}
 .chips span{background:rgba(122,15,22,.06)!important;color:var(--ink)}
 .purse .card[style]{box-shadow:inset 0 0 0 1px rgba(122,15,22,.3)!important}
