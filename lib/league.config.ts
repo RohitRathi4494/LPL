@@ -131,6 +131,17 @@ export const leagueConfig: LeagueConfig = {
   // to render an initials monogram). An empty array hides the whole section.
   founders: [
     {
+      name: "Mayank Raghav",
+      role: "Co-Founder & Commissioner, LPL",
+      message:
+        "Our vision for LPL is to create a competitive yet enjoyable platform " +
+        "where every team can build connections, create memories and be part of " +
+        "a growing sporting legacy.\n\n" +
+        "I look forward to an exciting first season — professionally run, " +
+        "broadcast live, and remembered by everyone who takes part.",
+      photo: "",
+    },
+    {
       name: "Rajiv Bose",
       role: "Co-Founder, LPL",
       highlights: [
@@ -148,17 +159,6 @@ export const leagueConfig: LeagueConfig = {
         "I look forward to welcoming every franchise and player to LPL Season 1, " +
         "and to building a league that grows stronger with every season.",
       photo: "/founders/rajiv.jpg",
-    },
-    {
-      name: "Mayank Raghav",
-      role: "Co-Founder & Commissioner, LPL",
-      message:
-        "Our vision for LPL is to create a competitive yet enjoyable platform " +
-        "where every team can build connections, create memories and be part of " +
-        "a growing sporting legacy.\n\n" +
-        "I look forward to an exciting first season — professionally run, " +
-        "broadcast live, and remembered by everyone who takes part.",
-      photo: "",
     },
   ],
   // TODO: confirm the real match venue once announced. Values are also stored in

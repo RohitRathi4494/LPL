@@ -258,7 +258,7 @@ header,section,footer{position:relative;z-index:1}
 
 <style>
 #founders{background:radial-gradient(90% 120% at 15% 0%,rgba(42,34,6,.5),transparent 55%),rgba(42,10,18,.8)}
-.founders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.founders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 .fcard{padding:clamp(24px,3vw,34px);display:flex;gap:22px;align-items:flex-start}
 .fcard .ph{flex:none;width:104px;height:104px;border-radius:18px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(150deg,rgba(242,183,5,.28),var(--card));box-shadow:inset 0 0 0 1px rgba(242,183,5,.45)}
 .fcard .ph img{width:100%;height:100%;object-fit:cover;display:block}
@@ -266,6 +266,11 @@ header,section,footer{position:relative;z-index:1}
 .fcard h3{font-size:25px}
 .fcard .role{color:var(--gold);font-weight:600;margin:3px 0 12px}
 .fcard p{margin:0;color:#f3dde0}.fcard p+p{margin-top:10px}
+.fcard.has-photo{flex-direction:column;align-items:stretch}
+.fcard .ph.big{width:100%;height:auto;aspect-ratio:9/16;max-height:640px;position:relative;border-radius:18px;background:#1a0a0c!important}
+.fcard .ph.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.fcard .ph.big img.bg{position:absolute;inset:0;object-fit:cover;filter:blur(22px) brightness(.75);transform:scale(1.15)}
+@media(max-width:480px){.fcard .ph.big{width:100%;height:auto}}
 .fcard .creds{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:7px}
 .fcard .creds li{position:relative;padding-left:22px;font-weight:600;line-height:1.35}
 .fcard .creds li::before{content:"";position:absolute;left:2px;top:.42em;width:9px;height:9px;border-radius:50%;background:var(--red,#d62839);box-shadow:0 0 0 3px rgba(214,40,57,.18)}
@@ -277,7 +282,16 @@ header,section,footer{position:relative;z-index:1}
     <div class="head"><h2>The people behind LPL</h2><p>The LiveSport Premier League was founded to bring the excitement, structure and spectacle of professional cricket to working professionals — a place for corporate cricketers to compete, connect and build a lasting community.</p></div>
     <div class="founders">
       <article class="fcard card">
-        <div class="ph"><img src="/founders/rajiv.jpg" alt="Rajiv Bose, Co-Founder, LPL" width="480" height="480" loading="lazy" decoding="async"></div>
+        <div class="ph"><b>MR</b></div>
+        <div>
+          <h3>Mayank Raghav</h3>
+          <div class="role">Co-Founder &amp; Commissioner, LPL</div>
+          <p>Our vision for LPL is to create a competitive yet enjoyable platform where every team can build connections, create memories and be part of a growing sporting legacy.</p>
+          <p>I look forward to an exciting first season — professionally run, broadcast live, and remembered by everyone who takes part.</p>
+        </div>
+      </article>
+      <article class="fcard card has-photo">
+        <div class="ph big"><img class="bg" src="/founders/rajiv.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><img src="/founders/rajiv.jpg" alt="Rajiv Bose, Co-Founder, LPL" width="720" height="1280" loading="lazy" decoding="async"></div>
         <div>
           <h3>Rajiv Bose</h3>
           <div class="role">Co-Founder, LPL</div>
@@ -289,16 +303,6 @@ header,section,footer{position:relative;z-index:1}
           </ul>
           <p>For me, the LiveSport Premier League is much more than a cricket tournament. It is an opportunity to bring professionals, entrepreneurs and corporate leaders together through the spirit of sport — creating meaningful connections, lasting friendships and a shared sense of achievement.</p>
           <p>I look forward to welcoming every franchise and player to LPL Season 1, and to building a league that grows stronger with every season.</p>
-        </div>
-      </article>
-      <article class="fcard card">
-        <!-- Drop a portrait into public/founders/ and replace the monogram below with: <div class="ph"><img src="/founders/mayank.jpg" alt="Mayank Raghav"></div> -->
-        <div class="ph"><b>MR</b></div>
-        <div>
-          <h3>Mayank Raghav</h3>
-          <div class="role">Co-Founder &amp; Commissioner, LPL</div>
-          <p>Our vision for LPL is to create a competitive yet enjoyable platform where every team can build connections, create memories and be part of a growing sporting legacy.</p>
-          <p>I look forward to an exciting first season — professionally run, broadcast live, and remembered by everyone who takes part.</p>
         </div>
       </article>
     </div>
