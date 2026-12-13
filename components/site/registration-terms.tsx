@@ -26,7 +26,7 @@ const TERMS_SECTIONS: Section[] = [
       },
       {
         type: "p",
-        text: "You must provide your current company or business name, your designation, and a link to your own LinkedIn profile showing that work. Each player may register once per season using one mobile number. Registration closes on 20 December 2026.",
+        text: "You must provide your current company or business name, your designation, and a link to your own LinkedIn profile showing that work. Each player may register once per season using one mobile number. Registration closes on 31 December 2026.",
       },
       {
         type: "p",
