@@ -17,6 +17,7 @@ import {
   generateRegistrationCode,
   toTitleCase,
   extractUrl,
+  normalizeUrl,
 } from "@/lib/registration";
 import type { TablesInsert } from "@/lib/types";
 import { sendEmail } from "@/lib/email/send";
@@ -33,18 +34,6 @@ export type RegistrationState = {
   errors?: Record<string, string>;
 };
 
-function normalizeUrl(raw: string): string | null {
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-  try {
-    const u = new URL(withProto);
-    if (!u.hostname.includes(".")) return null;
-    return u.toString();
-  } catch {
-    return null;
-  }
-}
 
 /** Resolve a size dropdown value, honouring the "Other" free-text field. */
 function resolveSize(

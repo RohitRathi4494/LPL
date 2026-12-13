@@ -32,6 +32,7 @@ import {
   AUCTION_SELECTION_FEE,
   BANK_TRANSFER_DETAILS,
   extractUrl,
+  normalizeUrl,
   type StatKey,
 } from "@/lib/registration";
 import { PhotoUpload } from "@/components/site/photo-upload";
@@ -100,6 +101,18 @@ const STEPS = [
   { n: 5, label: "Review" },
 ] as const;
 
+// Readable names for fields, used when listing errors in the banner.
+const FIELD_LABELS: Record<string, string> = {
+  full_name: "Full name", dob: "Date of birth", phone: "Phone", email: "Email",
+  company: "Company", work_email: "Work email", linkedin_url: "LinkedIn profile link",
+  roles: "Playing role", cricheroes_url: "CricHeroes profile link",
+  tshirt_size: "T-shirt size", lower_size: "Lower size", sleeve_type: "Sleeve type",
+  jersey_number: "Jersey number", jersey_name: "Jersey name",
+  photo_url: "Player photo", aadhaar_doc_key: "Aadhaar front", payment_screenshot_key: "Payment screenshot",
+  data_consent: "Consent", terms_accepted: "Terms & conditions",
+  ...Object.fromEntries(STAT_FIELDS.map((f) => [f.key, f.label])),
+};
+
 // Which field keys are validated on each step.
 const STEP_KEYS: Record<number, string[]> = {
   1: ["full_name", "dob", "phone", "email", "company", "work_email", "linkedin_url"],
@@ -129,7 +142,11 @@ function validate(v: FormValues, hasAadhaar: boolean, hasPayment: boolean): Reco
   if (!v.work_email.trim()) e.work_email = "Please enter a work or personal email.";
   else if (!EMAIL_RE.test(v.work_email.trim())) e.work_email = "Enter a valid email address.";
   if (!v.cricheroes_url.trim()) e.cricheroes_url = "A CricHeroes profile link is required.";
+  else if (!normalizeUrl(extractUrl(v.cricheroes_url, "cricheroes")))
+    e.cricheroes_url = "Enter a valid CricHeroes profile link (open your profile in the CricHeroes app → Share → copy link).";
   if (!v.linkedin_url.trim()) e.linkedin_url = "A LinkedIn profile link is required.";
+  else if (!normalizeUrl(extractUrl(v.linkedin_url, "linkedin")))
+    e.linkedin_url = "Enter a valid LinkedIn profile link, e.g. linkedin.com/in/your-name.";
   const sizeOk = (sel: string, other: string) => (sel === OTHER_SIZE ? other.trim().length > 0 : sel.length > 0);
   if (!sizeOk(v.tshirt_size, v.tshirt_size_other)) e.tshirt_size = "Please select a size.";
   if (!sizeOk(v.lower_size, v.lower_size_other)) e.lower_size = "Please select a size.";
@@ -528,6 +545,23 @@ export function RegistrationForm({
   const err = (k: string) => clientErrors[k] ?? state.errors?.[k];
   const busy = pending || uploading;
 
+  // When the SERVER rejects the submission (it re-checks every field), the
+  // player is on the Review step where the inputs aren't shown. Jump back to
+  // the earliest step with a problem so the highlighted field is visible.
+  // (Adjusting state during render on a changed `state`, per React docs.)
+  const [seenState, setSeenState] = useState(state);
+  if (seenState !== state) {
+    setSeenState(state);
+    if (state.status === "error" && state.errors) {
+      const keys = Object.keys(state.errors);
+      const firstStep = [1, 2, 3, 4].find((n) => STEP_KEYS[n].some((k) => keys.includes(k)));
+      if (firstStep) setStep(firstStep);
+    }
+  }
+  const serverErrorList = state.status === "error" && state.errors
+    ? Object.entries(state.errors).filter(([, m]) => !!m)
+    : [];
+
   // ----- Success screen -----
   if (state.status === "success") {
     const shareText = `I just registered for ${site.name} ${site.season}! Join the corporate cricket league:`;
@@ -623,7 +657,28 @@ export function RegistrationForm({
       </div>
 
       {state.status === "error" && state.message && (
-        <p className="rounded-lg border border-ball-red/30 bg-ball-red/5 px-4 py-3 text-sm text-ball-red">{state.message}</p>
+        <div className="rounded-lg border border-ball-red/30 bg-ball-red/5 px-4 py-3 text-sm text-ball-red">
+          <p className="font-medium">
+            {serverErrorList.length > 0 ? "Please correct the following and submit again:" : state.message}
+          </p>
+          {serverErrorList.length > 0 && (
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {serverErrorList.map(([key, msg]) => {
+                const n = [1, 2, 3, 4].find((s) => STEP_KEYS[s].includes(key));
+                return (
+                  <li key={key} className="flex flex-wrap items-baseline gap-x-2">
+                    <span>• <b>{FIELD_LABELS[key] ?? key}:</b> {msg}</span>
+                    {n && n !== step && (
+                      <button type="button" onClick={() => setStep(n)} className="text-xs font-semibold underline underline-offset-2">
+                        Go to step {n}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       )}
       {submitError && (
         <p className="rounded-lg border border-ball-red/30 bg-ball-red/5 px-4 py-3 text-sm text-ball-red">{submitError}</p>
