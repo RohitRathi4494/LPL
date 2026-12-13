@@ -473,6 +473,48 @@ export function RegistrationForm({
     submit(aKey, bKey, pKey, confirmDuplicate);
   }
 
+  /** Download the payment QR as a real image file (.png / .jpg). Fetching it as
+   *  a blob makes the download work even when the QR is hosted on another
+   *  domain (where the plain `download` attribute is ignored). */
+  async function saveQr(url: string) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      const type = blob.type.toLowerCase();
+      const ext = type.includes("png") ? "png" : "jpg";
+      const fileBlob = type.includes("png") || type.includes("jpeg") || type.includes("jpg")
+        ? blob
+        : await toJpeg(blob);
+      const href = URL.createObjectURL(fileBlob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = `LPL-payment-qr.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 4000);
+    } catch {
+      // Last resort: open the image so the player can long-press / save it.
+      window.open(url, "_blank", "noopener");
+    }
+  }
+
+  /** Re-encode any other image type (e.g. WebP) as JPEG so it saves as .jpg. */
+  async function toJpeg(blob: Blob): Promise<Blob> {
+    const bmp = await createImageBitmap(blob);
+    const canvas = document.createElement("canvas");
+    canvas.width = bmp.width;
+    canvas.height = bmp.height;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0);
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode"))), "image/jpeg", 0.92),
+    );
+  }
+
   async function copy(kind: "upi" | "code" | "account", text: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -783,22 +825,21 @@ export function RegistrationForm({
             </div>
             {upiQrUrl && (
               <div className="flex shrink-0 flex-col items-center gap-1.5">
-                <a
-                  href={upiQrUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Tap to view the QR full size"
+                <button
+                  type="button"
+                  onClick={() => saveQr(upiQrUrl)}
+                  title="Click to save the QR"
                   className="block rounded-lg border border-navy-900/10 bg-card p-2 transition-colors hover:border-navy-700"
                 >
-                  <Image src={upiQrUrl} alt="UPI payment QR" width={120} height={120} unoptimized className="size-28 object-contain" />
-                </a>
-                <a
-                  href={upiQrUrl}
-                  download="LPL-payment-qr.jpeg"
+                  <Image src={upiQrUrl} alt="UPI payment QR — click to save" width={120} height={120} unoptimized className="size-28 object-contain" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => saveQr(upiQrUrl)}
                   className="inline-flex items-center gap-1 text-xs font-medium text-navy-700 hover:text-gold-600"
                 >
-                  <Download className="size-3" /> Save QR
-                </a>
+                  <Download className="size-3" /> Click QR to save
+                </button>
               </div>
             )}
           </div>
