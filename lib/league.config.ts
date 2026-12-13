@@ -139,7 +139,7 @@ export const leagueConfig: LeagueConfig = {
         "a growing sporting legacy.\n\n" +
         "I look forward to an exciting first season — professionally run, " +
         "broadcast live, and remembered by everyone who takes part.",
-      photo: "",
+      photo: "/founders/mayank.jpg",
     },
     {
       name: "Rajiv Bose",
