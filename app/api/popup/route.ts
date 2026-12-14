@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { buildPopupTokenMap, applyPopupTokens } from "@/lib/popup/tokens";
-
-export const dynamic = "force-dynamic";
 
 type PopupStat = { value: string; label: string };
 
@@ -16,7 +14,7 @@ type PopupStat = { value: string; label: string };
  * always behaves publicly, even if an admin happens to be signed in.
  */
 export async function GET() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const nowIso = new Date().toISOString();
 
   // The active popup and league settings are independent reads.
@@ -36,7 +34,7 @@ export async function GET() {
   const data = popupR.data;
   if (!data) {
     return NextResponse.json(null, {
-      headers: { "Cache-Control": "public, max-age=30, s-maxage=60" },
+      headers: { "Cache-Control": "public, max-age=60, s-maxage=300" },
     });
   }
 

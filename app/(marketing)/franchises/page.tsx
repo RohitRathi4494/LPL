@@ -8,6 +8,11 @@ import { getLeagueSettings } from "@/lib/queries/settings";
 import { FRANCHISE_META, initialsOf, type FranchiseMeta } from "@/lib/franchises";
 import { site } from "@/lib/site";
 
+// ISR: public, anon-readable squads/owners. Regenerate every 5 min; admin squad
+// edits and registration approvals already call revalidatePath("/franchises")
+// for an immediate refresh.
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: "Franchises",
   description: `Meet the franchises of ${site.name} ${site.season} — the teams battling it out at ${site.venue.full}.`,

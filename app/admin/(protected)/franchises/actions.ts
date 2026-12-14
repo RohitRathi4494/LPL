@@ -50,6 +50,10 @@ export async function updateFranchise(
     return { error: "Could not save the franchise. Please try again." };
   }
   revalidatePath("/admin/franchises");
+  // A rename / short-code change shows on the public franchises page and in
+  // fixture team labels (both now ISR) — refresh them immediately.
+  revalidatePath("/franchises");
+  revalidatePath("/fixtures");
   return { ok: true };
 }
 

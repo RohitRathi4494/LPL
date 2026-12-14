@@ -6,6 +6,10 @@ import { getSponsorsByTier } from "@/lib/queries/sponsors";
 import { getLeagueSettings } from "@/lib/queries/settings";
 import { site } from "@/lib/site";
 
+// ISR: sponsors change rarely and are public. Regenerate hourly. (The sponsor
+// enquiry FORM is a client component and posts via its own action, unaffected.)
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "Sponsors",
   description: `Partner with ${site.name} ${site.season} — Title, Co-title, Associate and Ground Partner opportunities.`,

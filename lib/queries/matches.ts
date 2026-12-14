@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import type {
   Fixture,
   FixtureTeam,
@@ -17,7 +17,7 @@ export async function getFranchiseGroups(): Promise<{
   B: RosterTeam[];
   unassigned: RosterTeam[];
 }> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("franchises")
     .select("id, name, short_code, pool, nrr")
@@ -51,7 +51,7 @@ export async function getFranchiseGroups(): Promise<{
  * (same approach as getPublicFranchises).
  */
 export async function getFixtures(): Promise<Fixture[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const [{ data: matches, error: mErr }, { data: franchises, error: fErr }] =
     await Promise.all([
