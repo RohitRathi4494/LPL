@@ -81,6 +81,17 @@ function FounderFeature({ founder, index }: { founder: LeagueFounder; index: num
           </div>
         </div>
 
+        {founder.highlights && founder.highlights.length > 0 && (
+          <ul className="flex flex-col gap-1.5 text-sm font-semibold text-white/85">
+            {founder.highlights.map((h) => (
+              <li key={h} className="flex items-start gap-2.5">
+                <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-ball-red" />
+                {h}
+              </li>
+            ))}
+          </ul>
+        )}
+
         {/* Pull-quote message */}
         <div className="relative">
           <Quote

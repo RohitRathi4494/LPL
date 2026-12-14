@@ -50,6 +50,8 @@ export type LeagueFounder = {
   name: string;
   /** Designation / title, e.g. "Co-Founder & Commissioner". */
   role: string;
+  /** Optional cricketing credentials, shown as a short list above the message. */
+  highlights?: string[];
   /** Short first-person message / note from the founder. */
   message: string;
   /**
@@ -129,8 +131,32 @@ export const leagueConfig: LeagueConfig = {
   // to render an initials monogram). An empty array hides the whole section.
   founders: [
     {
-      name: "Rajiv Bose",
+      name: "Mayank Raghav",
       role: "Co-Founder & Commissioner, LPL",
+      highlights: [
+        "Ex U-23 Delhi State Player",
+        "Ex First Class Syed Mushtaq Ali Player",
+        "Minor League Cricket (USA) Player",
+        "Professional Coach",
+        "Founder – Livesport Events",
+      ],
+      message:
+        "Our vision for LPL is to create a competitive yet enjoyable platform " +
+        "where every team can build connections, create memories and be part of " +
+        "a growing sporting legacy.\n\n" +
+        "I look forward to an exciting first season — professionally run, " +
+        "broadcast live, and remembered by everyone who takes part.",
+      photo: "/founders/mayank.jpg",
+    },
+    {
+      name: "Rajiv Bose",
+      role: "Co-Founder, LPL",
+      highlights: [
+        "Ex U-19 DDCA State Player",
+        "Ex Syed Mushtaq Ali Trophy Probable",
+        "National Champion, SGFI (U-14, U-16 & U-19)",
+        "Personal Cricket Coach & Mentor",
+      ],
       message:
         "For me, the LiveSport Premier League is much more than a cricket " +
         "tournament. It is an opportunity to bring professionals, entrepreneurs " +
@@ -139,18 +165,7 @@ export const leagueConfig: LeagueConfig = {
         "achievement.\n\n" +
         "I look forward to welcoming every franchise and player to LPL Season 1, " +
         "and to building a league that grows stronger with every season.",
-      photo: "",
-    },
-    {
-      name: "Mayank Raghav",
-      role: "Co-Founder, LPL",
-      message:
-        "Our vision for LPL is to create a competitive yet enjoyable platform " +
-        "where every team can build connections, create memories and be part of " +
-        "a growing sporting legacy.\n\n" +
-        "I look forward to an exciting first season — professionally run, " +
-        "broadcast live, and remembered by everyone who takes part.",
-      photo: "",
+      photo: "/founders/rajiv.jpg",
     },
   ],
   // TODO: confirm the real match venue once announced. Values are also stored in

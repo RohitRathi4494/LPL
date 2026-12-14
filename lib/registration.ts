@@ -185,6 +185,24 @@ export function extractUrl(text: string, host?: string): string {
 }
 
 /**
+ * Turn a pasted link into a full https URL, or null when it isn't a usable web
+ * address (e.g. "I dont have"). Shared by the form (client) and the server
+ * action so both reject the same input.
+ */
+export function normalizeUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const u = new URL(withProto);
+    if (!u.hostname.includes(".")) return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Fee (₹) a player pays only if they are picked by a franchise in the auction.
  * This is separate from (and in addition to) the registration fee above.
  */

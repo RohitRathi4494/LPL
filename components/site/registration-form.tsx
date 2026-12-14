@@ -32,6 +32,7 @@ import {
   AUCTION_SELECTION_FEE,
   BANK_TRANSFER_DETAILS,
   extractUrl,
+  normalizeUrl,
   type StatKey,
 } from "@/lib/registration";
 import { PhotoUpload } from "@/components/site/photo-upload";
@@ -73,7 +74,6 @@ type FormValues = {
   sleeve_type: string;
   jersey_number: string;
   jersey_name: string;
-  payment_utr: string;
   data_consent: boolean;
   terms_accepted: boolean;
 } & StatValues;
@@ -85,7 +85,7 @@ const EMPTY_VALUES: FormValues = {
   professional_cricket_history: "", medical_history: "",
   tshirt_size: "", tshirt_size_other: "", lower_size: "", lower_size_other: "",
   sleeve_type: "",
-  jersey_number: "", jersey_name: "", payment_utr: "", data_consent: false,
+  jersey_number: "", jersey_name: "", data_consent: false,
   terms_accepted: false,
   ...EMPTY_STATS,
 };
@@ -101,12 +101,24 @@ const STEPS = [
   { n: 5, label: "Review" },
 ] as const;
 
+// Readable names for fields, used when listing errors in the banner.
+const FIELD_LABELS: Record<string, string> = {
+  full_name: "Full name", dob: "Date of birth", phone: "Phone", email: "Email",
+  company: "Company", work_email: "Work email", linkedin_url: "LinkedIn profile link",
+  roles: "Playing role", cricheroes_url: "CricHeroes profile link",
+  tshirt_size: "T-shirt size", lower_size: "Lower size", sleeve_type: "Sleeve type",
+  jersey_number: "Jersey number", jersey_name: "Jersey name",
+  photo_url: "Player photo", aadhaar_doc_key: "Aadhaar front", payment_screenshot_key: "Payment screenshot",
+  data_consent: "Consent", terms_accepted: "Terms & conditions",
+  ...Object.fromEntries(STAT_FIELDS.map((f) => [f.key, f.label])),
+};
+
 // Which field keys are validated on each step.
 const STEP_KEYS: Record<number, string[]> = {
   1: ["full_name", "dob", "phone", "email", "company", "work_email", "linkedin_url"],
   2: ["roles", "cricheroes_url", ...STAT_FIELDS.map((f) => f.key)],
   3: ["tshirt_size", "lower_size", "sleeve_type", "jersey_number", "jersey_name"],
-  4: ["photo_url", "aadhaar_doc_key", "payment_utr", "payment_screenshot_key", "data_consent"],
+  4: ["photo_url", "aadhaar_doc_key", "payment_screenshot_key", "data_consent"],
 };
 
 function validate(v: FormValues, hasAadhaar: boolean, hasPayment: boolean): Record<string, string> {
@@ -130,7 +142,11 @@ function validate(v: FormValues, hasAadhaar: boolean, hasPayment: boolean): Reco
   if (!v.work_email.trim()) e.work_email = "Please enter a work or personal email.";
   else if (!EMAIL_RE.test(v.work_email.trim())) e.work_email = "Enter a valid email address.";
   if (!v.cricheroes_url.trim()) e.cricheroes_url = "A CricHeroes profile link is required.";
+  else if (!normalizeUrl(extractUrl(v.cricheroes_url, "cricheroes")))
+    e.cricheroes_url = "Enter a valid CricHeroes profile link (open your profile in the CricHeroes app → Share → copy link).";
   if (!v.linkedin_url.trim()) e.linkedin_url = "A LinkedIn profile link is required.";
+  else if (!normalizeUrl(extractUrl(v.linkedin_url, "linkedin")))
+    e.linkedin_url = "Enter a valid LinkedIn profile link, e.g. linkedin.com/in/your-name.";
   const sizeOk = (sel: string, other: string) => (sel === OTHER_SIZE ? other.trim().length > 0 : sel.length > 0);
   if (!sizeOk(v.tshirt_size, v.tshirt_size_other)) e.tshirt_size = "Please select a size.";
   if (!sizeOk(v.lower_size, v.lower_size_other)) e.lower_size = "Please select a size.";
@@ -141,10 +157,8 @@ function validate(v: FormValues, hasAadhaar: boolean, hasPayment: boolean): Reco
   if (v.roles.length === 0) e.roles = "Select at least one playing role.";
   for (const f of STAT_FIELDS) if (!v[f.key].trim()) e[f.key] = `Enter ${f.label} (or NA).`;
   if (!v.photo_url) e.photo_url = "Please upload a player photo.";
-  if (!hasAadhaar) e.aadhaar_doc_key = "Please upload your masked Aadhaar.";
+  if (!hasAadhaar) e.aadhaar_doc_key = "Please upload a photo of the front of your Aadhaar.";
   if (!hasPayment) e.payment_screenshot_key = "Please upload your payment screenshot.";
-  if (!v.payment_utr.trim()) e.payment_utr = "Enter your UPI transaction ID (UTR).";
-  else if (!/^\d{12}$/.test(v.payment_utr.trim())) e.payment_utr = "The UTR must be exactly 12 digits.";
   if (!v.data_consent) e.data_consent = "Please consent to the verification use of your documents.";
   if (!v.terms_accepted) e.terms_accepted = "Please accept the terms & conditions to submit.";
   return e;
@@ -238,6 +252,7 @@ export function RegistrationForm({
 }) {
   const [state, formAction, pending] = useActionState(submitRegistration, initial);
   const aadhaarRef = useRef<PrivateDocHandle>(null);
+  const aadhaarBackRef = useRef<PrivateDocHandle>(null);
   const paymentRef = useRef<PrivateDocHandle>(null);
   // Per-form-session id so the server can tie this player's doc uploads to their
   // final submit in registration_log (used to root-cause failures). Generated
@@ -246,8 +261,8 @@ export function RegistrationForm({
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES);
   const [step, setStep] = useState(1);
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
-  const [docKeys, setDocKeys] = useState({ aadhaar: "", payment: "" });
-  const [docSel, setDocSel] = useState({ aadhaar: false, payment: false });
+  const [docKeys, setDocKeys] = useState({ aadhaar: "", aadhaarBack: "", payment: "" });
+  const [docSel, setDocSel] = useState({ aadhaar: false, aadhaarBack: false, payment: false });
   const [uploading, setUploading] = useState(false);
   const [confirmDuplicate, setConfirmDuplicate] = useState(false);
   const [copied, setCopied] = useState<"upi" | "code" | "account" | null>(null);
@@ -273,7 +288,6 @@ export function RegistrationForm({
             phone: "",
             email: "",
             work_email: "",
-            payment_utr: "",
             medical_history: "",
             terms_accepted: false,
           }));
@@ -296,12 +310,13 @@ export function RegistrationForm({
         phone: _ph,
         email: _em,
         work_email: _we,
-        payment_utr: _utr,
         medical_history: _mh,
         terms_accepted: _tc,
         ...rest
       } = values;
-      void _p; void _ph; void _em; void _we; void _utr; void _mh; void _tc;
+      void _p; void _ph; void _em; void _we; void _mh; void _tc;
+      // Drop any UTR left in an old draft from before the field was removed.
+      delete (rest as Record<string, unknown>).payment_utr;
       localStorage.setItem(DRAFT_KEY, JSON.stringify(rest));
     } catch {}
   }, [values, draftLoaded]);
@@ -396,7 +411,7 @@ export function RegistrationForm({
   /** Build FormData from state + the uploaded keys and dispatch the action
    *  directly. Avoids relying on input name attributes and on requestSubmit()
    *  (which was aborting the server-action POST in the wizard). */
-  function submit(aadhaarKey: string, paymentKey: string, confirm: boolean) {
+  function submit(aadhaarKey: string, aadhaarBackKey: string, paymentKey: string, confirm: boolean) {
     const fd = new FormData();
     const s = (k: string, v: string) => fd.set(k, v ?? "");
     s("full_name", values.full_name);
@@ -416,11 +431,11 @@ export function RegistrationForm({
     s("sleeve_type", values.sleeve_type);
     s("jersey_number", values.jersey_number);
     s("jersey_name", values.jersey_name);
-    s("payment_utr", values.payment_utr);
     for (const f of STAT_FIELDS) s(f.key, values[f.key]);
     for (const r of values.roles) fd.append("roles", r);
     s("photo_url", values.photo_url);
     s("aadhaar_doc_key", aadhaarKey);
+    s("aadhaar_back_doc_key", aadhaarBackKey);
     s("payment_screenshot_key", paymentKey);
     s("correlation_id", ensureCorrelationId());
     if (values.data_consent) fd.set("data_consent", "on");
@@ -454,12 +469,16 @@ export function RegistrationForm({
     const cid = ensureCorrelationId();
     // Reuse keys if already uploaded (e.g. the duplicate-confirm re-submit).
     const aKey = docKeys.aadhaar || (await aadhaarRef.current!.upload(cid));
-    const pKey = aKey ? docKeys.payment || (await paymentRef.current!.upload(cid)) : null;
+    // Aadhaar back is optional: only upload when a file was chosen.
+    const bKey = !aKey
+      ? null
+      : docKeys.aadhaarBack || (aadhaarBackRef.current?.hasFile() ? await aadhaarBackRef.current.upload(cid) : "");
+    const pKey = aKey && bKey !== null ? docKeys.payment || (await paymentRef.current!.upload(cid)) : null;
     setUploading(false);
-    if (!aKey || !pKey) {
+    if (!aKey || bKey === null || !pKey) {
       // An upload failed — surface which document, and point to the per-file
       // error shown on the Docs step, so the user isn't stranded on Review.
-      const which = !aKey ? "masked Aadhaar" : "payment screenshot";
+      const which = !aKey ? "Aadhaar (front)" : bKey === null ? "Aadhaar (back)" : "payment screenshot";
       setSubmitError(
         `We couldn't upload your ${which}. See the highlighted document below for the exact reason, then try submitting again. If it keeps failing, contact us.`,
       );
@@ -467,8 +486,50 @@ export function RegistrationForm({
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    setDocKeys({ aadhaar: aKey, payment: pKey });
-    submit(aKey, pKey, confirmDuplicate);
+    setDocKeys({ aadhaar: aKey, aadhaarBack: bKey, payment: pKey });
+    submit(aKey, bKey, pKey, confirmDuplicate);
+  }
+
+  /** Download the payment QR as a real image file (.png / .jpg). Fetching it as
+   *  a blob makes the download work even when the QR is hosted on another
+   *  domain (where the plain `download` attribute is ignored). */
+  async function saveQr(url: string) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      const type = blob.type.toLowerCase();
+      const ext = type.includes("png") ? "png" : "jpg";
+      const fileBlob = type.includes("png") || type.includes("jpeg") || type.includes("jpg")
+        ? blob
+        : await toJpeg(blob);
+      const href = URL.createObjectURL(fileBlob);
+      const a = document.createElement("a");
+      a.href = href;
+      a.download = `LPL-payment-qr.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 4000);
+    } catch {
+      // Last resort: open the image so the player can long-press / save it.
+      window.open(url, "_blank", "noopener");
+    }
+  }
+
+  /** Re-encode any other image type (e.g. WebP) as JPEG so it saves as .jpg. */
+  async function toJpeg(blob: Blob): Promise<Blob> {
+    const bmp = await createImageBitmap(blob);
+    const canvas = document.createElement("canvas");
+    canvas.width = bmp.width;
+    canvas.height = bmp.height;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0);
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode"))), "image/jpeg", 0.92),
+    );
   }
 
   async function copy(kind: "upi" | "code" | "account", text: string) {
@@ -483,6 +544,23 @@ export function RegistrationForm({
   const selectionFeeText = new Intl.NumberFormat("en-IN").format(AUCTION_SELECTION_FEE);
   const err = (k: string) => clientErrors[k] ?? state.errors?.[k];
   const busy = pending || uploading;
+
+  // When the SERVER rejects the submission (it re-checks every field), the
+  // player is on the Review step where the inputs aren't shown. Jump back to
+  // the earliest step with a problem so the highlighted field is visible.
+  // (Adjusting state during render on a changed `state`, per React docs.)
+  const [seenState, setSeenState] = useState(state);
+  if (seenState !== state) {
+    setSeenState(state);
+    if (state.status === "error" && state.errors) {
+      const keys = Object.keys(state.errors);
+      const firstStep = [1, 2, 3, 4].find((n) => STEP_KEYS[n].some((k) => keys.includes(k)));
+      if (firstStep) setStep(firstStep);
+    }
+  }
+  const serverErrorList = state.status === "error" && state.errors
+    ? Object.entries(state.errors).filter(([, m]) => !!m)
+    : [];
 
   // ----- Success screen -----
   if (state.status === "success") {
@@ -579,7 +657,28 @@ export function RegistrationForm({
       </div>
 
       {state.status === "error" && state.message && (
-        <p className="rounded-lg border border-ball-red/30 bg-ball-red/5 px-4 py-3 text-sm text-ball-red">{state.message}</p>
+        <div className="rounded-lg border border-ball-red/30 bg-ball-red/5 px-4 py-3 text-sm text-ball-red">
+          <p className="font-medium">
+            {serverErrorList.length > 0 ? "Please correct the following and submit again:" : state.message}
+          </p>
+          {serverErrorList.length > 0 && (
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {serverErrorList.map(([key, msg]) => {
+                const n = [1, 2, 3, 4].find((s) => STEP_KEYS[s].includes(key));
+                return (
+                  <li key={key} className="flex flex-wrap items-baseline gap-x-2">
+                    <span>• <b>{FIELD_LABELS[key] ?? key}:</b> {msg}</span>
+                    {n && n !== step && (
+                      <button type="button" onClick={() => setStep(n)} className="text-xs font-semibold underline underline-offset-2">
+                        Go to step {n}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       )}
       {submitError && (
         <p className="rounded-lg border border-ball-red/30 bg-ball-red/5 px-4 py-3 text-sm text-ball-red">{submitError}</p>
@@ -591,7 +690,7 @@ export function RegistrationForm({
             <p className="text-sm text-ink-900">{state.message}</p>
             <button
               type="button" disabled={busy}
-              onClick={() => { setConfirmDuplicate(true); submit(docKeys.aadhaar, docKeys.payment, true); }}
+              onClick={() => { setConfirmDuplicate(true); submit(docKeys.aadhaar, docKeys.aadhaarBack, docKeys.payment, true); }}
               className="inline-flex w-fit items-center gap-2 rounded-full border border-navy-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-navy-900 hover:bg-navy-950 hover:text-white disabled:opacity-70"
             >
               {busy && <Loader2 className="size-3.5 animate-spin" />} Submit Anyway
@@ -758,7 +857,10 @@ export function RegistrationForm({
           if (confirmDuplicate) setConfirmDuplicate(false);
           setClientErrors((c) => { const n = { ...c }; delete n.photo_url; return n; });
         }} />
-        <PrivateDocUpload ref={aadhaarRef} kind="aadhaar" label="Masked Aadhaar" help="Download your masked Aadhaar from the UIDAI website — only the last 4 digits should be visible. JPG, PNG or PDF." error={err("aadhaar_doc_key")} onChange={(h) => setDocSel((d) => ({ ...d, aadhaar: h }))} />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <PrivateDocUpload ref={aadhaarRef} kind="aadhaar" label="Aadhaar Front" help="A clear photo of the front of your Aadhaar card. JPG, PNG or PDF." error={err("aadhaar_doc_key")} onChange={(h) => setDocSel((d) => ({ ...d, aadhaar: h }))} />
+          <PrivateDocUpload ref={aadhaarBackRef} kind="aadhaar" label="Aadhaar Back" optional help="A photo of the back of your Aadhaar card (optional). JPG, PNG or PDF." onChange={(h) => setDocSel((d) => ({ ...d, aadhaarBack: h }))} />
+        </div>
 
         <div className="rounded-xl border border-navy-900/10 bg-cream-100 p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -773,27 +875,26 @@ export function RegistrationForm({
                   </button>
                 </div>
               ) : (
-                <p className="mt-2 text-sm text-muted-ink">Pay the fee via UPI, then enter your transaction ID below.</p>
+                <p className="mt-2 text-sm text-muted-ink">Pay the fee via UPI, then upload the payment screenshot below.</p>
               )}
             </div>
             {upiQrUrl && (
               <div className="flex shrink-0 flex-col items-center gap-1.5">
-                <a
-                  href={upiQrUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Tap to view the QR full size"
+                <button
+                  type="button"
+                  onClick={() => saveQr(upiQrUrl)}
+                  title="Click to save the QR"
                   className="block rounded-lg border border-navy-900/10 bg-card p-2 transition-colors hover:border-navy-700"
                 >
-                  <Image src={upiQrUrl} alt="UPI payment QR" width={120} height={120} unoptimized className="size-28 object-contain" />
-                </a>
-                <a
-                  href={upiQrUrl}
-                  download="LPL-payment-qr.jpeg"
+                  <Image src={upiQrUrl} alt="UPI payment QR — click to save" width={120} height={120} unoptimized className="size-28 object-contain" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => saveQr(upiQrUrl)}
                   className="inline-flex items-center gap-1 text-xs font-medium text-navy-700 hover:text-gold-600"
                 >
-                  <Download className="size-3" /> Save QR
-                </a>
+                  <Download className="size-3" /> Click QR to save
+                </button>
               </div>
             )}
           </div>
@@ -827,16 +928,11 @@ export function RegistrationForm({
                 <dd className="font-medium text-ink-900">{BANK_TRANSFER_DETAILS.bank}</dd>
               </div>
             </dl>
-            <p className="mt-2 text-xs text-muted-ink">After paying by bank transfer, enter the transaction reference below as your UTR.</p>
+            <p className="mt-2 text-xs text-muted-ink">After paying by bank transfer, upload a screenshot of the successful transfer below.</p>
           </div>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="UPI Transaction ID (UTR)" htmlFor="payment_utr" required error={err("payment_utr")} hint="The 12-digit reference from your UPI app.">
-            <input id="payment_utr" inputMode="numeric" maxLength={12} value={values.payment_utr} onChange={set("payment_utr")} className={fieldClass} placeholder="12-digit UTR" />
-          </Field>
-          <PrivateDocUpload ref={paymentRef} kind="payment" label="Payment Screenshot" help="A screenshot of the successful UPI payment. JPG or PNG." error={err("payment_screenshot_key")} onChange={(h) => setDocSel((d) => ({ ...d, payment: h }))} />
-        </div>
+        <PrivateDocUpload ref={paymentRef} kind="payment" label="Payment Screenshot" help="A screenshot of the successful payment. JPG or PNG." error={err("payment_screenshot_key")} onChange={(h) => setDocSel((d) => ({ ...d, payment: h }))} />
 
         <div className="rounded-xl border border-navy-900/10 bg-card p-4">
           <label className="flex items-start gap-3 text-sm text-ink-900">
@@ -867,8 +963,9 @@ export function RegistrationForm({
         ]} />
         <ReviewBlock title="Documents & Payment" onEdit={() => goEdit(4)} rows={[
           ["Photo", values.photo_url ? "Uploaded" : "—"],
-          ["Aadhaar", docSel.aadhaar ? "Ready" : "—"],
-          ["UTR", values.payment_utr], ["Amount", `₹${feeText}`],
+          ["Aadhaar front", docSel.aadhaar ? "Ready" : "—"],
+          ["Aadhaar back", docSel.aadhaarBack ? "Ready" : "Not added"],
+          ["Amount", `₹${feeText}`],
           ["Payment proof", docSel.payment ? "Ready" : "—"],
         ]} />
         <div className="rounded-xl border border-gold-500/30 bg-gold-400/10 p-4">

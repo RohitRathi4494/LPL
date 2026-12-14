@@ -161,6 +161,7 @@ export default async function ReviewPlayerPage({
               verified={player.aadhaar_verified}
               last4={player.aadhaar_last4}
               aadhaarDocKey={player.aadhaar_doc_key}
+              aadhaarBackDocKey={player.aadhaar_back_doc_key}
             />
 
             <hr className="crease-rule my-6 w-full" />

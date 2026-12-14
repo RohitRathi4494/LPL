@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 const checklist = [
   "A clear photo of yourself",
-  "Masked Aadhaar (last 4 digits visible)",
+  "Photo of your Aadhaar card (front, and back if you can)",
   "UPI payment screenshot",
   "Your CricHeroes profile link",
 ];
