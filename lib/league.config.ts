@@ -133,6 +133,13 @@ export const leagueConfig: LeagueConfig = {
     {
       name: "Mayank Raghav",
       role: "Co-Founder & Commissioner, LPL",
+      highlights: [
+        "Ex U-23 Delhi State Player",
+        "Ex First Class Syed Mushtaq Ali Player",
+        "Minor League Cricket (USA) Player",
+        "Professional Coach",
+        "Founder – Livesport Events",
+      ],
       message:
         "Our vision for LPL is to create a competitive yet enjoyable platform " +
         "where every team can build connections, create memories and be part of " +
