@@ -19,6 +19,11 @@ import { POOL_LABELS } from "@/lib/pools/shared";
 import { FRANCHISE_META, initialsOf } from "@/lib/franchises";
 import { site } from "@/lib/site";
 
+// ISR: this page reads only public, anon-readable data (fixtures + points
+// table). Serve a cached render and regenerate every 5 min; admin fixture/result
+// saves also call revalidatePath("/fixtures") for an immediate refresh.
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: "Fixtures & Points Table",
   description: `The full ${site.name} ${site.season} schedule and points table — every match, group, venue and result at ${site.venue.full}.`,

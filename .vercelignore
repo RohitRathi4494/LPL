@@ -1,0 +1,10 @@
+# Files that ship in the repo for reference but are NOT served by the app.
+# Excluding them from Vercel deploys shrinks the upload + build (these are tens
+# of MB of source originals). They are intentionally NOT deleted from the repo.
+
+# Franchise logo source originals (multi-MB PNGs; the app serves optimised
+# WebPs from public/landing/logos/ instead).
+TEAMS/
+
+# The full tournament deck (~12 MB), linked/shared out-of-band, not served here.
+LPL SEASON 1 TOURNAMENT DECK.pdf

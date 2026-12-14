@@ -1,14 +1,15 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useOptimistic,
+  useRef,
   useState,
   useTransition,
 } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import {
   Download,
   ExternalLink,
@@ -26,6 +27,7 @@ import {
   updateWishlist,
 } from "@/app/franchise/actions";
 import { createClient } from "@/lib/supabase/client";
+import { fetchFranchiseSnapshot } from "@/lib/queries/franchise-snapshot";
 import { AGE_BUCKETS, ROLE_GROUPS, ageBucketOf } from "@/lib/registration";
 import { cn } from "@/lib/utils";
 import type { PoolPlayer } from "@/lib/types";
@@ -247,11 +249,11 @@ function CategoryTally({
 }
 
 export function FranchiseDashboard({
-  franchise,
-  pool,
-  soldIds,
-  wishlist,
-  squad,
+  franchise: initialFranchise,
+  pool: initialPool,
+  soldIds: initialSoldIds,
+  wishlist: initialWishlist,
+  squad: initialSquad,
 }: {
   franchise: Franchise;
   pool: PoolPlayer[];
@@ -266,8 +268,42 @@ export function FranchiseDashboard({
   const [ageFilter, setAgeFilter] = useState(""); // "" = all ages, else an AGE_BUCKETS key
   const [wishlistCategory, setWishlistCategory] = useState(""); // "" = all
   const [squadCategory, setSquadCategory] = useState(""); // "" = all
-  const router = useRouter();
   const [, startTransition] = useTransition();
+
+  // The server component seeds these; from here the dashboard keeps them fresh
+  // with a client-side Supabase refetch (fetchFranchiseSnapshot) instead of a
+  // full router.refresh() SSR round-trip on every sale (see the realtime effect
+  // below). The rendered data is identical — the same queries, run in the
+  // browser under the owner's session.
+  const [franchise, setFranchise] = useState(initialFranchise);
+  const [pool, setPool] = useState(initialPool);
+  const [soldIds, setSoldIds] = useState(initialSoldIds);
+  const [wishlist, setWishlist] = useState(initialWishlist);
+  const [squad, setSquad] = useState(initialSquad);
+
+  const supabaseRef = useRef(createClient());
+  // Monotonic token so a slow refetch that resolves after a newer one can't
+  // clobber the fresher snapshot (a burst of sales fires overlapping refetches).
+  const seqRef = useRef(0);
+
+  const refetch = useCallback(async () => {
+    const seq = ++seqRef.current;
+    try {
+      const next = await fetchFranchiseSnapshot(
+        supabaseRef.current,
+        initialFranchise.id,
+      );
+      if (seq !== seqRef.current) return; // a newer refetch already landed
+      setFranchise(next.franchise);
+      setPool(next.pool);
+      setSoldIds(next.soldIds);
+      setWishlist(next.wishlist);
+      setSquad(next.squad);
+    } catch (err) {
+      // Keep the last good data on screen rather than blanking it.
+      console.error("franchise refetch:", err);
+    }
+  }, [initialFranchise.id]);
 
   // Optimistic wishlist: reflect add/remove/save instantly, then reconcile with
   // the server in the background. Without this, every click waited on the server
@@ -301,19 +337,48 @@ export function FranchiseDashboard({
   );
   const soldSet = useMemo(() => new Set(soldIds), [soldIds]);
 
-  // Live: refresh server data whenever ANY player is sold/locked (squad_members
-  // changes), so sold players drop out of the pool and this franchise's squad
-  // updates in real time. Also watch THIS franchise's own row so the wallet
-  // reflects purse changes that don't touch squad_members — e.g. a top-up or a
-  // player release (both only update the franchises table).
+  // Live: refetch whenever ANY player is sold/locked (squad_members changes), so
+  // sold players drop out of the pool and this franchise's squad updates in real
+  // time. Also watch THIS franchise's own row so the wallet reflects purse
+  // changes that don't touch squad_members — e.g. a top-up or a player release
+  // (both only update the franchises table).
+  //
+  // Every realtime event schedules a single debounced client refetch instead of
+  // a full SSR router.refresh():
+  //   - Coalesce: one sale fires a squad_members insert AND a franchises purse
+  //     update near-simultaneously; the 300 ms debounce collapses them into ONE
+  //     refetch (down from two SSR renders per sale, ×12 owners).
+  //   - Pause when hidden: a backgrounded tab defers refetching and just marks
+  //     itself dirty, then catches up once on return (visibilitychange) — so an
+  //     owner who leaves the tab open for 4 h costs nothing while hidden.
   useEffect(() => {
-    const supabase = createClient();
+    const supabase = supabaseRef.current;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let dirtyWhileHidden = false;
+
+    const schedule = () => {
+      if (typeof document !== "undefined" && document.hidden) {
+        dirtyWhileHidden = true;
+        return;
+      }
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => void refetch(), 300);
+    };
+
+    const onVisible = () => {
+      if (!document.hidden && dirtyWhileHidden) {
+        dirtyWhileHidden = false;
+        void refetch();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
     const channel = supabase
       .channel("franchise-live")
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "squad_members" },
-        () => router.refresh(),
+        schedule,
       )
       .on(
         "postgres_changes",
@@ -321,15 +386,18 @@ export function FranchiseDashboard({
           event: "*",
           schema: "public",
           table: "franchises",
-          filter: `id=eq.${franchise.id}`,
+          filter: `id=eq.${initialFranchise.id}`,
         },
-        () => router.refresh(),
+        schedule,
       )
       .subscribe();
+
     return () => {
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
       supabase.removeChannel(channel);
     };
-  }, [router, franchise.id]);
+  }, [refetch, initialFranchise.id]);
 
   // Available (unsold) players — sold players drop out of the biddable pool.
   const availablePool = useMemo(
@@ -403,7 +471,7 @@ export function FranchiseDashboard({
     startTransition(async () => {
       applyOptimistic({ type: "add", entry: optimistic });
       await addToWishlist(id);
-      router.refresh();
+      await refetch();
     });
   };
 
@@ -412,7 +480,7 @@ export function FranchiseDashboard({
     startTransition(async () => {
       applyOptimistic({ type: "remove", playerId });
       await removeFromWishlist(playerId);
-      router.refresh();
+      await refetch();
     });
   };
 
@@ -428,7 +496,7 @@ export function FranchiseDashboard({
     startTransition(async () => {
       applyOptimistic({ type: "save", playerId, target, remarks });
       await updateWishlist(playerId, amountRaw, remarksRaw);
-      router.refresh();
+      await refetch();
     });
   };
 

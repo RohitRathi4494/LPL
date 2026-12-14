@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { toTitleCase } from "@/lib/registration";
 
 export type PublicSquadPlayer = {
@@ -38,7 +38,7 @@ const TYPE_RANK: Record<string, number> = {
  * underlying `players` table is not anon-readable, so PostgREST can't embed it.
  */
 export async function getPublicFranchises(): Promise<PublicFranchise[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const [{ data: franchises, error: fErr }, { data: members, error: mErr }] =
     await Promise.all([

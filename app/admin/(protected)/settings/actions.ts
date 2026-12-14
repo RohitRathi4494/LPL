@@ -64,5 +64,11 @@ export async function updateSocialLinks(
   }
 
   revalidatePath("/admin/settings");
+  // The footer (social links) + settings-derived copy render inside the shared
+  // marketing layout on every public page, which is now ISR — refresh them so
+  // the change is visible immediately rather than after the revalidate window.
+  revalidatePath("/fixtures");
+  revalidatePath("/franchises");
+  revalidatePath("/sponsors");
   return { saved: true };
 }

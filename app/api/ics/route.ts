@@ -46,6 +46,9 @@ export function GET(req: NextRequest) {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
       "Content-Disposition": `attachment; filename="${title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.ics"`,
+      // Deterministic output from the query params (title + date) — let the CDN
+      // and browser cache it for a day so repeat/download hits don't re-invoke.
+      "Cache-Control": "public, max-age=86400",
     },
   });
 }

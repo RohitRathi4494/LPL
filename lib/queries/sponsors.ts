@@ -1,10 +1,10 @@
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { SPONSOR_TIERS, type SponsorTier } from "@/lib/site";
 import type { Sponsor } from "@/lib/types";
 
 /** All sponsors, ordered for display. Public-readable table. */
 export async function getSponsors(): Promise<Sponsor[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("sponsors")
     .select("*")

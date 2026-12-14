@@ -1,12 +1,17 @@
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { getLeagueSettings } from "@/lib/queries/settings";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
+
+// Revalidate the shared marketing shell (header/footer: auction-completed flag +
+// next-key-date) on an interval so it never reads cookies and the subtree stays
+// ISR-eligible. Admin edits still reflect immediately via revalidatePath.
+export const revalidate = 300;
 
 /** Fixtures become public once the auction is complete. */
 async function auctionCompleted(): Promise<boolean> {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data } = await supabase
       .from("auction_state")
       .select("status")
