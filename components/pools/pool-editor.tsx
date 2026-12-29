@@ -2,10 +2,18 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import Link from "next/link";
 import type { RealtimeChannel } from "@supabase/supabase-js";
-import { RotateCcw, ExternalLink, Users } from "lucide-react";
+import { ArrowLeft, ExternalLink, Loader2, RotateCcw, Save, Users } from "lucide-react";
+import { savePools } from "@/app/pools/edit/actions";
 import { createClient } from "@/lib/supabase/client";
 import {
   EMPTY_POOLS,
@@ -37,6 +45,8 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
   }, [pools]);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const [trayOver, setTrayOver] = useState(false);
+  const [saving, startSave] = useTransition();
+  const [saveMsg, setSaveMsg] = useState<{ ok?: boolean; error?: string }>({});
 
   // Teams not yet placed in a pool.
   const placed = useMemo(() => {
@@ -87,6 +97,7 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
   const apply = useCallback(
     (next: Pools) => {
       setPools(next);
+      setSaveMsg({}); // any change makes the last save message stale
       try {
         localStorage.setItem(POOL_STORAGE_KEY, JSON.stringify(next));
       } catch {
@@ -134,10 +145,24 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
 
   const reset = useCallback(() => apply(EMPTY_POOLS), [apply]);
 
+  const complete = teams.length > 0 && tray.length === 0;
+  const save = () =>
+    startSave(async () => {
+      const sent = poolsRef.current;
+      const result = await savePools(sent);
+      if (poolsRef.current === sent) setSaveMsg(result);
+    });
+
   return (
     <div className="flex h-dvh flex-col bg-[#3d060c]">
       {/* Control bar */}
       <div className="flex flex-wrap items-center gap-3 border-b border-white/10 bg-[#5c0a12] px-4 py-2.5 text-white">
+        <Link
+          href="/admin/franchises"
+          className="inline-flex items-center gap-1.5 rounded-sm border border-white/20 px-3 py-1.5 text-xs text-white/85 transition-colors hover:border-white/50 hover:text-white"
+        >
+          <ArrowLeft className="size-3.5" /> Back to admin
+        </Link>
         <span className="font-heading text-sm font-bold tracking-wide uppercase">
           Pool Creation
         </span>
@@ -151,6 +176,23 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
           </span>
         ))}
         <div className="ml-auto flex items-center gap-2">
+          <span role="status" className="text-xs text-white/80">
+            {saveMsg.error ?? (saveMsg.ok ? "Saved to fixtures & points table" : "")}
+          </span>
+          <button
+            type="button"
+            onClick={save}
+            disabled={!complete || saving}
+            title={complete ? undefined : "Place every team first"}
+            className="inline-flex items-center gap-1.5 rounded-sm bg-amber-400 px-3 py-1.5 text-xs font-bold text-[#3d060c] transition-opacity hover:opacity-90 disabled:opacity-40"
+          >
+            {saving ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <Save className="size-3.5" />
+            )}
+            Save pools
+          </button>
           <Link
             href="/pools"
             target="_blank"

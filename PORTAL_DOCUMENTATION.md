@@ -1353,7 +1353,7 @@ Both are **GET route handlers** returning `.xlsx` (built via `workbook.ts`), gua
 
 ### PART B — Pool Creation (`/pools` and `/pools/edit`)
 
-A broadcast-styled screen for the pre-tournament draw: team crests dragged into 3 pools of 4. **No database** — arrangement lives in the editor's `localStorage` and syncs to the
+A broadcast-styled screen for the pre-tournament draw: team crests dragged into 3 pools of 4. **Save pools** (enabled once every team is placed) writes `franchises.pool`; until then the arrangement lives in the editor's `localStorage` and syncs to the
 display via an ephemeral Supabase Realtime **broadcast** channel.
 
 - **`lib/pools/shared.ts`** is the single definition used by every pool UI (this screen, fixtures, points
