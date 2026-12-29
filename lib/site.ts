@@ -89,11 +89,11 @@ export const SPONSOR_TIERS = [
 export const SPONSOR_LABEL_SUGGESTIONS = [
   "Title",
   "Co-title",
-  "Powered By Partner",
+  "Brand Partner",
   "Associate Partner",
   "Co-Associate Partner",
   "Award Partner",
-  "Prize Partner",
+  "Gifting Partner",
   "Skincare Partner",
   "Apparel Partner",
   "Digital Partner",
