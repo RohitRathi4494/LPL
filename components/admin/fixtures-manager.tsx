@@ -21,6 +21,7 @@ import {
   istTimeInput,
   type Fixture,
 } from "@/lib/fixtures";
+import { POOL_KEYS, POOL_LABELS } from "@/lib/pools/shared";
 import { site } from "@/lib/site";
 
 type Team = {
@@ -114,8 +115,11 @@ function FixtureFields({ teams, f }: { teams: Team[]; f?: Fixture }) {
             className={fieldClass}
           >
             <option value="">— (knockout)</option>
-            <option value="A">Boundary (Group A)</option>
-            <option value="B">Wicket (Group B)</option>
+            {POOL_KEYS.map((k) => (
+              <option key={k} value={k}>
+                {POOL_LABELS[k]}
+              </option>
+            ))}
           </select>
         </label>
         <label className="flex flex-col gap-1">
@@ -229,7 +233,7 @@ function AddFixture({ teams }: { teams: Team[] }) {
   );
 }
 
-function PoolBadge({ pool }: { pool: "A" | "B" | null }) {
+function PoolBadge({ pool }: { pool: Fixture["pool"] }) {
   const label = poolLabel(pool);
   if (!label) return null;
   return (

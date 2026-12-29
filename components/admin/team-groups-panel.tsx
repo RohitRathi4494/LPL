@@ -7,7 +7,7 @@ import {
   setFranchiseNrr,
   type FixtureState,
 } from "@/app/admin/(protected)/fixtures/actions";
-import { POOL_LABELS } from "@/lib/pools/shared";
+import { POOL_KEYS, POOL_LABELS, SLOTS_PER_POOL, toPoolKey } from "@/lib/pools/shared";
 
 export type GroupTeam = {
   id: string;
@@ -68,8 +68,11 @@ function TeamRow({ t }: { t: GroupTeam }) {
           title="Group"
         >
           <option value="">— Unassigned</option>
-          <option value="A">{POOL_LABELS.A} (A)</option>
-          <option value="B">{POOL_LABELS.B} (B)</option>
+          {POOL_KEYS.map((k) => (
+            <option key={k} value={k}>
+              {POOL_LABELS[k]}
+            </option>
+          ))}
         </select>
 
         <StatusDot state={nState} pending={nPending} />
@@ -91,9 +94,11 @@ function TeamRow({ t }: { t: GroupTeam }) {
 }
 
 export function TeamGroupsPanel({ teams }: { teams: GroupTeam[] }) {
-  const countA = teams.filter((t) => t.pool === "A").length;
-  const countB = teams.filter((t) => t.pool === "B").length;
-  const countU = teams.filter((t) => t.pool !== "A" && t.pool !== "B").length;
+  const counts = POOL_KEYS.map(
+    (k) =>
+      `${POOL_LABELS[k]} ${teams.filter((t) => t.pool === k).length}/${SLOTS_PER_POOL}`,
+  );
+  const countU = teams.filter((t) => !toPoolKey(t.pool)).length;
 
   return (
     <div className="rounded-lg border border-border bg-card p-5">
@@ -102,7 +107,7 @@ export function TeamGroupsPanel({ teams }: { teams: GroupTeam[] }) {
           <Users className="size-4 text-primary" /> Team Groups
         </h2>
         <span className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
-          {POOL_LABELS.A} {countA} · {POOL_LABELS.B} {countB}
+          {counts.join(" · ")}
           {countU > 0 ? ` · Unassigned ${countU}` : ""}
         </span>
       </div>

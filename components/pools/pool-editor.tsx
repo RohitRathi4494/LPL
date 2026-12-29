@@ -10,11 +10,15 @@ import { createClient } from "@/lib/supabase/client";
 import {
   EMPTY_POOLS,
   POOL_CHANNEL,
+  POOL_KEYS,
   POOL_LABELS,
   POOL_STORAGE_KEY,
   SLOTS_PER_POOL,
   buildPoolTeams,
+  mapPools,
   normalisePools,
+  toPoolKey,
+  type PoolKey,
   type Pools,
 } from "@/lib/pools/shared";
 import { PoolStage, parseDrag, serializeDrag, type DragPayload } from "./pool-stage";
@@ -34,10 +38,10 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
   const channelRef = useRef<RealtimeChannel | null>(null);
   const [trayOver, setTrayOver] = useState(false);
 
-  // Teams not yet placed in either pool.
+  // Teams not yet placed in a pool.
   const placed = useMemo(() => {
     const s = new Set<string>();
-    for (const c of [...pools.A, ...pools.B]) if (c) s.add(c);
+    for (const c of POOL_KEYS.flatMap((k) => pools[k])) if (c) s.add(c);
     return s;
   }, [pools]);
   const tray = teams.filter((t) => !placed.has(t.code));
@@ -94,15 +98,15 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
   );
 
   const placeTeam = useCallback(
-    (payload: DragPayload, to: "A" | "B", index: number) => {
-      const next: Pools = { A: [...poolsRef.current.A], B: [...poolsRef.current.B] };
+    (payload: DragPayload, to: PoolKey, index: number) => {
+      const next: Pools = mapPools((k) => [...poolsRef.current[k]]);
       const { code, from, index: fromIndex } = payload;
       if (!validCodes.has(code)) return;
       const displaced = next[to][index];
       if (displaced === code) return; // dropped onto itself
 
       // Remove the dragged team from wherever it currently sits.
-      for (const p of ["A", "B"] as const) {
+      for (const p of POOL_KEYS) {
         const i = next[p].indexOf(code);
         if (i >= 0) next[p][i] = null;
       }
@@ -111,7 +115,8 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
       // If the target was occupied: swap back into the source slot (when the
       // drag came from a slot), otherwise the displaced team returns to the tray.
       if (displaced) {
-        if (from === "A" || from === "B") next[from][fromIndex] = displaced;
+        const source = toPoolKey(from);
+        if (source) next[source][fromIndex] = displaced;
       }
       apply(next);
     },
@@ -119,8 +124,8 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
   );
 
   const removeAt = useCallback(
-    (pool: "A" | "B", index: number) => {
-      const next: Pools = { A: [...poolsRef.current.A], B: [...poolsRef.current.B] };
+    (pool: PoolKey, index: number) => {
+      const next: Pools = mapPools((k) => [...poolsRef.current[k]]);
       next[pool][index] = null;
       apply(next);
     },
@@ -129,9 +134,6 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
 
   const reset = useCallback(() => apply(EMPTY_POOLS), [apply]);
 
-  const countA = pools.A.filter(Boolean).length;
-  const countB = pools.B.filter(Boolean).length;
-
   return (
     <div className="flex h-dvh flex-col bg-[#3d060c]">
       {/* Control bar */}
@@ -139,12 +141,15 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
         <span className="font-heading text-sm font-bold tracking-wide uppercase">
           Pool Creation
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-sm bg-amber-400/15 px-2.5 py-1 font-mono text-xs text-amber-300">
-          <Users className="size-3.5" /> {POOL_LABELS.A} {countA}/{SLOTS_PER_POOL}
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-sm bg-sky-400/15 px-2.5 py-1 font-mono text-xs text-sky-300">
-          <Users className="size-3.5" /> {POOL_LABELS.B} {countB}/{SLOTS_PER_POOL}
-        </span>
+        {POOL_KEYS.map((k) => (
+          <span
+            key={k}
+            className="inline-flex items-center gap-1.5 rounded-sm bg-amber-400/15 px-2.5 py-1 font-mono text-xs text-amber-300"
+          >
+            <Users className="size-3.5" /> {POOL_LABELS[k]}{" "}
+            {pools[k].filter(Boolean).length}/{SLOTS_PER_POOL}
+          </span>
+        ))}
         <div className="ml-auto flex items-center gap-2">
           <Link
             href="/pools"
@@ -174,7 +179,7 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
         />
       </div>
 
-      {/* Team tray — drag these into the shields; drop here to unassign. */}
+      {/* Team tray — drag these into the pool slots; drop here to unassign. */}
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -185,9 +190,8 @@ export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
           e.preventDefault();
           setTrayOver(false);
           const payload = parseDrag(e.dataTransfer.getData("text/plain"));
-          if (payload && (payload.from === "A" || payload.from === "B")) {
-            removeAt(payload.from, payload.index);
-          }
+          const from = toPoolKey(payload?.from);
+          if (payload && from) removeAt(from, payload.index);
         }}
         className={`flex min-h-[112px] items-center gap-3 overflow-x-auto border-t px-4 py-3 transition-colors ${
           trayOver ? "border-amber-400 bg-amber-400/10" : "border-white/10 bg-[#5c0a12]"

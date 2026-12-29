@@ -1,4 +1,5 @@
 import { createPublicClient } from "@/lib/supabase/public";
+import { mapPools, toPoolKey, type PoolKey } from "@/lib/pools/shared";
 import type {
   Fixture,
   FixtureTeam,
@@ -8,15 +9,12 @@ import type {
 } from "@/lib/fixtures";
 
 /**
- * Every franchise's group assignment (`franchises.pool`) + manual NRR, split
- * into the two groups. Powers the points table (all teams show, even before they
- * play) and the fixture-group auto-fill. Unassigned teams are returned separately.
+ * Teams in each pool (`franchises.pool`) with their manual NRR. Powers the points
+ * table (all assigned teams show, even before they play).
  */
-export async function getFranchiseGroups(): Promise<{
-  A: RosterTeam[];
-  B: RosterTeam[];
-  unassigned: RosterTeam[];
-}> {
+export async function getFranchiseGroups(): Promise<
+  Record<PoolKey, RosterTeam[]>
+> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("franchises")
@@ -24,24 +22,21 @@ export async function getFranchiseGroups(): Promise<{
     .order("name");
   if (error) {
     console.error("getFranchiseGroups:", error.message);
-    return { A: [], B: [], unassigned: [] };
+    return mapPools(() => []);
   }
-  const A: RosterTeam[] = [];
-  const B: RosterTeam[] = [];
-  const unassigned: RosterTeam[] = [];
+  const groups = mapPools<RosterTeam[]>(() => []);
   for (const f of data ?? []) {
-    const team: RosterTeam = {
+    const key = toPoolKey(f.pool);
+    if (!key) continue;
+    groups[key].push({
       id: f.id,
       name: f.name,
       short_code: f.short_code,
       logo_url: f.logo_url,
       nrr: f.nrr,
-    };
-    if (f.pool === "A") A.push(team);
-    else if (f.pool === "B") B.push(team);
-    else unassigned.push(team);
+    });
   }
-  return { A, B, unassigned };
+  return groups;
 }
 
 /**
@@ -93,7 +88,7 @@ export async function getFixtures(): Promise<Fixture[]> {
   return (matches ?? []).map((m) => ({
     id: m.id,
     match_number: m.match_number,
-    pool: (m.pool as "A" | "B" | null) ?? null,
+    pool: toPoolKey(m.pool),
     stage: m.stage,
     status: m.status as MatchStatus,
     scheduled_at: m.scheduled_at,

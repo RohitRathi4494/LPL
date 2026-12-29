@@ -15,7 +15,7 @@ import {
   type FixtureTeam,
   type Standing,
 } from "@/lib/fixtures";
-import { POOL_LABELS } from "@/lib/pools/shared";
+import { POOL_KEYS, POOL_LABELS } from "@/lib/pools/shared";
 import { initialsOf } from "@/lib/franchises";
 import { site } from "@/lib/site";
 
@@ -219,9 +219,11 @@ export default async function FixturesPage() {
     getFranchiseGroups(),
   ]);
   const days = groupByDay(fixtures);
-  const standingsA = computeStandings(fixtures, groups.A);
-  const standingsB = computeStandings(fixtures, groups.B);
-  const hasStandings = standingsA.length > 0 || standingsB.length > 0;
+  const standings = POOL_KEYS.map((key) => ({
+    key,
+    rows: computeStandings(fixtures, groups[key]),
+  }));
+  const hasStandings = standings.some((s) => s.rows.length > 0);
 
   return (
     <>
@@ -251,8 +253,9 @@ export default async function FixturesPage() {
             </h2>
             <hr className="crease-rule mt-3 mb-6 w-full" />
             <div className="grid gap-6 lg:grid-cols-2">
-              <StandingsTable title={POOL_LABELS.A} rows={standingsA} />
-              <StandingsTable title={POOL_LABELS.B} rows={standingsB} />
+              {standings.map((s) => (
+                <StandingsTable key={s.key} title={POOL_LABELS[s.key]} rows={s.rows} />
+              ))}
             </div>
           </div>
         </section>

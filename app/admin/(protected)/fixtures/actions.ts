@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { MATCH_STATUSES } from "@/lib/fixtures";
+import { toPoolKey } from "@/lib/pools/shared";
 import { site } from "@/lib/site";
 
 export type FixtureState = { error?: string; ok?: boolean };
@@ -55,8 +56,7 @@ function parseFixture(formData: FormData):
   // Store as an unambiguous IST instant.
   const scheduled_at = `${date}T${time}:00+05:30`;
 
-  const poolRaw = String(formData.get("pool") ?? "").trim();
-  const pool = poolRaw === "A" || poolRaw === "B" ? poolRaw : null;
+  const pool = toPoolKey(formData.get("pool"));
 
   const stage = String(formData.get("stage") ?? "").trim() || "League";
 
@@ -207,7 +207,7 @@ export async function setResult(
   return { ok: true };
 }
 
-/** Assign a franchise to a group (pool). value: 'A' | 'B' | '' (unassign). */
+/** Assign a franchise to a group (pool). value: a pool key, or '' (unassign). */
 export async function setFranchiseGroup(
   _prev: FixtureState,
   formData: FormData,
@@ -217,8 +217,7 @@ export async function setFranchiseGroup(
 
   const id = String(formData.get("franchise_id") ?? "");
   if (!UUID_RE.test(id)) return { error: "Invalid team." };
-  const raw = String(formData.get("pool") ?? "").trim();
-  const pool = raw === "A" || raw === "B" ? raw : null;
+  const pool = toPoolKey(formData.get("pool"));
 
   const supabase = await createClient();
   const { error } = await supabase

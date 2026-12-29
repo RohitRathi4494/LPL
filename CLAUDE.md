@@ -196,12 +196,12 @@ All of the following were built for USCL and carry over unchanged in behaviour:
 - **Auction big screen** `/auction/display` — projector layout (current player, SOLD/UNSOLD, purse board,
   sponsor strips), confetti on sale.
 - **OBS/vMix ticker** `/auction/ticker` — transparent broadcast lower-third.
-- **Pools screen** `/pools` (+ `/pools/edit`) — drag team crests into two groups; realtime-broadcast sync.
+- **Pools screen** `/pools` (+ `/pools/edit`) — drag team crests into 3 pools of 4 (`POOL_KEYS` / `POOL_LABELS` in `lib/pools/shared.ts` drive every pool UI); realtime-broadcast sync.
 - **Post-auction squad edits** — admin release / add / replace for auction-bought players.
 - **Franchise portal** `/franchise` — My Squad (with contacts), unsold players, wishlist, category tallies.
 - **Public franchises/squads** `/franchises` — each team's squad (no prices), owners, display order.
 - **Fixtures + points table** — admin CRUD (`/admin/fixtures`), public `/fixtures` (schedule by day +
-  per-group points table), groups Boundary/Wicket, manual NRR tiebreak.
+  per-pool points table), Pools A/B/C, manual NRR tiebreak.
 - **Announcements** — admin "Notify Players" email composer with `{{placeholders}}`.
 - **Exports** — xlsx workbooks (registrations, franchises, auction setup/results, squad list, wishlists,
   player pool).

@@ -228,7 +228,7 @@ the row to Season-1 values.
 
 Seeded by the **BallPark baseline migration** with `generate_series(1, franchise_count)` as
 **"Team N"/"TN"** (8 placeholder teams). Rename + add crests via the admin portal. *(BallPark
-also adds `pool` — group A=Boundary/B=Wicket — and manual `nrr` for the points table; see §14.)*
+also adds `pool` — pool A/B/C — and manual `nrr` for the points table; see §14.)*
 
 #### `players` — the registration pool
 
@@ -634,7 +634,7 @@ All public pages are **async server components** reading from Supabase via `lib/
 | `/` | `(marketing)/page.tsx` | Home (hero, stats, Founders, Venue, Franchises marquee, Sponsors, FAQ) | `getLeagueSettings`, `getSponsors`, `getPublicFranchises`, `leagueConfig` |
 | `/ballpark` | `(marketing)/ballpark/page.tsx` | The ground story: hero video, gallery, Legends, Reels, client wall, ground facts, FAQ | `getLeagueSettings`, ground/legends/reels/clients/faqs queries (§14) |
 | `/franchises` | `(marketing)/franchises/page.tsx` | Grid of all franchises with crest, owners, and published squad (no prices) | `getPublicFranchises`, `getLeagueSettings`, `FRANCHISE_META` |
-| `/fixtures` | `(marketing)/fixtures/page.tsx` | Schedule by day + per-group (Boundary/Wicket) points table | `matches`, `franchises` (pool + NRR) |
+| `/fixtures` | `(marketing)/fixtures/page.tsx` | Schedule by day + per-pool (A/B/C) points table | `matches`, `franchises` (pool + NRR) |
 | `/sponsors` | `(marketing)/sponsors/page.tsx` | Sponsor tiers + enquiry form | `getSponsorsByTier`, `getLeagueSettings` |
 | `/shop` | `(marketing)/shop/page.tsx` | Merchandise page | — |
 | `/register` | `register/page.tsx` | Registration form **or** closed-state notice (gated on `registration_open`) | `getLeagueSettings` |
@@ -825,7 +825,7 @@ The registrations list filters on verified/unverified. The legacy USCL `aadhaar_
 `vision`, `founders[]` (name/role/message/photo), `venue` ({name "The BallPark", area/city "", full}),
 `prodSiteUrl` ("https://www.bpccl.in"), `registrationCodePrefix` ("BPCCL1"), `contactEmail`, `contacts[]`,
 `operator`, `logos` (main/email `/brand/bpccl-logo.png`, hero `/hero-sky.jpg`, ground `/ground.png`,
-`bigScreenBackground` `/auction-bg.png`, `poolsBackground` `/pool-bg.png`), `socials`, `contactPhone`,
+`bigScreenBackground` `/auction-bg.png`), `socials`, `contactPhone`,
 `supportWhatsApp`, `venueCoordinates`, `companies[]`, and `handbookUrl`. Placeholders are marked `TODO`.
 
 - **`lib/site.ts`** re-exports a `site` object from `leagueConfig` (so existing `import { site }` call
@@ -1353,25 +1353,17 @@ Both are **GET route handlers** returning `.xlsx` (built via `workbook.ts`), gua
 
 ### PART B — Pool Creation (`/pools` and `/pools/edit`)
 
-A broadcast-styled screen for the pre-tournament draw: team crests dragged into two groups over a
-designed backdrop. **No database** — arrangement lives in the editor's `localStorage` and syncs to the
+A broadcast-styled screen for the pre-tournament draw: team crests dragged into 3 pools of 4. **No database** — arrangement lives in the editor's `localStorage` and syncs to the
 display via an ephemeral Supabase Realtime **broadcast** channel.
 
-- **Backdrop + slots**: `leagueConfig.logos.poolsBackground` (`public/pool-bg.png`) with circular
-  drop-slots (`SLOTS_PER_POOL = 7` per group) absolutely positioned by percentage coordinates. Group
-  keys `A`/`B`; display labels **"Boundary"** (A) and **"Wicket"** (B) (`POOL_LABELS`). *(The 7-per-group
-  slot count is inherited; adjust `SLOTS_PER_POOL` + the slot coordinates for the real franchise count.)*
-- **`lib/pools/shared.ts`**: `PoolTeam = {code, name, logo}`; `Pools = {A:(string|null)[]; B:(string|null)[]}`
-  (each length 7); `SLOTS_PER_POOL=7`; `POOL_CHANNEL="pool-creation"`; `POOL_STORAGE_KEY="bccl-pools-v1"`;
-  `SLOTS_A`/`SLOTS_B` (7 `{x,y}` % coords each); `buildPoolTeams(franchises)` (maps rows → PoolTeam via
-  `FRANCHISE_META` crests, sorted by name); `normalisePools(raw, validCodes)` (coerces to 7 slots, keeps
-  only valid codes, dedupes so a team appears once).
-- **`PoolStage`** (`pool-stage.tsx` + `.module.css`) — shared by both views; a 16:9 container-query stage
-  (never scrolls). A filled slot draws a dark radial disc (masking the baked-in "TEAM n" label) + the
-  crest `<img>`. Interactive mode (editor only): dashed empty slots, gold drag-over highlight, draggable
-  filled slots with a × remove badge, native HTML5 drag-and-drop (payload `"code|from|index"`).
+- **`lib/pools/shared.ts`** is the single definition used by every pool UI (this screen, fixtures, points
+  table): `POOL_KEYS` (`A`/`B`/`C`, also the DB values), `POOL_LABELS`, `SLOTS_PER_POOL = 4`,
+  `toPoolKey()`, `buildPoolTeams()` (needs a short code + `logo_url`), `normalisePools()` (dedupes, keeps
+  only valid codes).
+- **`PoolStage`** (`pool-stage.tsx` + `.module.css`) — shared by both views; one CSS-drawn panel per pool in a
+  16:9 container-query stage (no backdrop image). Editor mode adds native drag-and-drop + remove badges.
 - **`/pools/edit`** — `requireAdmin()` (full-bleed, outside admin chrome), noindex. `PoolEditor`: a
-  control bar (title, live **Boundary n/7** / **Wicket n/7** counters, "Open display" link, Reset), the
+  control bar (title, live per-pool **n/4** counters, "Open display" link, Reset), the
   interactive stage, and a bottom **tray** of unplaced teams (itself a drop target to unassign). `placeTeam`
   handles place/swap; every mutation calls `apply(next)` which `setPools` + writes localStorage +
   **broadcasts**.
@@ -1380,9 +1372,6 @@ display via an ephemeral Supabase Realtime **broadcast** channel.
 - **Broadcast protocol** (channel `"pool-creation"`): the editor broadcasts a `state` event on every
   change + a **4 s heartbeat**, and replies to a `sync-request`; the display seeds from localStorage,
   subscribes, and on `SUBSCRIBED` sends a `sync-request` so the editor replies immediately.
-
-> A cleaner empty-shield backdrop can replace `public/pool-bg.png` with no code change; nudge
-> `SLOTS_A`/`SLOTS_B` if shield positions move.
 
 ---
 
@@ -1684,7 +1673,7 @@ providers — auth/session is cookie-driven via the proxy.
 📥 **Participating companies** (`companies[]`) for the "about" chips — empty hides them.
 📥 **Logo + artwork assets** (paths in `logos`; drop files in `public/`):
    - `main` / `email` crest (PNG, transparent); `hero` (OG/share image); `ground` photo;
-     `bigScreenBackground` (auction projector `/auction/display`); `poolsBackground` (`/pools`).
+     `bigScreenBackground` (auction projector `/auction/display`).
    - Also update `app/icon.png` (favicon) from the logo.
 
 ### Phase 2 — League rules & numbers (`league_settings`, admin portal / baseline migration)
@@ -1740,7 +1729,7 @@ providers — auth/session is cookie-driven via the proxy.
 📥 **Franchise owner logins** — per team: email + initial password. Created via `/admin/franchises`
    (**needs a valid `SUPABASE_SERVICE_ROLE_KEY`**; if the admin API rejects the key, create owners via
    SQL / the Supabase dashboard). Each owner's `profiles` row gets `role='franchise_owner'` + `franchise_id`.
-📥 **Group assignment** (`franchises.pool`: A=Boundary, B=Wicket) if the league uses groups.
+📥 **Group assignment** (`franchises.pool`: A/B/C) if the league uses groups.
 📥 **`played_season_1`** flags per team (RTM eligibility) — set in Auction Setup.
 
 ### Phase 5 — Player registration (what players submit; client decides the terms)
@@ -1848,7 +1837,7 @@ visible until its consent flag is confirmed). `league_settings` gains the `groun
 trust-stat, `youtube_channel_url`, `legends_also_trained`, and `removal_contact_email` fields.
 
 **Fixtures / groups / NRR (new).** `matches` gains `pool`, `stage`, `result_margin`, `result_type`;
-`franchises` gains `pool` (A=Boundary/B=Wicket) and manual `nrr`. Points derive from status + winner.
+`franchises` gains `pool` (A/B/C) and manual `nrr`. Points derive from status + winner.
 
 **WhatsApp notifications (new, `…_whatsapp_log`).** `whatsapp_log` (service-role-only, default-deny RLS,
 Data-API grants revoked) records + de-duplicates Pabbly Connect WhatsApp sends for

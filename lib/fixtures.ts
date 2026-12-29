@@ -1,11 +1,11 @@
-import { POOL_LABELS } from "@/lib/pools/shared";
+import { POOL_LABELS, toPoolKey, type PoolKey } from "@/lib/pools/shared";
 
 /**
  * Shared fixtures helpers — used by both the admin console and the public
  * schedule / points table. Pure, UI-agnostic: formatting + standings math.
  *
- * A match's `pool` is the data key 'A' / 'B'; the public-facing group names are
- * "Boundary" / "Wicket" (see POOL_LABELS in lib/pools/shared.ts).
+ * A match's `pool` is the data key 'A' / 'B' / 'C'; public names come from
+ * POOL_LABELS in lib/pools/shared.ts.
  */
 
 export const IST_TZ = "Asia/Kolkata";
@@ -16,6 +16,7 @@ export const MATCH_STAGES = [
   "Qualifier 1",
   "Qualifier 2",
   "Eliminator",
+  "Quarter Final",
   "Semi Final",
   "Final",
 ] as const;
@@ -42,7 +43,7 @@ export type FixtureTeam = {
 export type Fixture = {
   id: string;
   match_number: number | null;
-  pool: "A" | "B" | null;
+  pool: PoolKey | null;
   stage: string;
   status: MatchStatus;
   scheduled_at: string;
@@ -55,11 +56,10 @@ export type Fixture = {
   result_note: string | null;
 };
 
-/** Public group label for a pool key ("A" → "Boundary", "B" → "Wicket"). */
+/** Public label for a pool key ("A" → "Pool A"). */
 export function poolLabel(pool: string | null | undefined): string | null {
-  if (pool === "A") return POOL_LABELS.A;
-  if (pool === "B") return POOL_LABELS.B;
-  return null;
+  const key = toPoolKey(pool);
+  return key && POOL_LABELS[key];
 }
 
 // ---- Date / time formatting (always IST, so the display is venue-local) ----
@@ -117,7 +117,7 @@ export function istTimeInput(iso: string): string {
   return timeInputFmt.format(new Date(iso));
 }
 
-/** Human result line, e.g. "Boundary Rollers won by 24 runs". */
+/** Human result line, e.g. "Friends XI won by 24 runs". */
 export function resultText(f: Fixture): string | null {
   if (f.status === "abandoned") return f.result_note || "Abandoned / No result";
   if (f.status !== "completed") return null;

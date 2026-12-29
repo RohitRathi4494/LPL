@@ -36,8 +36,6 @@ export type LeagueLogos = {
   email: string;
   /** Background artwork for the auction big screen (`/auction/display`). */
   bigScreenBackground: string;
-  /** Background artwork for the pools creation screen (`/pools`). */
-  poolsBackground: string;
   /** Hero / Open-Graph share image. */
   hero: string;
   /** Home-page "the ground" photo. */
@@ -192,7 +190,6 @@ export const leagueConfig: LeagueConfig = {
     // navy shield reads well against the email's light background.
     email: "/brand/lpl-logo.png",
     bigScreenBackground: "/auction-bg.png",
-    poolsBackground: "/pool-bg.png",
     hero: "/hero-sky.jpg",
     ground: "/ground.png",
   },

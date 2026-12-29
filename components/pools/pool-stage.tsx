@@ -6,29 +6,32 @@
 
 import { useState } from "react";
 import {
-  SLOTS_A,
-  SLOTS_B,
+  POOL_KEYS,
+  POOL_LABELS,
+  toPoolKey,
+  type PoolKey,
   type Pools,
   type PoolTeam,
 } from "@/lib/pools/shared";
-import { leagueConfig } from "@/lib/league.config";
+import { site } from "@/lib/site";
 import styles from "./pool-stage.module.css";
 
-export type DragPayload = { code: string; from: "tray" | "A" | "B"; index: number };
+export type DragPayload = { code: string; from: "tray" | PoolKey; index: number };
 
 export function serializeDrag(p: DragPayload): string {
   return `${p.code}|${p.from}|${p.index}`;
 }
 export function parseDrag(s: string): DragPayload | null {
-  const [code, from, idx] = s.split("|");
-  if (!code || (from !== "tray" && from !== "A" && from !== "B")) return null;
+  const [code, source, idx] = s.split("|");
+  const from = source === "tray" ? source : toPoolKey(source);
+  if (!code || !from) return null;
   return { code, from, index: Number(idx) || 0 };
 }
 
 /**
- * Renders the designed Pool Creation backdrop with 14 shield slots. Used both
- * for the admin editor (interactive drag/drop) and the public display
- * (read-only). All geometry is percentage-based over a 16:9 stage.
+ * Renders one panel per pool, each with its team slots. Used both for the admin
+ * editor (interactive drag/drop) and the public display (read-only). Everything
+ * is sized in container units over a 16:9 stage.
  */
 export function PoolStage({
   teams,
@@ -40,12 +43,12 @@ export function PoolStage({
   teams: Map<string, PoolTeam>;
   pools: Pools;
   interactive?: boolean;
-  onDropTeam?: (payload: DragPayload, to: "A" | "B", index: number) => void;
-  onRemove?: (pool: "A" | "B", index: number) => void;
+  onDropTeam?: (payload: DragPayload, to: PoolKey, index: number) => void;
+  onRemove?: (pool: PoolKey, index: number) => void;
 }) {
   const [over, setOver] = useState<string | null>(null);
 
-  const renderSlot = (pool: "A" | "B", index: number, x: number, y: number) => {
+  const renderSlot = (pool: PoolKey, index: number) => {
     const code = pools[pool][index];
     const team = code ? teams.get(code) : undefined;
     const key = `${pool}-${index}`;
@@ -63,7 +66,6 @@ export function PoolStage({
       <div
         key={key}
         className={classes.join(" ")}
-        style={{ left: `${x}%`, top: `${y}%` }}
         draggable={interactive && !!team}
         onDragStart={
           interactive && team
@@ -99,8 +101,8 @@ export function PoolStage({
       >
         {team && (
           <>
-            <span className={styles.disc} />
-            <img className={styles.logo} src={team.logo} alt={team.name} />
+            <img className={styles.logo} src={team.logo} alt="" />
+            <span className={styles.name}>{team.name}</span>
             {interactive && (
               <button
                 type="button"
@@ -120,12 +122,20 @@ export function PoolStage({
 
   return (
     <div className={styles.root}>
-      <div
-        className={styles.stage}
-        style={{ backgroundImage: `url(${leagueConfig.logos.poolsBackground})` }}
-      >
-        {SLOTS_A.map((s, i) => renderSlot("A", i, s.x, s.y))}
-        {SLOTS_B.map((s, i) => renderSlot("B", i, s.x, s.y))}
+      <div className={styles.stage}>
+        <h1 className={styles.title}>
+          {site.shortName} {site.season} <em>Pools</em>
+        </h1>
+        <div className={styles.panels}>
+          {POOL_KEYS.map((k) => (
+            <section key={k} className={styles.panel}>
+              <h2 className={styles.panelTitle}>{POOL_LABELS[k]}</h2>
+              <div className={styles.slots}>
+                {pools[k].map((_, i) => renderSlot(k, i))}
+              </div>
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   );

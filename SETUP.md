@@ -122,7 +122,7 @@ Transactional email is optional — the app skips sending if unset.
 ## 7. Replace placeholder artwork
 
 `public/` currently holds flat-colour placeholder images so nothing breaks:
-`logo.png`, `auction-bg.png`, `pool-bg.png`, `hero.png`, `ground.png`. Swap these
+`logo.png`, `auction-bg.png`, `hero.png`, `ground.png`. Swap these
 for real Ballpark artwork (keep the same filenames, or update the paths in
 `lib/league.config.ts → logos`). Per-franchise crests go in `FRANCHISE_META`
 (`lib/franchises.ts`), which is currently empty (teams render with initials).
