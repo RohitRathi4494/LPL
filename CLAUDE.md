@@ -53,7 +53,7 @@ live in the single-row **`league_settings`** table and are admin-editable. Curre
 Current **LPL Season 1** live values (set by migrations `20261205000000_lpl_rebrand.sql` and
 `20261210000000_lpl_auction_economy.sql`):
 
-- **Franchises:** **12** (`Team 1…12`, short codes `T1…T12`), 3 pools of 4.
+- **Franchises:** **12** real teams (seeded by `20261229000000_lpl_teams_and_sponsors.sql`), 3 pools of 4.
 - **Registration fee:** **₹500** (`registration_fee`) to be listed in the auction. Separate **₹2,500**
   auction selection fee if picked — a code constant (`AUCTION_SELECTION_FEE` in `lib/registration.ts`),
   NOT a settings column.
@@ -164,7 +164,11 @@ restyle in this phase.
 - [x] Repo forked from USCL and rebranded (see "Inherited from USCL" below).
 - [x] Single brand config `lib/league.config.ts`; `lib/site.ts` re-exports it.
 - [x] All hard-coded USCL brand references removed from application code / config / public metadata.
-- [x] `FRANCHISE_META` emptied (teams render with initials until real crests are added).
+- [x] Team names + logos and sponsors are DB-driven: `franchises.name/short_code/logo_url` (edit at
+      `/admin/franchises`) and the `sponsors` table (edit at `/admin/sponsors`; `tier` is a free-text label,
+      only "Title"/"Co-title" get special placement). `FRANCHISE_META` is gone. The static landing page reads
+      both from `/api/landing`; the lists in `public/landing/index.html` are only a fallback — do not edit them
+      to rename a team. New logo uploads go to the public R2 bucket under `logos/`.
 - [x] USCL-only public assets removed; flat-colour placeholders in `public/` at config-driven paths.
 - [x] Migrations verified to run in order on an empty DB; unqualified bulk `UPDATE`/`DELETE` guarded with
       `where true`; final `20261122000000_ballpark_baseline.sql` wipes inherited seed data, resets
@@ -232,6 +236,7 @@ All of the following were built for USCL and carry over unchanged in behaviour:
 - Don't hardcode franchise count, squad size, purse, categories, fees or dates — these live in
   `league_settings` and must be admin-editable.
 - Don't hardcode brand strings/assets — they live in `lib/league.config.ts`.
+- Don't hardcode team/sponsor names or logos — they live in the DB and are edited in the admin portal.
 - Don't gate player registration behind an account/login — it's a frictionless public form.
 - Don't build real-money payment flows for the auction — mock currency only.
 - Don't reuse any USCL backend (Supabase, R2, Vercel, SMTP, email, domain) — Ballpark has its own.

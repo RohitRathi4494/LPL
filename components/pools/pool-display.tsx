@@ -12,7 +12,7 @@ import {
 } from "@/lib/pools/shared";
 import { PoolStage } from "./pool-stage";
 
-type FranchiseRow = { name: string; short_code: string | null };
+type FranchiseRow = { name: string; short_code: string | null; logo_url: string | null; };
 
 /**
  * Read-only public display of the pools. Mirrors the admin editor live over a

@@ -28,6 +28,7 @@ const adminNav: AdminNavGroup[] = [
       { label: "Pools", href: "/pools/edit" },
     ],
   },
+  { label: "Sponsors", href: "/admin/sponsors" },
   { label: "Exports", href: "/admin/exports" },
   {
     label: "Season",

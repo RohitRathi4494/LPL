@@ -16,6 +16,7 @@ export type FranchiseView = {
   id: string;
   name: string;
   short_code: string | null;
+  logo_url: string | null;
   purse_total: number;
   purse_remaining: number;
   topup_1_used: boolean;
@@ -49,6 +50,7 @@ export type SaleResult = {
   franchise_id: string | null;
   franchise_name: string | null;
   franchise_short_code: string | null;
+  franchise_logo_url: string | null;
   amount: number | null;
   via_rtm: boolean;
 };
@@ -59,6 +61,7 @@ export type CurrentBid = {
   franchise_id: string | null;
   franchise_name: string | null;
   franchise_short_code: string | null;
+  franchise_logo_url: string | null;
 };
 
 export type AuctionSnapshot = {
@@ -76,6 +79,7 @@ export type AuctionSnapshot = {
     player_name: string;
     franchise_name: string;
     franchise_short_code: string | null;
+    franchise_logo_url: string | null;
     price: number;
   }[];
   settings: {
@@ -224,6 +228,7 @@ export async function fetchAuctionSnapshot(
       id: f.id,
       name: f.name,
       short_code: f.short_code,
+      logo_url: f.logo_url,
       purse_total: f.purse_total,
       purse_remaining: f.purse_remaining,
       topup_1_used: f.topup_1_used,
@@ -238,6 +243,7 @@ export async function fetchAuctionSnapshot(
 
   const franchiseNameById = new Map(franchises.map((f) => [f.id, f.name]));
   const franchiseCodeById = new Map(franchises.map((f) => [f.id, f.short_code]));
+  const franchiseLogoById = new Map(franchises.map((f) => [f.id, f.logo_url]));
   const recentSales = members
     .filter((m) => m.acquisition_type === "auction")
     .slice(0, 8)
@@ -245,6 +251,7 @@ export async function fetchAuctionSnapshot(
       player_name: byId.get(m.player_id)?.full_name ?? "Player",
       franchise_name: franchiseNameById.get(m.franchise_id) ?? "—",
       franchise_short_code: franchiseCodeById.get(m.franchise_id) ?? null,
+      franchise_logo_url: franchiseLogoById.get(m.franchise_id) ?? null,
       price: m.price,
     }));
 
@@ -281,6 +288,9 @@ export async function fetchAuctionSnapshot(
     franchise_short_code: stateRow?.current_bid_franchise_id
       ? franchiseCodeById.get(stateRow.current_bid_franchise_id) ?? null
       : null,
+    franchise_logo_url: stateRow?.current_bid_franchise_id
+      ? franchiseLogoById.get(stateRow.current_bid_franchise_id) ?? null
+      : null,
   };
 
   const result: SaleResult = {
@@ -291,6 +301,9 @@ export async function fetchAuctionSnapshot(
       : null,
     franchise_short_code: stateRow?.current_result_franchise_id
       ? franchiseCodeById.get(stateRow.current_result_franchise_id) ?? null
+      : null,
+    franchise_logo_url: stateRow?.current_result_franchise_id
+      ? franchiseLogoById.get(stateRow.current_result_franchise_id) ?? null
       : null,
     amount: stateRow?.current_result_amount ?? null,
     via_rtm: stateRow?.current_result_via_rtm ?? false,

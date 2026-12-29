@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { FRANCHISE_META, initialsOf } from "@/lib/franchises";
+import { initialsOf } from "@/lib/franchises";
 import type { PublicFranchise } from "@/lib/queries/franchises";
 
 /**
@@ -17,10 +17,9 @@ export function FranchiseMarquee({
   if (franchises.length === 0) return null;
 
   const items = franchises.map((f, i) => {
-    const meta = f.short_code ? FRANCHISE_META[f.short_code.toUpperCase()] : null;
-    const accent = meta?.accent ?? "#f5b800";
+    const accent = "#f5b800";
     const initials = f.short_code || initialsOf(f.name);
-    return { key: `${f.id}-${i}`, name: f.name, logo: meta?.logo, accent, initials };
+    return { key: `${f.id}-${i}`, name: f.name, logo: f.logo_url, accent, initials };
   });
 
   const Chip = ({

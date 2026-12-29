@@ -13,7 +13,7 @@ export default async function PoolsPage() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("franchises")
-    .select("name, short_code")
+    .select("name, short_code, logo_url")
     .order("name", { ascending: true });
   return (
     <div className="h-dvh w-full">

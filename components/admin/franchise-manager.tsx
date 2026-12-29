@@ -7,6 +7,7 @@ import {
   setFranchiseOwnerLogin,
   type FranchiseState,
 } from "@/app/admin/(protected)/franchises/actions";
+import { LogoUpload } from "@/components/admin/logo-upload";
 import type { FranchiseRow } from "@/app/admin/(protected)/franchises/page";
 
 const inr = (n: number) => new Intl.NumberFormat("en-IN").format(n);
@@ -69,6 +70,7 @@ function FranchiseCard({ f }: { f: FranchiseRow }) {
       {/* Edit franchise details */}
       <form action={editAction} className="flex flex-col gap-3">
         <input type="hidden" name="franchise_id" value={f.id} />
+        <LogoUpload initialUrl={f.logo_url} alt={`${f.name} logo`} />
         <div className="grid gap-3 sm:grid-cols-[1fr_110px]">
           <label className="flex flex-col gap-1">
             <span className={labelClass}>Franchise Name</span>

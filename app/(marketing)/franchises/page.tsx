@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/site/reveal";
 import { getPublicFranchises } from "@/lib/queries/franchises";
 import { getLeagueSettings } from "@/lib/queries/settings";
-import { FRANCHISE_META, initialsOf, type FranchiseMeta } from "@/lib/franchises";
+import { initialsOf } from "@/lib/franchises";
 import { site } from "@/lib/site";
 
 // ISR: public, anon-readable squads/owners. Regenerate every 5 min; admin squad
@@ -19,12 +19,6 @@ export const metadata: Metadata = {
 };
 
 const GOLD = "#f5b800";
-
-/** Merge a DB franchise with its curated presentation metadata. */
-function metaFor(shortCode: string | null): FranchiseMeta | null {
-  if (!shortCode) return null;
-  return FRANCHISE_META[shortCode.toUpperCase()] ?? null;
-}
 
 export default async function FranchisesPage() {
   const [franchises, settings] = await Promise.all([
@@ -70,14 +64,11 @@ export default async function FranchisesPage() {
           ) : (
             <Reveal className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {franchises.map((f) => {
-                const meta = metaFor(f.short_code);
-                const accent = meta?.accent ?? GOLD;
-                const tagline = meta?.tagline;
                 const initials = f.short_code || initialsOf(f.name);
                 return (
                   <article
                     key={f.id}
-                    style={{ "--team": accent } as React.CSSProperties}
+                    style={{ "--team": GOLD } as React.CSSProperties}
                     className="group relative overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-[var(--team)]/60 hover:shadow-[0_22px_60px_-18px_var(--team)]"
                   >
                     {/* top accent hairline */}
@@ -102,10 +93,10 @@ export default async function FranchisesPage() {
                       </span>
 
                       {/* crest */}
-                      {meta?.logo ? (
+                      {f.logo_url ? (
                         <div className="relative z-10 size-32 transition-transform duration-500 group-hover:scale-[1.06]">
                           <Image
-                            src={meta.logo}
+                            src={f.logo_url}
                             alt={`${f.name} crest`}
                             fill
                             sizes="128px"
@@ -130,11 +121,6 @@ export default async function FranchisesPage() {
                       <h2 className="font-heading text-xl font-bold tracking-tight text-foreground uppercase">
                         {f.name}
                       </h2>
-                      {tagline && (
-                        <p className="mt-1 text-sm text-muted-foreground italic">
-                          &ldquo;{tagline}&rdquo;
-                        </p>
-                      )}
                       {f.owners.length > 0 && (
                         <div className="mt-3 border-t border-border/60 pt-3">
                           <p className="text-[10px] font-medium tracking-[0.18em] text-muted-foreground/60 uppercase">

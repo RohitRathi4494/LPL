@@ -13,6 +13,7 @@ export type FranchiseRow = {
   id: string;
   name: string;
   short_code: string | null;
+  logo_url: string | null;
   purse_total: number;
   purse_remaining: number;
   ownerEmail: string | null;
@@ -25,8 +26,8 @@ export default async function AdminFranchisesPage() {
 
   const { data: franchises } = await supabase
     .from("franchises")
-    .select("id, name, short_code, purse_total, purse_remaining")
-    .order("created_at", { ascending: true });
+    .select("id, name, short_code, logo_url, purse_total, purse_remaining")
+    .order("name", { ascending: true });
 
   const { data: owners } = await supabase
     .from("profiles")
@@ -71,8 +72,9 @@ export default async function AdminFranchisesPage() {
           Franchises
         </h1>
         <p className="text-sm text-muted-foreground">
-          Name each franchise, set its short code, and create the login
-          they&apos;ll use for the franchise dashboard. Owners and retentions are
+          Set each franchise&apos;s name, logo and short code — changes show on
+          the public website, fixtures and auction screens — and create the
+          login they&apos;ll use for the franchise dashboard. Owners and retentions are
           assigned in Auction Setup.
         </p>
       </div>

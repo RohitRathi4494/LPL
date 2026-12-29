@@ -12,7 +12,6 @@ import {
   type SaleResult,
   type CurrentBid,
 } from "@/lib/auction/snapshot";
-import { FRANCHISE_META } from "@/lib/franchises";
 import { deriveStyleFromRoles } from "@/lib/registration";
 import { SoldCelebration } from "@/components/auction/sold-celebration";
 import { site } from "@/lib/site";
@@ -25,12 +24,6 @@ export type DisplaySponsor = {
   logo_url: string | null;
   tier: string | null;
 };
-
-/** Optional franchise crest artwork path for a short code (from FRANCHISE_META). */
-function crestFor(code: string | null): string | null {
-  if (!code) return null;
-  return FRANCHISE_META[code.toUpperCase()]?.logo ?? null;
-}
 
 /**
  * Read-only big-screen view for the venue projector. No login. A 16:9 stage
@@ -56,16 +49,7 @@ export function AuctionDisplay({
 
   const titleSponsor = sponsors.find((s) => s.tier === "Title" && s.logo_url);
   // Bottom strip: just the logos (no tier labels), in display order.
-  const STRIP_TIERS = [
-    "Associate",
-    "Style Partner",
-    "Statistics Partner",
-    "Healthcare Partner",
-    "Media Partner",
-  ];
-  const stripSponsors = STRIP_TIERS.flatMap((tier) =>
-    sponsors.filter((s) => s.tier === tier && s.logo_url),
-  );
+  const stripSponsors = sponsors.filter((s) => s.tier !== "Title" && s.logo_url);
 
   // The team to highlight on the purse board: the winner if sold, else the
   // current highest bidder.
@@ -255,7 +239,7 @@ export function AuctionDisplay({
                   <span className={styles.soldEmpty}>No sales yet</span>
                 ) : (
                   recentSales.map((s, i) => {
-                    const crest = crestFor(s.franchise_short_code);
+                    const crest = s.franchise_logo_url;
                     return (
                       <div key={`${s.player_name}-${i}`} className={styles.sold}>
                         {crest && <img src={crest} alt="" aria-hidden />}
@@ -281,7 +265,7 @@ export function AuctionDisplay({
               </div>
               <div className={styles.pgrid}>
                 {franchises.map((f) => {
-                  const crest = crestFor(f.short_code);
+                  const crest = f.logo_url;
                   const lead = f.id === highlightId;
                   return (
                     <div
@@ -354,7 +338,7 @@ export function AuctionDisplay({
 /** Right-aligned strip showing the live bid, or the SOLD/UNSOLD result. */
 function BidStrip({ result, bid }: { result: SaleResult; bid: CurrentBid }) {
   if (result.status === "sold") {
-    const crest = crestFor(result.franchise_short_code ?? null);
+    const crest = result.franchise_logo_url;
     return (
       <section className={`${styles.bidbar} ${styles.bidbarSold}`}>
         <div className={styles.bidbarAmt}>
@@ -381,7 +365,7 @@ function BidStrip({ result, bid }: { result: SaleResult; bid: CurrentBid }) {
   }
 
   if (bid.amount != null) {
-    const crest = crestFor(bid.franchise_short_code ?? null);
+    const crest = bid.franchise_logo_url;
     return (
       <section className={styles.bidbar}>
         <div className={styles.bidbarAmt}>

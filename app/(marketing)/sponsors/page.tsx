@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { SectionHeading } from "@/components/site/section-heading";
 import { SponsorCard } from "@/components/site/sponsor-card";
 import { SponsorEnquiryForm } from "@/components/site/sponsor-enquiry-form";
-import { getSponsorsByTier } from "@/lib/queries/sponsors";
+import { getSponsors } from "@/lib/queries/sponsors";
 import { getLeagueSettings } from "@/lib/queries/settings";
-import { site } from "@/lib/site";
+import { site, sponsorLabel } from "@/lib/site";
 
 // ISR: sponsors change rarely and are public. Regenerate hourly. (The sponsor
 // enquiry FORM is a client component and posts via its own action, unaffected.)
@@ -16,22 +16,17 @@ export const metadata: Metadata = {
 };
 
 export default async function SponsorsPage() {
-  const [grouped, settings] = await Promise.all([
-    getSponsorsByTier(),
+  const [sponsors, settings] = await Promise.all([
+    getSponsors(),
     getLeagueSettings(),
   ]);
 
   // Marquee tiers get the wide spotlight; everyone else lands in one organised
   // "Our Partners" wall with a tier chip on each card.
-  const marqueeTiers = new Set(["Title", "Co-title"]);
-  const spotlights = grouped
-    .filter((g) => marqueeTiers.has(g.tier) && g.sponsors.length > 0)
-    .flatMap((g) => g.sponsors.map((s) => ({ sponsor: s, tier: g.tier })));
-  const partners = grouped
-    .filter((g) => !marqueeTiers.has(g.tier) && g.sponsors.length > 0)
-    .flatMap((g) => g.sponsors.map((s) => ({ sponsor: s, tier: g.tier })));
-
-  const total = spotlights.length + partners.length;
+  const spotlights = ["Title", "Co-title"].flatMap((tier) =>
+    sponsors.filter((s) => s.tier === tier),
+  );
+  const partners = sponsors.filter((s) => !spotlights.includes(s));
 
   return (
     <>
@@ -59,12 +54,12 @@ export default async function SponsorsPage() {
           {/* Marquee spotlight(s) */}
           {spotlights.length > 0 && (
             <div className="space-y-5">
-              {spotlights.map(({ sponsor, tier }) => (
+              {spotlights.map((sponsor) => (
                 <SponsorCard
                   key={sponsor.id}
                   sponsor={sponsor}
                   variant="spotlight"
-                  tierLabel={tier === "Title" ? "Title Sponsor" : tier}
+                  tierLabel={sponsorLabel(sponsor.tier)}
                 />
               ))}
             </div>
@@ -83,18 +78,18 @@ export default async function SponsorsPage() {
               </div>
               <hr className="crease-rule mt-3 mb-6 w-full" />
               <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
-                {partners.map(({ sponsor, tier }) => (
+                {partners.map((sponsor) => (
                   <SponsorCard
                     key={sponsor.id}
                     sponsor={sponsor}
-                    tierLabel={tier}
+                    tierLabel={sponsorLabel(sponsor.tier)}
                   />
                 ))}
               </div>
             </div>
           )}
 
-          {total === 0 && (
+          {sponsors.length === 0 && (
             <p className="text-center text-sm text-muted-foreground">
               Partner line-up will be announced soon. Be the first — get in touch.
             </p>

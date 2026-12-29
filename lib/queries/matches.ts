@@ -20,7 +20,7 @@ export async function getFranchiseGroups(): Promise<{
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("franchises")
-    .select("id, name, short_code, pool, nrr")
+    .select("id, name, short_code, logo_url, pool, nrr")
     .order("name");
   if (error) {
     console.error("getFranchiseGroups:", error.message);
@@ -34,6 +34,7 @@ export async function getFranchiseGroups(): Promise<{
       id: f.id,
       name: f.name,
       short_code: f.short_code,
+      logo_url: f.logo_url,
       nrr: f.nrr,
     };
     if (f.pool === "A") A.push(team);
@@ -61,7 +62,7 @@ export async function getFixtures(): Promise<Fixture[]> {
           "id, match_number, pool, stage, status, scheduled_at, ground, franchise_a_id, franchise_b_id, winner_id, result_margin, result_type, result_note",
         )
         .order("scheduled_at", { ascending: true }),
-      supabase.from("franchises").select("id, name, short_code"),
+      supabase.from("franchises").select("id, name, short_code, logo_url"),
     ]);
 
   if (mErr) {
@@ -79,12 +80,14 @@ export async function getFixtures(): Promise<Fixture[]> {
       id: f.id,
       name: f.name,
       short_code: f.short_code,
+      logo_url: f.logo_url,
     });
   }
   const unknown = (id: string): FixtureTeam => ({
     id,
     name: "TBD",
     short_code: null,
+    logo_url: null,
   });
 
   return (matches ?? []).map((m) => ({

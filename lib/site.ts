@@ -81,4 +81,26 @@ export const SPONSOR_TIERS = [
   "Media Partner",
   "Ground Partner",
 ] as const;
-export type SponsorTier = (typeof SPONSOR_TIERS)[number];
+
+/**
+ * Suggested labels for the admin sponsor form. `sponsors.tier` is free text (any
+ * label up to 40 chars); only "Title" and "Co-title" get special placement.
+ */
+export const SPONSOR_LABEL_SUGGESTIONS = [
+  "Title",
+  "Co-title",
+  "Associate Partner",
+  "Award Partner",
+  "Prize Partner",
+  "Skincare Partner",
+  "Apparel Partner",
+  "Digital Partner",
+  "Media Partner",
+  "Official Partner",
+] as const;
+
+/** Public label for a sponsor's tier ("Title" → "Title Sponsor"). */
+export function sponsorLabel(tier: string | null): string {
+  if (!tier) return "Partner";
+  return tier === "Title" || tier === "Co-title" ? `${tier} Sponsor` : tier;
+}

@@ -10,7 +10,7 @@
 
 export type CompressedImage = {
   blob: Blob;
-  /** "image/webp" or "image/jpeg". */
+  /** "image/webp", "image/jpeg", or "image/png" (transparent fallback). */
   type: string;
 };
 
@@ -19,6 +19,8 @@ export type CompressOptions = {
   maxEdge?: number;
   /** Soft byte target; quality is reduced toward this. */
   targetBytes?: number;
+  /** Keep alpha (logos). Falls back to PNG where WebP can't be encoded. */
+  transparent?: boolean;
 };
 
 /** True if the browser's canvas can actually encode WebP. */
@@ -97,11 +99,17 @@ export async function compressImage(
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas not supported.");
     // White matte so transparent PNGs don't turn black when encoded to JPEG.
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, w, h);
+    if (!opts.transparent) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+    }
     src.draw(ctx, w, h);
 
-    const type = canEncodeWebp() ? "image/webp" : "image/jpeg";
+    const type = canEncodeWebp()
+      ? "image/webp"
+      : opts.transparent
+        ? "image/png"
+        : "image/jpeg";
 
     // Step quality down until we're under the target (or hit the floor). Keep the
     // smallest blob we produced so we always return something.

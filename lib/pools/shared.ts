@@ -1,5 +1,3 @@
-import { FRANCHISE_META } from "@/lib/franchises";
-
 /** A team that can be dropped into a pool slot. */
 export type PoolTeam = { code: string; name: string; logo: string };
 
@@ -51,14 +49,14 @@ export const SLOTS_B: { x: number; y: number }[] = [
   { x: 85.0, y: 71.0 },
 ];
 
-/** Build the draggable team list from franchise rows + crest artwork. */
+/** Build the draggable team list from franchise rows (a team needs a short code + logo). */
 export function buildPoolTeams(
-  franchises: { name: string; short_code: string | null }[],
+  franchises: { name: string; short_code: string | null; logo_url: string | null }[],
 ): PoolTeam[] {
   return franchises
     .map((f) => {
       const code = (f.short_code ?? "").toUpperCase();
-      const logo = FRANCHISE_META[code]?.logo;
+      const logo = f.logo_url;
       if (!code || !logo) return null;
       return { code, name: f.name, logo };
     })

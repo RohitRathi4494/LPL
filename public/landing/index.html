@@ -223,15 +223,7 @@ header,section,footer{position:relative;z-index:1}
 <section class="band" id="sponsors">
   <div class="wrap">
     <div class="head"><h2>Our sponsors</h2><p>The partners powering LPL Season 1 — with more to be announced soon.</p></div>
-    <div class="sp-grid">
-      <article class="card sp-card"><div class="sp-logo"><img src="/landing/sponsors/title-sponsor.webp" alt="KEI Wires &amp; Cables — Title Sponsor"></div><span>Title Sponsor</span></article>
-      <article class="card sp-card"><div class="sp-logo"><img src="/landing/sponsors/award-partner.webp" alt="Award Partner"></div><span>Award Partner</span></article>
-      <article class="card sp-card"><div class="sp-logo"><img src="/landing/sponsors/prize-partner.webp" alt="Prize Partner"></div><span>Prize Partner</span></article>
-      <article class="card sp-card"><div class="sp-logo"><img src="/landing/sponsors/skincare-partner.webp" alt="Skincare Partner"></div><span>Skincare Partner</span></article>
-      <article class="card sp-card"><div class="sp-logo"><img src="/landing/sponsors/apparel-partner.webp" alt="Urban Sports — Apparel Partner"></div><span>Apparel Partner</span></article>
-      <article class="card sp-card"><div class="sp-logo"><img src="/landing/sponsors/heraldebike.webp" alt="Heraldebike — Official Partner"></div><span>Official Partner</span></article>
-      <article class="card sp-card"><div class="sp-logo"><img src="/landing/sponsors/digital-partner.webp" alt="Digital Ishtihaar — Digital Partner"></div><span>Digital Partner</span></article>
-    </div>
+    <div class="sp-grid" id="spGrid"></div>
   </div>
 </section>
 
@@ -610,24 +602,25 @@ document.getElementById('whyGrid').innerHTML=why.map(w=>`<div class="card">${svg
 document.getElementById('indAwards').innerHTML=[['Player of the tournament','Complete kit'],['Batter of the tournament','English willow bat'],['Bowler of the tournament','Bowling spikes'],['Fielder of the tournament','Goodies'],['Wicketkeeper of the tournament','Keeping pads and gloves'],['Top performers, every match','Goodies & trophies in all matches']].map(a=>`<li><b>${a[0]}</b><span>${a[1]}</span></li>`).join('');
 document.getElementById('corp').innerHTML=['TCS','Accenture','Google','KEI Wires & Cables','Infosys','Genpact','HDFC Bank','ICICI Bank','IndusInd Bank'].map(c=>`<span>${c}</span>`).join('');
 const fine=matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
-// franchises: announced teams carry a logo (baked onto a plate in /landing/logos/); the rest stay "coming soon".
-const FRANCHISES=[
- {name:'Entertainers 11',logo:'/landing/logos/entertainers-11.webp'},
- {name:'Friends XI',logo:'/landing/logos/friends-xi.webp'},
- {name:'Hindustan Tiles',logo:'/landing/logos/hindustan-tiles.webp'},
- {name:'Lawyers United',logo:'/landing/logos/lawyers-united.webp'},
- {name:'Prags Advisors',logo:'/landing/logos/prags-advisors.webp',big:true},
- {name:'The Vault XI',logo:'/landing/logos/the-vault-xi.webp',zoom:1.3},
- {name:'Haryana Titans',sub:'Urban Sports',logo:'/landing/logos/haryana-titans-urban-sports.webp',big:true},
- {name:'Stallions MCG',logo:'/landing/logos/stallions-mcg.webp'},
- {name:'Encalm Capitals',logo:'/landing/logos/encalm-capitals.webp'},
- {name:'India Power',logo:'/landing/logos/india-power.webp'},
- {name:'Rewari Strike Force',logo:'/landing/logos/rewari-strike-force.webp'},
- {name:'KEI Wires & Cables',logo:'/landing/logos/kei-wires-cables.webp'},
-];
+// Teams + sponsors are admin-managed (/admin/franchises, /admin/sponsors) and fetched from /api/landing.
+// The two lists below are only the fallback shown until that responds, or if it fails.
+const TEAMS=[['Encalm Capitals','encalm-capitals'],['Entertainers 11','entertainers-11'],['Friends XI','friends-xi'],['Haryana Titans x Urban Sports','haryana-titans-urban-sports'],['Hindustan Tiles','hindustan-tiles'],['India Power','india-power'],['KEI Wires & Cables','kei-wires-cables'],['Lawyers United','lawyers-united'],['Prags Advisors','prags-advisors'],['Rewari Strike Force','rewari-strike-force'],['Stallions MCG','stallions-mcg'],['The Vault XI','the-vault-xi']].map(([name,f])=>({name,logo:`/landing/logos/${f}.webp`}));
+const SPONSORS=[['KEI Wires & Cables','Title Sponsor','title-sponsor'],['Rejuglow by Mohrish','Award Partner','award-partner'],['Ayouthveda','Prize Partner','prize-partner'],['Menaro','Skincare Partner','skincare-partner'],['Urban Sports','Apparel Partner','apparel-partner'],['Heraldebike','Associate Partner','heraldebike'],['Digital Ishtihaar','Digital Partner','digital-partner'],['IOWIT','Associate Partner','iowit']].map(([name,label,f])=>({name,label,logo:`/landing/sponsors/${f}.webp`}));
+// Optical size tweaks for specific bundled artwork; logos uploaded in the admin portal use the default size.
+const LOGO_FIT={'/landing/logos/prags-advisors.webp':{big:true},'/landing/logos/haryana-titans-urban-sports.webp':{big:true},'/landing/logos/the-vault-xi.webp':{zoom:1.3}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shield=n=>`<svg viewBox="0 0 96 112" aria-hidden="true"><path d="M48 3 90 15v38c0 28-19 45-42 56C25 98 6 81 6 53V15z" fill="rgba(255,255,255,.04)" stroke="#f2b705" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="6 5"/><text x="48" y="66" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="34" fill="#f2b705" fill-opacity=".75">${n}</text></svg>`;
-document.getElementById('frGrid').innerHTML=FRANCHISES.map((f,k)=>`<article class="frc${f.big?' big':''}"><div class="lg">${f.logo?`<img src="${esc(f.logo)}" alt="${esc(f.name)} logo"${f.zoom?` style="transform:scale(${f.zoom})"`:''}>`:shield(k+1)}</div><b>${esc(f.name)}${f.sub?`<i class="fx">×</i><small>${esc(f.sub)}</small>`:''}</b>${f.logo?'':'<span>Logo coming soon</span>'}</article>`).join('');
+// "Haryana Titans x Urban Sports" renders as the main name with a small "× Urban Sports" underneath.
+const teamCard=(f,k)=>{const fit=LOGO_FIT[f.logo]||{},[main,...sub]=f.name.split(/\s+[x×]\s+/i);return `<article class="frc${fit.big?' big':''}"><div class="lg">${f.logo?`<img src="${esc(f.logo)}" alt="${esc(f.name)} logo"${fit.zoom?` style="transform:scale(${fit.zoom})"`:''}>`:shield(k+1)}</div><b>${esc(main)}${sub.length?`<i class="fx">×</i><small>${esc(sub.join(' × '))}</small>`:''}</b>${f.logo?'':'<span>Logo coming soon</span>'}</article>`};
+const sponsorCard=s=>{const logo=s.logo?`<img src="${esc(s.logo)}" alt="${esc(s.name)} — ${esc(s.label)}">`:`<b style="color:#1a1a1a">${esc(s.name)}</b>`;return `<article class="card sp-card">${/^https?:/i.test(s.url||'')?`<a class="sp-logo" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${logo}</a>`:`<div class="sp-logo">${logo}</div>`}<span>${esc(s.label)}</span></article>`};
+const shown={},fill=(id,list,card)=>{const html=list.map(card).join('');if(shown[id]!==html)document.getElementById(id).innerHTML=shown[id]=html};
+fill('frGrid',TEAMS,teamCard);fill('spGrid',SPONSORS,sponsorCard);
+fetch('/api/landing').then(r=>r.ok?r.json():null).then(d=>{
+ if(!d)return;
+ // Placeholder teams ("Team 1"…) have no logos — keep the fallback until real ones are saved.
+ if(d.franchises.some(f=>f.logo))fill('frGrid',d.franchises,teamCard);
+ if(d.sponsors.length)fill('spGrid',d.sponsors,sponsorCard);
+}).catch(()=>{});
 void fine; // franchise-card 3D pointer-tilt removed for a calmer, premium feel (hover lift stays via CSS)
 // 3D section transitions: cards rise and tilt in; sections tip back into the page as they leave
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){

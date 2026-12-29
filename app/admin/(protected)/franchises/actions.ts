@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { parseLogoUrl } from "@/lib/logos";
 
 export type FranchiseState = { error?: string; ok?: boolean };
 
@@ -26,7 +27,7 @@ async function ensureAdmin(): Promise<string | null> {
   return null;
 }
 
-/** Rename a franchise / set its short code (admin, RLS-enforced). */
+/** Set a franchise's name, short code and logo (admin, RLS-enforced). */
 export async function updateFranchise(
   _prev: FranchiseState,
   formData: FormData,
@@ -39,18 +40,20 @@ export async function updateFranchise(
   const name = String(formData.get("name") ?? "").trim();
   const short_code = String(formData.get("short_code") ?? "").trim() || null;
   if (!name) return { error: "Franchise name is required." };
+  const logo_url = parseLogoUrl(formData.get("logo_url"));
+  if (logo_url === undefined) return { error: "Invalid logo. Please upload it again." };
 
   const supabase = await createClient();
   const { error } = await supabase
     .from("franchises")
-    .update({ name, short_code })
+    .update({ name, short_code, logo_url })
     .eq("id", id);
   if (error) {
     console.error("updateFranchise:", error.message);
     return { error: "Could not save the franchise. Please try again." };
   }
   revalidatePath("/admin/franchises");
-  // A rename / short-code change shows on the public franchises page and in
+  // A name / short-code / logo change shows on the public franchises page and in
   // fixture team labels (both now ISR) — refresh them immediately.
   revalidatePath("/franchises");
   revalidatePath("/fixtures");

@@ -208,6 +208,7 @@ export function AuctioneerConsole({ initial }: { initial: AuctionSnapshot }) {
         franchise_id: franchiseId,
         franchise_name: franchise?.name ?? null,
         franchise_short_code: franchise?.short_code ?? null,
+        franchise_logo_url: franchise?.logo_url ?? null,
       },
     });
     setError(null);

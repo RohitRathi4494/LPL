@@ -16,7 +16,7 @@ import {
   type Standing,
 } from "@/lib/fixtures";
 import { POOL_LABELS } from "@/lib/pools/shared";
-import { FRANCHISE_META, initialsOf } from "@/lib/franchises";
+import { initialsOf } from "@/lib/franchises";
 import { site } from "@/lib/site";
 
 // ISR: this page reads only public, anon-readable data (fixtures + points
@@ -29,11 +29,6 @@ export const metadata: Metadata = {
   description: `The full ${site.name} ${site.season} schedule and points table — every match, group, venue and result at ${site.venue.full}.`,
 };
 
-function logoFor(shortCode: string | null): string | null {
-  if (!shortCode) return null;
-  return FRANCHISE_META[shortCode.toUpperCase()]?.logo ?? null;
-}
-
 function Crest({
   team,
   size = 44,
@@ -41,7 +36,7 @@ function Crest({
   team: FixtureTeam;
   size?: number;
 }) {
-  const logo = logoFor(team.short_code);
+  const logo = team.logo_url;
   return (
     <span
       className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-background"
@@ -182,6 +177,7 @@ function StandingsTable({
                         id: s.franchiseId,
                         name: s.name,
                         short_code: s.short_code,
+                        logo_url: s.logo_url,
                       }}
                       size={28}
                     />

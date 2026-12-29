@@ -12,6 +12,7 @@ export type PublicFranchise = {
   id: string;
   name: string;
   short_code: string | null;
+  logo_url: string | null;
   owner_name: string | null;
   /** Names of the franchise's owners (the setup "owner" locks), in lock order. */
   owners: string[];
@@ -44,7 +45,7 @@ export async function getPublicFranchises(): Promise<PublicFranchise[]> {
     await Promise.all([
       supabase
         .from("franchises")
-        .select("id, name, short_code, owner_name")
+        .select("id, name, short_code, logo_url, owner_name")
         .order("name"),
       supabase
         .from("squad_members")
@@ -146,6 +147,7 @@ export async function getPublicFranchises(): Promise<PublicFranchise[]> {
       id: f.id,
       name: f.name,
       short_code: f.short_code,
+      logo_url: f.logo_url,
       owner_name: f.owner_name,
       owners: ownerList,
       squad,

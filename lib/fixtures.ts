@@ -30,11 +30,12 @@ export type MatchStatus = (typeof MATCH_STATUSES)[number];
 
 export type ResultType = "runs" | "wickets";
 
-/** A team reference on a fixture (identity from the DB; logo resolved in UI). */
+/** A team reference on a fixture (identity + logo from the DB). */
 export type FixtureTeam = {
   id: string;
   name: string;
   short_code: string | null;
+  logo_url: string | null;
 };
 
 /** A fully-resolved fixture for display. */
@@ -165,6 +166,7 @@ export type Standing = {
   franchiseId: string;
   name: string;
   short_code: string | null;
+  logo_url: string | null;
   played: number;
   won: number;
   lost: number;
@@ -200,6 +202,7 @@ export function computeStandings(
       franchiseId: t.id,
       name: t.name,
       short_code: t.short_code,
+      logo_url: t.logo_url,
       played: 0,
       won: 0,
       lost: 0,

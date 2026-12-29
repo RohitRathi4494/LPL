@@ -12,16 +12,9 @@ import {
   type AuctionSnapshot,
   type FranchiseView,
 } from "@/lib/auction/snapshot";
-import { FRANCHISE_META } from "@/lib/franchises";
 import { site } from "@/lib/site";
 import { leagueConfig } from "@/lib/league.config";
 import styles from "./auction-ticker.module.css";
-
-/** Optional franchise crest artwork path for a short code (from FRANCHISE_META). */
-function crestFor(code: string | null): string | null {
-  if (!code) return null;
-  return FRANCHISE_META[code.toUpperCase()]?.logo ?? null;
-}
 
 /**
  * A gold coin glyph drawn as inline SVG (not the 🪙 emoji) so it renders
@@ -195,7 +188,7 @@ export function AuctionTicker({ initial }: { initial: AuctionSnapshot }) {
             <div className={styles.teamRows}>
               {rows.map((f) => {
                 const isLeader = f.id === leaderId;
-                const crest = crestFor(f.short_code);
+                const crest = f.logo_url;
                 return (
                   <div
                     key={f.id}

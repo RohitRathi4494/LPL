@@ -19,7 +19,7 @@ import {
 } from "@/lib/pools/shared";
 import { PoolStage, parseDrag, serializeDrag, type DragPayload } from "./pool-stage";
 
-type FranchiseRow = { name: string; short_code: string | null };
+type FranchiseRow = { name: string; short_code: string | null; logo_url: string | null; };
 
 export function PoolEditor({ franchises }: { franchises: FranchiseRow[] }) {
   const teams = useMemo(() => buildPoolTeams(franchises), [franchises]);
