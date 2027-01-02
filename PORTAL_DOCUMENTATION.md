@@ -917,7 +917,7 @@ sort, size` (25/50/100, default 25), `page`. Fetches `getRegistrationCounts()`, 
 
 - **Status tabs**: All / Pending / Approved / Rejected with live counts.
 - **Header actions**: `AutoAssignButton`. (The `AadhaarReminderButton` was removed — 2026-10-23.)
-- **Search** (`RegistrationsSearch`) — debounced 350 ms, writes `?q=`, resets to page 1 (name/phone/email).
+- **Search** (`RegistrationsSearch`) — debounced 350 ms, writes `?q=`, resets to page 1 (name/phone/email/registration ID).
 - **Filters** (`RegistrationsFilters`): Category (from settings), Role (`ROLE_GROUPS` label),
   Stats ("Has NA stats" / "All stats filled"), Aadhaar (**verified / unverified** — reads
   `aadhaar_verified`), Age (`u35` / `o35`), Sort (Newest / Age asc / Age desc).
@@ -926,7 +926,7 @@ sort, size` (25/50/100, default 25), `page`. Fetches `getRegistrationCounts()`, 
 **`getRegistrations`** (`lib/queries/players.ts`, admin-only) builds a `players` select with
 `count:"exact"` + `.range()`. Applies all filters (role via `.overlaps("roles", group.roles)`;
 `stats=na` via an `.or()` of each stat NA-ish or null; `stats=complete` via per-stat not-null +
-not-ilike-N%A; age via gte/lt from the bucket; search sanitized then `.or(name/phone/email ilike)`).
+not-ilike-N%A; age via gte/lt from the bucket; search sanitized then `.or(name/phone/email/registration_code ilike)`).
 Returns `{rows,total,page,pageSize,pageCount}`. `getRegistrationCounts` = head counts per status.
 `getPlayer(id)` = single row.
 

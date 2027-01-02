@@ -113,7 +113,9 @@ export async function getRegistrations(
     // Strip characters that would break PostgREST's or() filter grammar.
     const safe = query.q.replace(/[(),*%:]/g, "").trim();
     if (safe) {
-      q = q.or(`full_name.ilike.*${safe}*,phone.ilike.*${safe}*,email.ilike.*${safe}*`);
+      q = q.or(
+        `full_name.ilike.*${safe}*,phone.ilike.*${safe}*,email.ilike.*${safe}*,registration_code.ilike.*${safe}*`,
+      );
     }
   }
 

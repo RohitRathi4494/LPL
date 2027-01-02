@@ -37,7 +37,7 @@ export function RegistrationsSearch() {
       <input
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="Search name, phone, email…"
+        placeholder="Name, phone, email or reg. ID…"
         className="w-full rounded-sm border border-input bg-background py-2.5 pr-9 pl-9 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-primary focus:ring-1 focus:ring-primary"
       />
       {value && (
