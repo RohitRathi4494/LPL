@@ -22,7 +22,6 @@ import {
 import type { TablesInsert } from "@/lib/types";
 import { sendEmail } from "@/lib/email/send";
 import { confirmationEmail } from "@/lib/email/templates";
-import { sendRegistrationEvent } from "@/lib/whatsapp-notify";
 import { logRegistration, coarseUserAgent } from "@/lib/registration-log";
 import { headers } from "next/headers";
 import { after } from "next/server";
@@ -328,30 +327,16 @@ export async function submitRegistration(
     context: { ua },
   });
 
-  // Deliver the confirmation email + WhatsApp AFTER the response is sent. Both
-  // were previously awaited inline, holding the registration function open for
-  // an SMTP round-trip plus an up-to-8s Pabbly fetch on every submit — the main
-  // per-registration Active-CPU/duration cost. `after()` runs them via the
-  // platform's waitUntil (NOT fire-and-forget: the invocation stays alive until
-  // they settle), and each still logs so failed sends remain visible. The record
-  // is already committed above, so delivery failing never affects the result.
+  // Deliver the confirmation email AFTER the response is sent, so the submit isn't
+  // held open for an SMTP round-trip. `after()` runs it via the platform's
+  // waitUntil (NOT fire-and-forget: the invocation stays alive until it settles).
+  // The record is already committed, so a failed send never affects the result.
   after(async () => {
     try {
       const { subject, html } = confirmationEmail(full_name, registrationCode);
       await sendEmail({ to: email, subject, html });
     } catch (e) {
       console.error("confirmation email:", e);
-    }
-    // Looks up the just-inserted player's id by its unique registration code so
-    // the send can be de-duplicated + logged.
-    try {
-      await sendRegistrationEvent("registration_received", {
-        registrationCode,
-        phone,
-        name: full_name,
-      });
-    } catch (e) {
-      console.error("registration whatsapp:", e);
     }
   });
 

@@ -268,7 +268,7 @@ export function AuctioneerConsole({ initial }: { initial: AuctionSnapshot }) {
         p_amount: amount,
       }),
     );
-    // Fire-and-forget the "sold" WhatsApp on a confirmed sale (dedup is server-side).
+    // Fire-and-forget the "sold" email on a confirmed sale (dedup is server-side).
     if (ok) void notifyPlayerSoldAction(playerId);
     return ok;
   };

@@ -205,7 +205,7 @@ All of the following were built for USCL and carry over unchanged in behaviour:
 - **Announcements** — admin "Notify Players" email composer with `{{placeholders}}`.
 - **Exports** — xlsx workbooks (registrations, franchises, auction setup/results, squad list, wishlists,
   player pool).
-- **Email** — Nodemailer/SMTP transactional emails with a branded shell + inline logo (CID). Player approvals notify by email only — do not add WhatsApp there.
+- **Email** — Nodemailer/SMTP transactional emails with a branded shell + inline logo (CID). All player notifications are email only — WhatsApp (`lib/whatsapp.ts`) is switched off by league decision; do not re-enable it unasked.
 - **Storage** — player photos compressed to WebP and served from Cloudflare R2 (Supabase fallback).
 - **SEO / AI-readiness** — structured data (schema.org), robots.ts, sitemap.ts, `public/llms.txt`,
   `public/.well-known/agents.json`.

@@ -8,7 +8,6 @@ import { computeCategory } from "@/lib/categorization";
 import { STAT_FIELDS, type StatKey } from "@/lib/registration";
 import { sendEmail } from "@/lib/email/send";
 import { approvalEmail, rejectionEmail } from "@/lib/email/templates";
-import { sendRegistrationEvent } from "@/lib/whatsapp-notify";
 import { getPrivateViewUrl, deletePrivateObject } from "@/lib/storage";
 import { isValidDocKind } from "@/lib/storage/docs";
 
@@ -271,21 +270,18 @@ export async function reviewPlayer(
   }
 
   // Rejecting requires a short reason: collapse to a single line, cap at 100
-  // chars. It's emailed to the player AND sent in the WhatsApp "rejected" template.
+  // chars. It's emailed to the player.
   const reason = rejectionReason.replace(/\s+/g, " ").trim().slice(0, 100);
   if (decision === "reject" && !reason) {
     return { error: "Enter a reason for rejection (the player is emailed this)." };
   }
 
-  // Snapshot the current status + contact BEFORE the update so WhatsApp fires
-  // only on a genuine transition (not on a re-save / category edit) and so we
-  // have the phone/name/email without a second read.
+  // Contact details for the notification email.
   const { data: before } = await supabase
     .from("players")
-    .select("status, full_name, phone, email")
+    .select("full_name, email")
     .eq("id", playerId)
     .maybeSingle();
-  const prevStatus = before?.status ?? null;
 
   const { error } = await supabase
     .from("players")
@@ -315,17 +311,6 @@ export async function reviewPlayer(
     }
   } catch (e) {
     console.error("review email:", e);
-  }
-
-  // Approvals are email-only (league decision): no WhatsApp is sent. Rejections
-  // still fire the WhatsApp event, and only on a real status transition.
-  if (decision === "reject" && prevStatus !== "rejected") {
-    await sendRegistrationEvent("registration_rejected", {
-      playerId,
-      phone: before?.phone ?? "",
-      name: before?.full_name,
-      reason,
-    });
   }
 
   revalidatePath("/admin/registrations");
