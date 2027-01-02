@@ -145,21 +145,6 @@ export async function bulkApprovePlayers(
     );
   }
 
-  // Fire the WhatsApp "approved" event for each newly approved player — best
-  // effort, never block. Dedup + logging handled in sendRegistrationEvent.
-  for (let i = 0; i < newlyApproved.length; i += BATCH) {
-    await Promise.all(
-      newlyApproved.slice(i, i + BATCH).map((p) =>
-        sendRegistrationEvent("registration_approved", {
-          playerId: p.id,
-          phone: p.phone,
-          name: p.full_name,
-          category: p.assigned_category,
-        }),
-      ),
-    );
-  }
-
   revalidatePath("/admin/registrations");
   // Category/approval changes can affect what the squad pages display.
   revalidatePath("/admin/squads");
@@ -332,17 +317,9 @@ export async function reviewPlayer(
     console.error("review email:", e);
   }
 
-  // Fire the WhatsApp event ONLY on a real status transition (not a re-save or a
-  // category edit of an already-reviewed player). Dedup + logging live in the
-  // helper; the "Category " prefix is stripped there before the template is sent.
-  if (decision === "approve" && prevStatus !== "approved") {
-    await sendRegistrationEvent("registration_approved", {
-      playerId,
-      phone: before?.phone ?? "",
-      name: before?.full_name,
-      category,
-    });
-  } else if (decision === "reject" && prevStatus !== "rejected") {
+  // Approvals are email-only (league decision): no WhatsApp is sent. Rejections
+  // still fire the WhatsApp event, and only on a real status transition.
+  if (decision === "reject" && prevStatus !== "rejected") {
     await sendRegistrationEvent("registration_rejected", {
       playerId,
       phone: before?.phone ?? "",

@@ -1841,7 +1841,7 @@ trust-stat, `youtube_channel_url`, `legends_also_trained`, and `removal_contact_
 
 **WhatsApp notifications (new, `…_whatsapp_log`).** `whatsapp_log` (service-role-only, default-deny RLS,
 Data-API grants revoked) records + de-duplicates Pabbly Connect WhatsApp sends for
-registration_received/approved/rejected and auction_sold.
+registration_received/rejected and auction_sold. Approvals are email-only — no WhatsApp is sent.
 
 **Supabase hardening (new, required for fresh projects).** `…_grant_data_api_access` +
 `…_grant_service_role` grant table/sequence/routine privileges (RLS stays the real gate — new Supabase
