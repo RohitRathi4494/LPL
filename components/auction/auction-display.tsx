@@ -306,9 +306,8 @@ export function AuctionDisplay({
                     return (
                       <span
                         key={s.id}
-                        className={`${styles.sponPill} ${styles.sponPillMedia}${
-                          light ? ` ${styles.sponPillLight}` : ""
-                        }`}
+                        className={`${styles.sponPill} ${styles.sponPillMedia}${light ? ` ${styles.sponPillLight}` : ""
+                          }`}
                       >
                         <img src={s.logo_url!} alt={s.name} />
                       </span>
